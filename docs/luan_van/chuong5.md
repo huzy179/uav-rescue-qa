@@ -55,7 +55,7 @@ Hạ IoU từ 0,5 xuống 0,3 làm AP của nhóm dưới 8 px tăng từ 0,167 
 
 **Hình 5.1.** Recall vận hành theo cạnh ngắn của người trên SeaDronesSee thu nhỏ.
 
-Dưới khoảng 6 px cả hai mô hình gần như không thấy người; muốn mô hình chính còn recall khoảng 0,5 thì người cần ít nhất khoảng 6–8 px. Đây là giới hạn dưới cho độ cao bay: với camera 4K và góc nhìn 82°, nó tương ứng với một độ cao tối đa cụ thể (bảng ở chương 1). Bảng 5.2 còn cho thấy một điều không dự kiến: **mô hình chính tụt mạnh với người to** (từ 45 px trở lên kém mô hình gốc). Mục 5.1.4 xử lý điểm yếu này.
+Dưới 4 px không mô hình nào thấy người; ở 4–6 px mô hình gốc gần như không thấy (0,006) còn mô hình chính vẫn thấy 0,256; muốn mô hình chính còn recall khoảng 0,5 thì người cần ít nhất khoảng 6–8 px. Đây là giới hạn trên cho độ cao bay: với camera 4K và góc nhìn 82°, nó tương ứng với một độ cao tối đa cụ thể (bảng ở chương 1). Bảng 5.2 còn cho thấy một điều không dự kiến: **mô hình chính tụt mạnh với người to** (từ 45 px trở lên kém mô hình gốc). Mục 5.1.4 xử lý điểm yếu này.
 
 Giới hạn: 1.055 người lặp lại ở năm mức thu nhỏ nên các nhóm cỡ không độc lập; 11 video nên khoảng tin cậy rất rộng (bảng đầy đủ kèm khoảng tin cậy ở `e6_sds_pilot.md`); thu nhỏ ảnh không tái tạo nhiễu cảm biến và nhoè của camera thật.
 
@@ -205,7 +205,7 @@ So cặp: thu nhỏ về 10 px so với cắt ô ở độ phân giải gốc +0
 
 Ba điều rút ra. **Cắt ô ở độ phân giải gốc là cách tệ nhất** cho mô hình tinh chỉnh trên ảnh bay thấp: precision 0,065, nền bị báo nhầm rất nhiều. **Thu nhỏ theo độ cao sửa được gần hết**, và đưa mô hình chính về ngang mô hình gốc trên nước biển, trong khi vẫn giữ lợi thế lớn ở người nhỏ (Bảng 5.3). Điều này trả lời tốt hơn băn khoăn ở mục 5.1.2 ("mô hình chính chưa hơn mô hình gốc với người dưới nước"): một phần khoảng cách đến từ việc đưa người sai cỡ vào mô hình, không phải từ mô hình. Cuối cùng, cách này **dùng một dữ liệu drone vốn có** (độ cao bay) để chọn thang xử lý, thay vì cố định; đây là phần thứ nhất của luận điểm xuyên suốt (mục 5.4).
 
-Hai biến thể của cùng ý tưởng đã được thử và không giữ lại: thêm một lượt toàn ảnh sau khi thu nhỏ để bắt người to bị cắt đôi giữa các ô không làm tăng AP50 (−0,013, −0,071 đến +0,001) mà tốn thêm một lượt suy luận mỗi khung (`full_pass.md`); theo chiều ngược lại, phóng to khung khi người dự kiến dưới 8 px không cải thiện có ý nghĩa ở mức thu nhỏ nào, trong khi số ô tăng hơn gấp đôi ở mức thu nhỏ 6 lần (`upscale_small.md`). Đặt ngưỡng tin cậy riêng cho từng cỡ box (thấp cho box nhỏ) cũng không giúp: chọn trên VisDrone val, recall chung trên chính tập đó chỉ từ 0,6655 lên 0,6657, vì phải nâng ngưỡng người 8–16 px để giữ precision (`conf_by_size.md`). Người dưới khoảng 6–8 px vì vậy vẫn là giới hạn dưới của khâu phát hiện; cách chữa là bay thấp hơn (mục 5.3.1).
+Hai biến thể của cùng ý tưởng đã được thử và không giữ lại: thêm một lượt toàn ảnh sau khi thu nhỏ để bắt người to bị cắt đôi giữa các ô không làm tăng AP50 (−0,013, −0,071 đến +0,001) mà tốn thêm một lượt suy luận mỗi khung (`full_pass.md`); theo chiều ngược lại, phóng to khung khi người dự kiến dưới 8 px không cải thiện có ý nghĩa ở mức thu nhỏ nào, trong khi số ô tăng hơn gấp đôi ở mức thu nhỏ 6 lần (`upscale_small.md`). Đặt ngưỡng tin cậy riêng cho từng cỡ box (thấp cho box nhỏ) cũng không giúp: chọn trên VisDrone val, recall chung trên chính tập đó chỉ từ 0,6655 lên 0,6657, vì phải nâng ngưỡng người 8–16 px để giữ precision (`conf_by_size.md`). Người dưới khoảng 6–8 px vì vậy vẫn là giới hạn dưới của khâu phát hiện; trong một khung, cách chữa là làm người to hơn trên ảnh, tức bay thấp hơn. Đây là nói về recall mỗi khung. Tỉ lệ bỏ sót sau khi xác nhận còn tuỳ số lần người được nhìn thấy, mà bay quá thấp thì thời gian đó ngắn lại (Bảng 5.9), nên không thể chỉ hạ độ cao mà không tăng tần số xử lý (mục 5.3.1).
 
 Giới hạn: một tập, 11 video, người phần lớn to; cỡ mục tiêu 10 và 20 px được chọn sau khi xem kết quả trên chính tập này, nên đây là khảo sát chứ chưa phải đánh giá độc lập; góc nhìn camera giả định chung 82°, và ước lượng số pixel thường thấp hơn cỡ người trong nhãn. Tập ảnh lũ không có độ cao bay (video YouTube) nên không đánh giá được cách này trên ảnh lũ (quyết định đã ghi ở chương 4); phần kiểm chứng thêm nằm ở mô phỏng (mục 5.3.1).
 
@@ -345,6 +345,8 @@ Một giả định chung cần nhớ khi đọc mục này: trong mô phỏng, 
 Mô hình gốc không dùng được khi bay cao (bỏ sót từ 0,900 trở lên ở 160 m). Mô hình chính không bỏ sót ai từ 80 m tới 200 m, nhưng **bay thấp lại tệ**: ở 30 m người chỉ nằm trong ít khung mà vẫn cần thấy 3 lần.
 
 **Tần số theo độ cao.** Thay vì cố định 2 khung mỗi giây, tần số được tính để mỗi người được nhìn một số lần định trước (`min_views`): tần số bằng số lần nhìn nhân vận tốc chia chiều dài vùng chụp, kẹp trong một trần. Bảng 5.10 so cách này với tần số cố định.
+
+Chuyến bay của Bảng 5.10 sinh ở 8 khung mỗi giây thay vì 2, nên số ngẫu nhiên khác Bảng 5.9 và giá trị tần số cố định không trùng hẳn (50 m: 0,067 so với 0,033). Các số 0 ở 160–200 m trong Bảng 5.9 dựa trên giả định các khung độc lập và đường recall đo trên SeaDronesSee, không phải bằng chứng là bay cao như vậy an toàn. Tần số khoảng 2 khung mỗi giây nêu ở câu hỏi 2 đủ từ 80 m trở lên trong mô phỏng này, nhưng không đủ ở 30 m.
 
 **Bảng 5.10.** Tỉ lệ bỏ sót / số khung chạy detector trong 60 s (`rq3_adaptive.md`). **Mô phỏng.**
 

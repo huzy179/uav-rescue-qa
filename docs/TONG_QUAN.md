@@ -71,7 +71,7 @@ Khi ghép phát hiện qua nhiều khung để xác nhận rồi gửi cảnh b�
 
 #### Luận điểm xuyên suốt
 
-**Dữ liệu bay sẵn có của drone (độ cao, GPS, hướng) giúp ở cả ba khâu**: chọn cỡ ảnh khi phát hiện (RQ1d), giảm khối lượng tính để máy yếu theo kịp (RQ2c), và xác nhận người khi chỉ xử lý vài khung mỗi giây (RQ3b). Đây không phải câu hỏi thứ tư mà là sợi chỉ nối ba câu hỏi; mỗi phần của luận điểm được trả lời bằng câu hỏi con ghi trong ngoặc.
+**Dữ liệu bay sẵn có của drone (độ cao, GPS, hướng) giúp ở cả ba khâu**: chọn cỡ ảnh khi phát hiện (RQ1d), giảm khối lượng tính trên thiết bị biên (RQ2c), và xác nhận người khi chỉ xử lý vài khung mỗi giây (RQ3b). Đây không phải câu hỏi thứ tư mà là sợi chỉ nối ba câu hỏi; mỗi phần của luận điểm được trả lời bằng câu hỏi con ghi trong ngoặc.
 
 ### 1.4. Đóng góp dự kiến
 

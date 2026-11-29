@@ -75,3 +75,5 @@ done
 .venv/bin/python eval/recall_by_pixels.py --data data/processed/sds_rescale --runs runs/e6_sds --models E1 E2c \
     --factors 1 2 3 4 6 --cluster-pattern '^(v\d+)_' --output runs/e6_sds/eval
 ```
+
+**Đính chính 29/11/2026:** câu "dưới khoảng 6 px cả hai mô hình gần như không thấy người" không đúng với bảng: ở 4–6 px mô hình gốc 0,006 nhưng mô hình chính 0,256; chỉ dưới 4 px cả hai mới bằng 0. Số trong bảng không đổi.
