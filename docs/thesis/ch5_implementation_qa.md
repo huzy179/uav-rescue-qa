@@ -29,15 +29,15 @@ Dependencies are pinned to exact versions and split into three install groups: `
 | Package | Role | Files | Lines |
 |---|---|---|---|
 | `edge/` | On-board pipeline | 13 | 2217 |
-| `ground/` | Ground station | 4 | 558 |
+| `ground/` | Ground station | 4 | 567 |
 | `shared/` | Message schema, configuration, provenance | 4 | 235 |
 | `sim/` | Flight, scenario and network simulators | 7 | 944 |
 | `eval/` | Metrics computed from logs | 22 | 3053 |
-| `tools/` | Data conversion and checks | 21 | 2321 |
+| `tools/` | Data conversion and checks | 26 | 3251 |
 | `scripts/` | Experiment runners | 7 | 931 |
-| `console/` | Experiment console (web) | 9 | 1407 |
+| `console/` | Experiment console (web) | 9 | 1414 |
 | `training/` | Fine-tuning entry point | 1 | 193 |
-| `tests/` | Automated tests | 41 | 3077 |
+| `tests/` | Automated tests | 46 | 3316 |
 
 Each experiment is one YAML file in `configs/experiments/`, named after the experiment and the dataset; its outputs go to `runs/<dataset>/<experiment>/`. Device timing profiles live in `configs/devices/`, demonstration scenarios in `configs/demo/`.
 
@@ -64,7 +64,7 @@ Every command-line tool accepts a `--config` YAML file whose keys match the comm
 
 ## 5.5 Testing Strategy
 
-The test suite runs in seconds and needs **no model, GPU or dataset**; at the time of writing it contains 290 tests in 41 files, all passing (`runs/qa/pytest.txt`). GitHub Actions runs the whole suite on every push and pull request, on Ubuntu with the CPU build of PyTorch.
+The test suite runs in seconds and needs **no model, GPU or dataset**; at code freeze (commit `6cb6b0e`) it contains 312 tests in 46 files, all passing (`runs/qa/pytest.txt`). GitHub Actions runs the whole suite on every push and pull request, on Ubuntu with the CPU build of PyTorch.
 
 **Table 5.3.** Test files by component, with the number of tests in each (`runs/qa/pytest.xml`; selected files).
 
@@ -75,10 +75,10 @@ The test suite runs in seconds and needs **no model, GPU or dataset**; at the ti
 | Delivery | `test_alerts` (10), `test_status` (7) | No alert lost and none duplicated across an outage; coordinates before crops; status trail resent after an outage |
 | Telemetry, sampling | `test_telemetry` (10), `test_sampler_fps` (1) | Interpolation of angles along the shortest path, DJI `.SRT` parsing, frame timing |
 | Detector | `test_detector` (5), `test_gpu_resize` (10), `test_tile_cache` (5) | Tiling and box mapping back to the original frame; GPU resizing close to OpenCV; options off give identical results |
-| Ground station | `test_ground` (14), `test_priority` (3) | Duplicate alerts stored once, crop requires coordinates, unsafe input rejected, incident merging, offline map, GPX export |
+| Ground station | `test_ground` (15), `test_priority` (3) | Duplicate alerts stored once, crop requires coordinates, unsafe input rejected, incident merging, offline map, GPX export |
 | Metrics | `test_metrics` (8), `test_rq3` (12) | AP against a hand-computed example, size bins, ignore regions, bin-edge rounding, paired and cluster bootstrap, system metrics on a hand example |
 | Simulation | `test_sim_scenario` (7), `test_device_sim` (8), `test_render` (4) | Simulated detection rates, GPS noise statistics, device busy time and dropped frames |
-| Data tools | `test_convert_cvat` (7), `test_extract_frames` (8), `test_check_leakage` (1), `test_relabel_agreement` (1) | Label conversion rejects unknown labels, frame selection, leakage detection, annotator agreement |
+| Data tools | `test_convert_cvat` (7), `test_extract_frames` (8), `test_check_leakage` (1), `test_relabel_agreement` (2) | Label conversion rejects unknown labels, frame selection, leakage detection, annotator agreement |
 
 The tests follow five patterns:
 

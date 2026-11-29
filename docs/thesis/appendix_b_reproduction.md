@@ -1,8 +1,8 @@
 # Appendix B. Reproducing the Tables
 
-> **Draft note (remove in the final document).** Compiled 25/11/2026 from the "Tái lập" section of each file in `docs/results/`. Commands are copied, with comments translated; when a result file changes its commands, this appendix follows it. The commit to quote is the code-freeze commit (28/11/2026) **[ADD COMMIT HASH AT CODE FREEZE]**.
+> **Draft note (remove in the final document).** Compiled 25/11/2026 from the "Tái lập" section of each file in `docs/results/`. Commands are copied, with comments translated; when a result file changes its commands, this appendix follows it. Code freeze: commit `6cb6b0e` (29/11/2026).
 
-Every number in Chapters 6 and 7 is read from a file under `runs/`, written by one of the commands below. Each run also writes a `run_config.json` with the full command, parameters, library versions, device, the SHA-256 hash of the model weights and the git commit (Chapter 5, Section 5.4). All commands are run from the repository root with the project's virtual environment (`.venv/bin/python`, shortened to `python` below). Installation and data preparation are described in the repository README. Model training ran on Kaggle (`notebooks/kaggle_train.ipynb`, which clones a fixed commit and calls `training/train.py`); the trained weights are not part of the repository.
+Every number in Chapters 6 and 7 is read from a file under `runs/`, written by one of the commands below. Each run also writes a `run_config.json` with the full command, parameters, library versions, device, the SHA-256 hash of the model weights and the git commit (Chapter 5, Section 5.4). The code was frozen at commit `6cb6b0e`. All commands are run from the repository root with the project's virtual environment (`.venv/bin/python`, shortened to `python` below). Installation and data preparation are described in the repository README. Model training ran on Kaggle (`notebooks/kaggle_train.ipynb`, which clones a fixed commit and calls `training/train.py`); the trained weights are not part of the repository.
 
 ## B.1 Where Each Table Comes From
 
@@ -159,6 +159,5 @@ The second command replays the detections stored by the first (`--replay`), so b
 ## B.9 Test Suite and Code Size
 
 ```bash
-python -m pytest --junitxml=runs/qa/pytest.xml | tee runs/qa/pytest.txt
-git rev-parse HEAD > runs/qa/commit.txt
+python tools/qa_snapshot.py
 ```

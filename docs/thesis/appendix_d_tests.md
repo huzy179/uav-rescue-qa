@@ -1,6 +1,6 @@
 # Appendix D. Automated Tests
 
-> **Draft note (remove in the final document).** Compiled 25/11/2026. Test counts are copied from `runs/qa/test_files.csv`, which `tools/qa_snapshot.py --only-test-files` derives from the same snapshot that Chapter 5 cites (`runs/qa/pytest.xml`, 21/11/2026: 290 tests in 41 files). At code freeze (28/11), run `tools/qa_snapshot.py`, then update this appendix, Section 5.5 and Tables 5.2 and 5.3 together **[UPDATE AT CODE FREEZE]**.
+> **Draft note (remove in the final document).** Counts from `runs/qa/test_files.csv`, code-freeze snapshot of 29/11/2026 at commit `6cb6b0e`: 312 tests in 46 files.
 
 The whole suite needs no model, GPU or dataset and runs in seconds (Chapter 5, Section 5.5). Table D.1 lists every test file by the component it checks; Table 5.3 in Chapter 5 describes the main ones in more detail.
 
@@ -17,7 +17,7 @@ The whole suite needs no model, GPU or dataset and runs in seconds (Chapter 5, S
 | Edge: confirmation | `test_confirm` | 15 | Ground-plane grouping on scripted detection sequences |
 | Edge: delivery | `test_alerts` | 10 | Outbox: coordinates before crops, resending after an outage, no alert lost after a restart |
 | | `test_status` | 7 | Status messages: sending rate, passage through the network simulator, reception at the ground station |
-| Ground station | `test_ground` | 14 | Duplicate alerts stored once, crop requires coordinates, unsafe input rejected, incident merging, offline map, GPX export |
+| Ground station | `test_ground` | 15 | Duplicate alerts stored once, crop requires coordinates, unsafe input rejected, incident merging, offline map, GPX export |
 | | `test_priority` | 3 | Incident priority score computed by hand, operator tags, closed incidents last |
 | Shared | `test_config` | 2 | Reading options together with a YAML file; command-line values take precedence |
 | Evaluation metrics | `test_metrics` | 8 | Matching and AP by size group against hand-computed examples, ignore regions, bin edges |
@@ -39,7 +39,8 @@ The whole suite needs no model, GPU or dataset and runs in seconds (Chapter 5, S
 | | `test_extract_frames` | 8 | Frame extraction: minimum gap, near-duplicate removal, frame limit, file names |
 | | `test_check_leakage` | 1 | Leakage check: images with the same name in two training sets do not overwrite each other |
 | | `test_splits` | 5 | Splitting by video and finding near-duplicate images |
-| | `test_relabel_agreement` | 1 | Agreement between two labelling passes, by hand example |
+| | `test_relabel_agreement` | 2 | Agreement between two labelling passes, by hand example |
+| | `test_flood_video` | 2 | Check video of the flood clips, parts that need no model |
 | | `test_convert_yolo_subset` | 3 | Reducing a multi-class YOLO dataset to the person class |
 | | `test_prepare_afo` | 3 | Rebuilding the AFO dataset layout |
 | | `test_make_tiles` | 2 | Cutting labelled tiles with the same grid as the detector |
@@ -49,3 +50,7 @@ The whole suite needs no model, GPU or dataset and runs in seconds (Chapter 5, S
 | | `test_draw_text` | 4 | Drawing Vietnamese text on images, with a fallback when the font is missing |
 | | `test_console` | 8 | Experiment console: per-image error matching, error browser, limits on trial runs |
 | | `test_sandbox` | 7 | Sandbox: parameter limits, command building, comparison table |
+| | `test_check_thesis_numbers` | 4 | Thesis decimals traced to sources; broken references reported |
+| | `test_build_thesis` | 7 | Assembling the thesis into a Word file |
+| | `test_thesis_figures` | 4 | Thesis figures |
+| | `test_qa_snapshot` | 3 | Counting tests and lines of code |
