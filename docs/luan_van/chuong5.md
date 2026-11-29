@@ -1,6 +1,8 @@
 # Chương 5. Kết quả và thảo luận
 
 > **Ghi chú bản nháp (xoá khi đưa vào quyển).** Nháp 7/11/2026 theo `docs/DAN_Y_LUAN_VAN.md` mục chương 5. Mọi số liệu chép từ `docs/results/` (mỗi bảng ghi file nguồn), các file đó chép từ CSV trong `runs/`. Chỗ đánh dấu **[CHỜ KHOÁ]** điền sau khi khoá và chấm tập ảnh lũ (11–13/11); phần câu hỏi 2 đã điền 8/11 từ `rq2_t4.md`. Kết quả "sơ bộ" và "mô phỏng" giữ nguyên nhãn đó. Thuật ngữ theo `docs/THUAT_NGU.md`. Số hình, số bảng đánh lại khi dàn trang.
+>
+> **Đính chính diễn giải 29/11/2026.** Bản tiếng Anh (`docs/thesis/ch7_results.md`) đã sửa lời ở 7.1.1, 7.1.2, 7.1.4–7.1.6, 7.2.1, 7.3.2–7.3.5, 7.4–7.6 và tóm tắt chương; nháp này **chưa sửa theo** ở các mục đó. Khi hai bản khác nhau, theo bản tiếng Anh. Số trong bảng không đổi.
 
 Chương này trình bày kết quả theo ba câu hỏi nghiên cứu. Mỗi câu hỏi con có một tiểu mục: bảng số, điều bảng cho thấy, và giới hạn của nó. Cách đo, tập dữ liệu và mã thí nghiệm đã mô tả ở chương 4; ở đây chỉ nhắc lại khi cần để đọc đúng một bảng.
 
