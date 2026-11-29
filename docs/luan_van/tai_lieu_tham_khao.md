@@ -29,7 +29,7 @@
 |---|---|---|---|
 | [ByteTrack] | Y. Zhang, P. Sun, Y. Jiang, D. Yu, F. Weng, Z. Yuan, P. Luo, W. Liu, X. Wang, "ByteTrack: Multi-Object Tracking by Associating Every Detection Box", *ECCV 2022*, LNCS 13682, doi:10.1007/978-3-031-20047-2_1 | Mốc so sánh xác nhận theo track | Tóm tắt |
 | [BoT-SORT] | N. Aharon, R. Orfaig, B.-Z. Bobrovsky, "BoT-SORT: Robust Associations Multi-Pedestrian Tracking", arXiv:2206.14651, 2022 | Bù chuyển động camera (từ ảnh); đề tài tính từ telemetry | Tóm tắt |
-| [MIDDTD] | C. Wang, X. Shen, Z. Zhang, C. Tao, Y. Xu, "Cross-Scene Multi-Object Tracking for Drones: Leveraging Meta-Learning and Onboard Parameters with the New MIDDTD", *Drones* 9(5):341, 2025 (đính chính: *Drones* 9(7):510) | **Gần với xác nhận theo mặt đất**: chiếu box xuống mặt đất phẳng từ GPS, độ cao, góc pitch và yaw của bệ camera (mục 3.3.1, công thức 18–22), ghép track trên toạ độ thế giới kết hợp đặc trưng ngoại hình bằng lý thuyết Dempster–Shafer. MIDDTD: DJI M210, 110 chuỗi, 30 khung/giây, 1920 × 1080, bay 50–600 m, phần lớn là xe, ít người. Bảng 2: thêm toạ độ thế giới giảm đổi mã track ở cả sáu bộ theo dõi (ByteTrack 1198 → 1095). Khác đề tài: xử lý từng khung, không xét tần số xử lý thấp, không có luật xác nhận hay cảnh báo | **Đã đọc** toàn văn 26/11/2026 (bản PDF v3, có đính chính) |
+| [MIDDTD] | C. Wang, X. Shen, Z. Zhang, C. Tao, Y. Xu, "Cross-Scene Multi-Object Tracking for Drones: Leveraging Meta-Learning and Onboard Parameters with the New MIDDTD", *Drones* 9(5):341, 2025 (đính chính: *Drones* 9(7):510) | **Gần với xác nhận theo mặt đất**: chiếu box xuống mặt đất phẳng từ GPS, độ cao, góc pitch và yaw của bệ camera (mục 3.3.1, công thức 18–22), ghép track trên toạ độ thế giới kết hợp đặc trưng ngoại hình bằng lý thuyết Dempster–Shafer. MIDDTD: DJI M210, 110 chuỗi, 30 khung/giây, 1920 × 1080, bay 50–600 m, phần lớn là xe, ít người. Bảng 2: thêm toạ độ thế giới giảm đổi mã track ở cả sáu bộ theo dõi (ByteTrack 1198 → 1095). Bảng 1 báo tốc độ 6–9 FPS. Khác đề tài: không thay đổi tần số xử lý, không mô tả luật xác nhận hay cảnh báo | **Đọc các mục liên quan** (3.3.1, 4.1, Bảng 1, 2; không đọc trọn bài) 26/11/2026 (bản PDF v3, có đính chính) |
 | [HZ] | R. Hartley, A. Zisserman, *Multiple View Geometry in Computer Vision*, tái bản lần 2, Cambridge University Press, 2004, ISBN 978-0-521-54051-3 | Mô hình camera lỗ kim, chiếu lên mặt phẳng | Trang thông tin |
 | [Rudol08] | P. Rudol, P. Doherty, "Human Body Detection and Geolocalization for UAV Search and Rescue Missions Using Color and Thermal Imagery", *IEEE Aerospace Conference 2008* | Định vị người phát hiện từ UAV lên bản đồ; công trình sớm gần với xác nhận theo mặt đất | Tóm tắt (bản PDF ở ida.liu.se) |
 
@@ -44,7 +44,7 @@
 
 | Mã | Tài liệu | Dùng cho | Kiểm tra |
 |---|---|---|---|
-| [SARSurvey] | X. Zhang, Y. Feng, N. Wang, G. Lu, S. Mei, "Aerial Person Detection for Search and Rescue: Survey and Benchmarks", *Journal of Remote Sensing* 5:0474, doi:10.34133/remotesensing.0474 **[NĂM]** | Bối cảnh chương 2: người nhìn từ trên không nhỏ, thưa, mờ, tư thế đa dạng nên đặc trưng yếu | Tóm tắt (bản ghi Scopus trên pure.nwpu.edu.cn, 26/11/2026); trang nhà xuất bản chặn truy cập tự động |
+| [SARSurvey] | X. Zhang, Y. Feng, N. Wang, G. Lu, S. Mei, "Aerial Person Detection for Search and Rescue: Survey and Benchmarks", *Journal of Remote Sensing* 5:0474, doi:10.34133/remotesensing.0474, 2025 | Bối cảnh chương 2: người nhìn từ trên không nhỏ, thưa, mờ, tư thế đa dạng nên đặc trưng yếu | Tóm tắt (bản ghi Scopus trên pure.nwpu.edu.cn, 26/11/2026); trang nhà xuất bản chặn truy cập tự động |
 | [MaritimeSurvey] | J. P. Martinez-Esteso, F. J. Castellanos, J. Calvo-Zaragoza, A. J. Gallego, "Maritime Search and Rescue Missions with Aerial Images: A Survey", *Computer Science Review* 57, 2025 (arXiv:2411.07649) | Bối cảnh chương 2; dữ liệu thật và tổng hợp; người quá nhỏ so với mặt biển rộng, cần nhiều dữ liệu có nhãn | Tóm tắt và phần mở đầu (arXiv v2, đọc 26/11/2026) |
 
 ## Bối cảnh
@@ -63,7 +63,7 @@
 
 | Mã | Tài liệu | Dùng cho | Kiểm tra |
 |---|---|---|---|
-| [MathWorks-MOT] | The MathWorks, *Introduction to Multiple Target Tracking*, tài liệu Sensor Fusion and Tracking Toolbox, mathworks.com/help/fusion/ug/introduction-to-multiple-target-tracking.html | Chương 2: luật xác nhận M trên N (track được ghép với phát hiện ít nhất M lần trong N lần nhìn liên tiếp). Thay cho sách Blackman và Popoli (1999) chưa tra được; tìm được sách ở thư viện thì dẫn sách | Trang tài liệu (qua kết quả tìm kiếm, 26/11/2026) |
+| [MathWorks-MOT] | The MathWorks, *Assessing Performance with the Tracker Operating Characteristic*, tài liệu Radar Toolbox, mathworks.com/help/radar/ug/assessing-performance-with-the-tracker-operating-characteristic.html | Chương 2: luật xác nhận M trên N (track được ghép với phát hiện ít nhất M lần trong N lần nhìn liên tiếp). Thay cho sách Blackman và Popoli (1999) chưa tra được; tìm được sách ở thư viện thì dẫn sách | **Đã đọc** trang 29/11/2026 |
 
 ## Còn phải tra
 

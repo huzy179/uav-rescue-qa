@@ -127,7 +127,7 @@ repeat 1,000 times:
 
 A difference is significant at the 5% level when its confidence interval does not contain 0. For example, on VisDrone val the self-written tiler and the SAHI library have individual AP50 intervals of 0.437–0.470 and 0.444–0.477, overlapping almost entirely, yet the interval of their difference is −0.011 to −0.003: the self-written tiler is slightly but consistently worse.
 
-Two cautions for reading Chapter 7. First, when many pairs are compared at once (five size groups, two metrics, several configurations), some pairs will appear "significant" by chance; the main conclusions rest on the "all" group and the small-person groups, fixed in advance. Second, the bootstrap captures the uncertainty due to the choice of images; the uncertainty due to random initialisation during training (seed) is a different source, measured by retraining with other seeds (Section 6.5).
+Two cautions for reading Chapter 7. First, when many pairs are compared at once (five size groups, two metrics, several configurations), some pairs will appear "significant" by chance; the main conclusions rest on the "all" group and the small-person groups, fixed in advance. Second, the bootstrap captures the uncertainty due to the choice of images; the uncertainty due to random initialisation during training (seed) is a different source, which is not measured in this thesis (Section 6.5).
 
 ### 6.3.3 System Metrics
 

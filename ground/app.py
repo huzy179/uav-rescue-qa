@@ -393,7 +393,9 @@ def change_token(db_path: str) -> str:
         with sqlite3.connect(db_path) as db:
             n_alerts, n_crops = db.execute("SELECT (SELECT COUNT(*) FROM alerts), (SELECT COUNT(*) FROM crops)").fetchone()
             incidents = db.execute("SELECT COUNT(*), TOTAL(n_alerts), GROUP_CONCAT(status || COALESCE(tag, ''), '') FROM incidents").fetchone()
-    except sqlite3.OperationalError:
+    except sqlite3.OperationalError as e:
+        if "no such table" not in str(e):  # ví dụ "database is locked": lỗi thật, không che
+            raise
         return "khong-co-du-lieu"
     return f"{n_alerts}-{n_crops}-{incidents[0]}-{int(incidents[1])}-{zlib.crc32((incidents[2] or '').encode()):x}"
 

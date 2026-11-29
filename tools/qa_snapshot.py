@@ -83,7 +83,7 @@ def main() -> int:
     rows = count_tests_per_file(out / "pytest.xml")
     write_csv(out / "test_files.csv", rows)
     print(f"{sum(int(r['tests']) for r in rows)} test trong {len(rows)} file -> {out}")
-    return 0
+    return 0 if args.only_test_files else result.returncode
 
 
 if __name__ == "__main__":
