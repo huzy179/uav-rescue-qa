@@ -1,0 +1,10 @@
+# Mô hình gốc YOLO26s, SeaDronesSee 4K, cắt ô 640 ở độ phân giải gốc (đối chứng của scale_by_altitude.md)
+source: data/processed/sds_det/images/val
+model: yolo26s.pt
+tile: 640
+overlap: 0.2
+imgsz: 640
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/sds_det/E1_tiled

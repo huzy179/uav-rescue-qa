@@ -77,7 +77,7 @@ Nháp 7/11: `docs/luan_van/chuong5.md`. Đã viết đủ RQ1a–d (phần SeaDr
 | 5.1 Câu hỏi 1 | RQ1a cỡ người và bỏ sót | `visdrone_E2.md`, `e6_sds_pilot.md`, `flood.md` | **Có** (tập lũ 24/11) |
 | | RQ1b dữ liệu huấn luyện | `visdrone_E2.md`, `E2c.md`, `afo_E1_E2.md`, `E2e.md` (kết quả âm: thêm người to làm kém người nhỏ) | Có |
 | | RQ1c cắt ô, nhánh P2 | `visdrone_baseline.md`, `visdrone_tiled_vs_sahi.md`, `E3.md`; ngưỡng theo cỡ (âm, `conf_by_size.md`) | Có |
-| | RQ1d thu nhỏ theo độ cao | `scale_by_altitude.md`; biến thể âm: `upscale_small.md`, `full_pass.md` | Có, sơ bộ |
+| | RQ1d thu nhỏ theo độ cao | `scale_by_altitude.md`; đối chứng mô hình gốc: `scale_base_model.md`; biến thể âm: `upscale_small.md`, `full_pass.md` | Có, sơ bộ |
 | | RQ1e nhiễu của cảnh lũ | recall theo thẻ ảnh trên tập lũ (`flood.md`) | **Có** (24/11; không đo được ảnh hưởng riêng) |
 | | RQ1f chuyển sang cảnh lũ | `sds_det.md`, `E2c.md`, `E3.md`, `flood.md` | **Có** (24/11; thứ hạng trên lũ giống SeaDronesSee) |
 | 5.2 Câu hỏi 2 | RQ2a, RQ2b nén mô hình, cấu hình tốt nhất | Bảng tốc độ, hiệu độ chính xác theo cặp, biên Pareto trên T4 (`rq2_t4.md`) | **Đã có** (8/11) |

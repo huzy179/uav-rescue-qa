@@ -17,7 +17,7 @@ Cập nhật 7/11/2026.
 ### 1.1. Mô hình chính yếu với người to (bay thấp)
 
 - **Vấn đề.** E2c mạnh ở người 6–23 px nhưng tụt với người trên 45 px (`e6_sds_pilot.md`). Trên SeaDronesSee, nơi người phần lớn trên 32 px, E2c toàn ảnh 0,468 AP50, chưa hơn mô hình gốc 0,535 (`sds_det.md`).
-- **Đã làm: thu nhỏ theo độ cao bay** (`--target-person-px`): đưa người về cỡ mô hình làm tốt trước khi cắt ô. E2c cắt ô trên SDS 4K từ 0,235 lên 0,531 (`scale_by_altitude.md`). Không cần huấn luyện lại; là đóng góp của luận văn.
+- **Đã làm: thu nhỏ theo độ cao bay** (`--target-person-px`): đưa người về cỡ mô hình làm tốt trước khi cắt ô. E2c cắt ô trên SDS 4K từ 0,235 lên 0,531 (`scale_by_altitude.md`); đối chứng mô hình gốc cùng thu nhỏ không có lợi có ý nghĩa (`scale_base_model.md`). Không cần huấn luyện lại; là đóng góp của luận văn.
 - **Đã thử, bỏ: thêm C2A (E2e).** Người nhỏ kém rõ trên VisDrone (val −0,029 AP50, < 8 px −0,053, test-dev −0,041, đều có ý nghĩa); SeaDronesSee +0,041 không có ý nghĩa (`E2e.md`).
 - **Đề xuất (cần GPU, khoảng 10 giờ Kaggle):** thêm người to mà không làm loãng người nhỏ:
   - lấy mẫu C2A ít hơn (ví dụ một phần ba số ảnh) thay vì toàn bộ, giữ tỉ lệ người nhỏ gần E2c;

@@ -22,7 +22,7 @@ Every number in Chapters 6 and 7 is read from a file under `runs/`, written by o
 | 7.7 | `E2e.md` | B.3 |
 | 7.8 | `visdrone_tiled_vs_sahi.md` | B.3 |
 | 7.9 | `E3.md` | B.3 |
-| 7.10 | `scale_by_altitude.md` | B.5 |
+| 7.10 | `scale_by_altitude.md`, `scale_base_model.md` | B.5 |
 | 7.12 | `E2c.md`, `E3.md`, `sds_det.md`, `flood.md` | B.3, B.4 |
 | 7.13–7.16 | `rq2_t4.md` | B.6 |
 | 7.17 | `rq3_altitude.md` | B.7 |
@@ -114,7 +114,12 @@ done
 python eval/compare_runs.py --a runs/sds_det/E2c_tiled --b runs/sds_det/E2c_tiled_px20 \
     --images data/processed/sds_det/images/val --labels data/processed/sds_det/labels/val \
     --cluster-pattern '^(v\d+)_' --output runs/sds_det/compare_E2c_tiled_E2c_tiled_px20   # likewise for the other pairs
+
+# Base model with the same tiling and downscaling, run on 1/12/2026 after the code freeze (code unchanged)
+for c in E1tiled_sds E1tiled_sds_px20 E1tiled_sds_px10; do python scripts/run_tiled.py --config configs/experiments/$c.yaml; done
 ```
+
+The evaluation and paired comparisons of the base model are listed in `docs/results/scale_base_model.md`.
 
 ## B.6 Speed on the T4 and Weak Devices (Research Question 2)
 

@@ -48,6 +48,8 @@ Số đọc từ `runs/sds_det/compare_<A>_<B>/compare.csv`.
 
 **Cập nhật 7/11:** thêm lượt toàn ảnh sau khi thu nhỏ không cải thiện AP50 (`full_pass.md`); phóng to khi người dự kiến dưới 8 px không cải thiện có ý nghĩa (`upscale_small.md`).
 
+**Cập nhật 1/12:** đã chạy mô hình gốc kèm thu nhỏ (`scale_base_model.md`): không thấy lợi có ý nghĩa cho mô hình gốc; cùng thu nhỏ 10 px, E2c hơn có ý nghĩa về recall, AP50 chưa có ý nghĩa. Nhận xét 3 ở trên (ngang mô hình gốc toàn ảnh) giữ nguyên.
+
 ## Đề xuất
 
 - Bật `--target-person-px` cho pipeline khi dùng mô hình fine-tune; giá trị chọn trên tập lũ khi có nhãn (thử 10 và 20), **không chọn trên tập test lũ đã khoá** mà trên phần val hoặc dữ liệu khác.
