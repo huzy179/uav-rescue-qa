@@ -20,12 +20,15 @@ import cv2
 import numpy as np
 
 from console.errors import match_errors
+from edge.georef import Camera, footprint
 from eval.metrics import load_yolo_labels
 from eval.track_confirm_eval import match_track, read_jsonl, score
 from shared.config import parse_args_with_config
+from shared.schema import Telemetry
 from tools.demo_panels import load_preds
 
 VIDEO = "val-m100-DJI_0001-v21"
+MOVING = "val-mavic-DJI_0069-v9"
 # (người được báo, đủ điều kiện, cảnh báo, nhầm, lặp) chép từ docs/results/sds_mot_confirm.md, dùng để đối chiếu
 EXPECTED = {"geo": (12, 19, 37, 13, 12), "bytetrack_t01": (2, 19, 2, 0, 0),
             "geo_10fps": (13, 26, 78, 44, 21), "bytetrack_t01_10fps": (12, 26, 39, 2, 25)}
@@ -50,13 +53,34 @@ def split_errors(boxes: np.ndarray, confs: np.ndarray, gts: np.ndarray, iou: flo
     return {"tp": rounded(boxes[[i for i, _ in err.tp]]), "fp": rounded(boxes[err.fp]), "missed": list(err.fn)}
 
 
+def median_person(gts: list[list[float]]) -> int:
+    """Người mở màn và kết màn: nhãn có diện tích trung vị (số chẵn thì lấy nhãn nhỏ hơn, hoà thì chỉ số nhỏ). Không chọn tay."""
+    order = sorted(range(len(gts)), key=lambda i: ((gts[i][2] - gts[i][0]) * (gts[i][3] - gts[i][1]), i))
+    return order[(len(order) - 1) // 2]
+
+
+def square_crop(img: np.ndarray, box: list[int], half: int = 90) -> np.ndarray:
+    """Ảnh vuông quanh box, đẩy vào trong khi sát mép để không bị méo."""
+    h, w = img.shape[:2]
+    x1, y1, x2, y2 = box
+    half = min(int(max(half, x2 - x1, y2 - y1)), h // 2, w // 2)
+    cx, cy = min(max((x1 + x2) // 2, half), w - half), min(max((y1 + y2) // 2, half), h - half)
+    return img[cy - half:cy + half, cx - half:cx + half]
+
+
 def classify(confirmations: list[dict[str, Any]], truth: dict[int, list[dict[str, Any]]], iou: float = 0.3) -> list[str]:
     """Nhãn "dung", "lap" hay "nham" cho từng cảnh báo theo thứ tự thời gian, cùng luật với track_confirm_eval.score."""
+    return [k for k, _ in classify_tracks(confirmations, truth, iou)]
+
+
+def classify_tracks(confirmations: list[dict[str, Any]], truth: dict[int, list[dict[str, Any]]],
+                    iou: float = 0.3) -> list[tuple[str, int | None]]:
+    """Như `classify`, kèm mã người trong nhãn (None nếu báo nhầm)."""
     seen: set[int] = set()
     kinds = []
     for c in sorted(confirmations, key=lambda c: c["t"]):
         tid = match_track(tuple(c["box_px"]), truth.get(c["frame_id"], []), iou)
-        kinds.append("nham" if tid is None else "lap" if tid in seen else "dung")
+        kinds.append(("nham" if tid is None else "lap" if tid in seen else "dung", tid))
         if tid is not None:
             seen.add(tid)
     return kinds
@@ -85,6 +109,30 @@ def flood_frames(args: argparse.Namespace) -> list[dict[str, Any]]:
     return frames
 
 
+def ground_track(telemetry: Path, w: int, h: int) -> list[dict[str, Any]]:
+    """Vị trí drone và vùng camera nhìn thấy, mỗi giây một dòng, tính bằng edge.georef (góc chéo 82 độ như cấu hình demo)."""
+    cam = Camera.from_fov(82.0, "diagonal", w, h)
+    out, last = [], -1.0
+    for r in csv.DictReader(telemetry.open(encoding="utf-8")):
+        t = float(r["t"])
+        if t - last >= 1.0:
+            tel = Telemetry(t=t, **{k: float(v) for k, v in r.items() if k != "t"})
+            out.append({"t": t, "lat": tel.lat, "lon": tel.lon, "view": footprint(tel, cam)})
+            last = t
+    return out
+
+
+def blink_frames(args: argparse.Namespace) -> dict[str, Any]:
+    """8 giây đầu của đoạn drone di chuyển (v9), 15 khung/giây: nền của màn nhịp khung."""
+    files = sorted((Path("data/processed/sds_mot") / MOVING / "frames").glob("*.jpg"))[:240:2]
+    (args.output / "n").mkdir(exist_ok=True)
+    for i, f in enumerate(files):
+        img = cv2.imread(str(f))
+        cv2.imwrite(str(args.output / f"n/{i:03d}.jpg"), cv2.resize(img, (960, 540), interpolation=cv2.INTER_AREA),
+                    [cv2.IMWRITE_JPEG_QUALITY, 75])
+    return {"n": len(files), "fps": 15}
+
+
 def sea_runs(args: argparse.Namespace) -> dict[str, Any]:
     root = Path("data/processed/sds_mot") / VIDEO
     truth = {int(k): v for k, v in json.loads((root / "truth.json").read_text()).items()}
@@ -97,8 +145,8 @@ def sea_runs(args: argparse.Namespace) -> dict[str, Any]:
         if got != want:
             raise SystemExit(f"{name}: tính ra {got}, docs/results/sds_mot_confirm.md ghi {want}")
         ordered = sorted(conf, key=lambda c: c["t"])
-        runs[name] = {"summary": got, "alerts": [{"t": round(c["t"], 3), "box": rounded(np.array([c["box_px"]]))[0], "kind": k}
-                                                 for c, k in zip(ordered, classify(conf, truth))]}
+        runs[name] = {"summary": got, "alerts": [{"t": round(c["t"], 3), "box": rounded(np.array([c["box_px"]]))[0], "kind": k, "person": tid}
+                                                 for c, (k, tid) in zip(ordered, classify_tracks(conf, truth))]}
     files = sorted((root / "frames").glob("*.jpg"))
     step = 30.0 / args.video_fps
     n = int(len(files) / step)
@@ -114,20 +162,25 @@ def sea_runs(args: argparse.Namespace) -> dict[str, Any]:
     for a in read_jsonl(Path("runs/sds") / VIDEO / "geo/alerts.jsonl"):
         frame = confs[a["t"]]["frame_id"]
         img = cv2.imread(str(files[frame]))
-        x1, y1, x2, y2 = a["box_px"]
-        half = int(max(90, (x2 - x1), (y2 - y1)))
-        cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
-        crop = img[max(cy - half, 0):cy + half, max(cx - half, 0):cx + half]
-        cv2.imwrite(str(args.output / f"c/{a['alert_id']}.jpg"), cv2.resize(crop, (240, 240)))
+        x1, y1, x2, y2 = (int(v) for v in a["box_px"])
+        cv2.rectangle(img, (x1 - 6, y1 - 6), (x2 + 6, y2 + 6), (71, 194, 255), 2)  # khung vàng: chỗ máy báo
+        crop = square_crop(img, a["box_px"])
+        cv2.imwrite(str(args.output / f"c/{a['alert_id']}.jpg"), cv2.resize(crop, (320, 320)), [cv2.IMWRITE_JPEG_QUALITY, 90])
         mission.append({k: a[k] for k in ("alert_id", "uav_id", "t", "lat", "lon", "position_error_m", "altitude_m", "cluster_id",
                                           "confidence", "frames_confirmed", "box_px", "model")})
-    return {"w": w, "h": h, "fps": args.video_fps, "n": n, "duration": n / args.video_fps, "runs": runs, "mission": mission}
+    for a, b in zip(mission, runs["geo"]["alerts"], strict=True):
+        if a["t"] != b["t"] or max(abs(p - q) for p, q in zip(a["box_px"], b["box"])) > 1:  # alerts.jsonl cắt phần lẻ
+            raise SystemExit(f"{a['alert_id']}: alerts.jsonl và confirmations.jsonl không cùng thứ tự")
+        a["kind"], a["person"] = b["kind"], b["person"]
+    return {"w": w, "h": h, "track": ground_track(root / "telemetry.csv", w, h), "fps": args.video_fps, "n": n, "duration": n / args.video_fps, "runs": runs, "mission": mission}
 
 
 def main() -> None:
     args = parse_args_with_config(build_parser())
     args.output.mkdir(parents=True, exist_ok=True)
-    data = {"flood": flood_frames(args), "sea": sea_runs(args)}
+    data = {"flood": flood_frames(args), "sea": sea_runs(args), "blink": blink_frames(args)}
+    first = data["flood"][0]
+    data["hero"] = median_person(first["gts"])
     (args.output / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     print(f"Xong: {len(data['flood'])} khung lũ, {data['sea']['n']} khung video, {len(data['sea']['mission'])} cảnh báo; mọi số khớp nguồn")
 

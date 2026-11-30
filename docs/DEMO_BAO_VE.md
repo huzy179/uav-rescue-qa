@@ -30,22 +30,24 @@ Sợi chỉ nối ba màn hình là **dữ liệu bay** (độ cao, GPS). Nó qu
 
 ```bash
 .venv/bin/python -m showcase.build   # một lần; tính lại mọi số từ log, lệch picks.csv hay sds_mot_confirm.md thì dừng
-.venv/bin/python -m showcase         # http://127.0.0.1:8600, F11; không cần mạng, không cần GPU
+.venv/bin/python -m showcase         # http://127.0.0.1:8600; không cần mạng, không cần GPU
 ```
 
-Phím: → tiếp, ← lùi, 0–6 nhảy màn, phím cách là hành động chính của màn. Bút trình chiếu dùng được (PageUp, PageDown).
+Phím: → tiếp, ← lùi, 0–8 nhảy màn, **phím cách** là hành động chính của màn, F toàn màn hình, M tắt tiếng. Bút trình chiếu dùng được (PageUp, PageDown). Có loa thì hay hơn, không có mạch vẫn đủ. Mở trang khoảng một phút trước khi bắt đầu để video tải hết.
 
 | Màn | Thời gian | Làm gì | Nói gì |
 |---|---|---|---|
-| 0 | 0:15 | Để ảnh tối | "Có bao nhiêu người trong bức ảnh này?" |
-| 1 | 1:00 | Phím cách, mời một thầy cô bấm chuột 20 giây; rồi bấm Mô hình gốc, Đã tinh chỉnh | 69 người có nhãn. Gốc thấy 11, tinh chỉnh 27 nhưng 42 box không khớp nhãn. Nhãn do một người gán, có người thấy rõ mà không có nhãn |
-| 2 | 0:40 | Kéo thanh; đổi sang khung bỏ sót nhiều nhất | Khung bình thường hai mô hình gần ngang (6 và 5 trên 21). Khung chọn theo quy tắc ghi trước |
-| 3 | 0:30 | Để chạy | Cần 8 khung/giây khi bay thấp; chưa cấu hình nào đạt. Số Jetson là ước lượng |
-| 4 | 1:20 | Để hết 2 khung/giây (26 giây), phím cách sang 10 | 12/19 so với 2/19. **Tự nói trước khi bị hỏi:** ở 10 khung/giây ByteTrack ngang (12 và 13 trên 26) mà báo nhầm 2 so với 44 |
-| 5 | 1:20 | Phím cách cắt sóng lúc nào cũng được, để kẹt vài cảnh báo, phím cách nối lại | Không cảnh báo nào mất. 37 cảnh báo không phải 37 người: 12 người, 13 nhầm, 12 lặp. Đường truyền là công tắc giả, hàng đợi là mã thật trên drone |
-| 6 | 0:40 | Đọc từng dòng | Chủ động nói giới hạn |
+| 0. Đây là gì? | 0:35 | Im vài giây. Phím cách: "Đây là một người". Phím cách: máy quay lùi ra | Chỉ 7,9 × 14,1 pixel trên ảnh UAV. Người này có diện tích nhãn trung vị trong khung, không chọn tay |
+| 1. Tìm người | 1:00 | Phím cách, mời một thầy cô bấm chuột 20 giây; rồi bấm Mô hình gốc, Đã tinh chỉnh | 69 người có nhãn. Gốc thấy 11, tinh chỉnh 27 nhưng 42 box không khớp nhãn. Nhãn do một người gán, có người thấy rõ mà không có nhãn |
+| 2. So mô hình | 0:30, bỏ được | Kéo thanh; đổi sang khung bỏ sót nhiều nhất | Khung bình thường hai mô hình gần ngang (6 và 5 trên 21) |
+| 3. Nhịp khung | 0:25 | Để chạy 8 giây | Cùng 8 giây: mức cần nhìn 64 khung, Nano Super 21 (nhịp ước lượng 2,52). Chưa cấu hình nào đạt 8 |
+| 4. Hai cách xác nhận | 1:00 | Để hết 2 khung/giây (26 giây), phím cách sang 10 | 12/19 so với 2/19. **Tự nói trước khi bị hỏi:** ở 10 khung/giây ByteTrack ngang (12 và 13 trên 26) mà báo nhầm 2 so với 44 |
+| 5. Chỉ huy cứu hộ | 0:50 | Phím cách, mời một thầy cô khác bấm vào ảnh cần cử thuyền, 20 giây. Phím cách để chốt sớm | 12 cảnh báo đầu theo thời gian (không chọn): 7 người, 1 báo lại, 4 báo nhầm. Đây là lý do mỗi cảnh báo kèm ảnh cắt. Luận văn không đo người loại đúng được bao nhiêu |
+| 6. Cắt sóng | 1:15 | Phím cách cắt sóng khi bản đồ đã có vài điểm, để kẹt vài cảnh báo, phím cách nối lại | Không cảnh báo nào mất. Điểm vàng trên bản đồ là gửi bù. 37 cảnh báo không phải 37 người: 12 người, 13 nhầm, 12 lặp. Đường truyền là công tắc giả, hàng đợi là mã thật trên drone |
+| 7. Giới hạn | 0:30 | Đọc từng dòng | Chủ động nói giới hạn |
+| 8. Còn người này? | 0:30 | Để chạy 12 giây, im lặng ở câu cuối | Mô hình gốc bỏ sót người mở màn, sau tinh chỉnh thấy. Nhưng 42 người trong ảnh vẫn chưa được thấy: đó là việc tiếp theo |
 
-Không nói màn 4, 5 là ảnh lũ (SeaDronesSee). Không nói "AI hơn người" dù màn 1 ra số nào: người chỉ có 20 giây và cách chấm khác (bấm trong vòng 6 px quanh nhãn, mô hình chấm IoU 0,5).
+Thiếu giờ thì bỏ màn 2, rồi màn 3. Không nói màn 3–6 là ảnh lũ (SeaDronesSee). Không nói "AI hơn người" dù màn 1 ra số nào: người chỉ có 20 giây và cách chấm khác (bấm trong vòng 6 px quanh nhãn, mô hình chấm IoU 0,5). Không dùng người mở màn làm bằng chứng tinh chỉnh tốt hơn: đó là một người, và AP50 trên tập lũ ngược lại. Màn 5 khớp nhãn theo luật của `track_confirm_eval` (IoU từ 0,3 hoặc tâm nằm trong box); ảnh cắt lấy từ khung 4K để chiếu, không phải ảnh cắt nén gửi qua mạng. Vài ô đen trong video có sẵn trong ảnh của bộ dữ liệu.
 
 ## Kịch bản
 

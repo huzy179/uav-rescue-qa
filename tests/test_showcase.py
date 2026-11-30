@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
+
 from eval.track_confirm_eval import score
 from showcase.__main__ import Mission
-from showcase.build import classify
+from showcase.build import classify, classify_tracks, median_person, square_crop
 
 
 def alert(i: int, t: float) -> dict:
@@ -45,3 +47,15 @@ def test_phan_loai_khop_cach_cham_chinh_thuc() -> None:
     s = score(conf, truth, [0, 1], {0: 0.0, 1: 1.0}, 0.3, 1)
     assert kinds == ["dung", "lap", "nham"]
     assert (kinds.count("nham"), kinds.count("lap")) == (s["false_alerts"], s["duplicate_alerts"])
+    assert [p for _, p in classify_tracks(conf, truth)] == [1, 1, None]
+
+
+def test_nguoi_mo_man_la_dien_tich_trung_vi() -> None:
+    assert median_person([[0, 0, 9, 9], [0, 0, 1, 1], [0, 0, 5, 5]]) == 2
+    assert median_person([[0, 0, 1, 1], [0, 0, 1, 1]]) == 0
+
+
+def test_anh_cat_sat_mep_van_vuong() -> None:
+    img = np.zeros((400, 600, 3), np.uint8)
+    for box in ([0, 0, 10, 10], [590, 390, 600, 400], [300, 200, 310, 210]):
+        assert square_crop(img, box).shape == (180, 180, 3)

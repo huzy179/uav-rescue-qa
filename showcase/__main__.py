@@ -58,7 +58,8 @@ class Mission:
         self.now = now
         while self.made < len(self.alerts) and self.alerts[self.made]["t"] <= now:
             a = self.alerts[self.made]
-            self.outbox.enqueue(Alert(**a), None, a["t"])
+            fields = {k: v for k, v in a.items() if k not in ("kind", "person")}  # hai khoá chấm điểm, chỉ để chiếu
+            self.outbox.enqueue(Alert(**fields), None, a["t"])
             self.created[a["alert_id"]] = a["t"]
             self.made += 1
         self.outbox.pump(now)
