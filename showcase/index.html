@@ -1,0 +1,110 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>FloodEye</title><meta name="viewport" content="width=device-width">
+<style>
+:root{--bg:#07090c;--ink:#f4f1ea;--dim:#a9aca8;--line:#2b3036;--ok:#4be08a;--bad:#ff5b4d;--warn:#ffc247;--sea:#5cc8ff}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 clamp(16px,1.35vw,26px)/1.45 "Segoe UI",system-ui,"Noto Sans",sans-serif}
+section{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s}section.on{opacity:1;visibility:visible}
+h1{font-size:clamp(44px,6.6vw,132px);line-height:1.02;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,2.7vw,54px);line-height:1.12;letter-spacing:-.02em;font-weight:750;text-wrap:balance}
+.dim{color:var(--dim)}b.n{font-variant-numeric:tabular-nums}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.sea{color:var(--sea)}
+button{font:inherit;font-weight:650;color:var(--ink);background:#14181d;border:1px solid #454c55;border-radius:10px;padding:.5em 1em;cursor:pointer}
+button:hover{border-color:#8b949e}button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}button.sel{background:var(--ink);color:#0b0d10;border-color:var(--ink)}
+.stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}
+#s0 .stage canvas{filter:brightness(.42) saturate(.8)}#s0 .txt{position:absolute;left:6vw;bottom:9vh;max-width:80vw;display:grid;gap:2.2vh}
+#s1 .stage,#s2 .stage{inset:11vh 0 15vh}#s1 .hud,#s2 .hud{background:none;padding:0 3vw 3vh;height:15vh;align-items:center}#s1 .top,#s2 .top{height:9vh;align-items:center;top:1vh}
+.top p{color:var(--ink)}button{white-space:nowrap}
+.hud{position:absolute;left:0;right:0;bottom:0;padding:2.4vh 3vw 3vh;background:linear-gradient(transparent,#07090cf2 38%);display:flex;gap:3vw;align-items:flex-end;justify-content:space-between}
+.top{position:absolute;left:3vw;right:3vw;top:2.6vh;display:flex;justify-content:space-between;gap:2vw;align-items:flex-start;text-shadow:0 2px 14px #000,0 0 4px #000}
+#clock{font-size:9vh;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+.score{display:flex;gap:3vw;text-align:left}.score div{min-width:8vw}.score b{display:block;font-size:4.4vw;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.score i{font-style:normal;font-size:.72em;color:var(--dim)}
+.split{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:2px}.split>div{position:relative;overflow:hidden}
+.split{inset:12vh 0 20vh}.tag{position:absolute;left:3vw;top:1vh;font-weight:700;background:#07090cd9;padding:.35em .7em;border-radius:8px}
+#s2 input{position:absolute;inset:11vh 0 15vh;width:100%;height:74vh;opacity:0;cursor:ew-resize}#bar{position:absolute;top:11vh;bottom:15vh;width:3px;background:var(--ink);pointer-events:none}
+#s3{padding:9vh 6vw;display:none;flex-direction:column;gap:5vh}#s3.on{display:flex}.lane{display:grid;grid-template-columns:22vw 1fr 12vw;gap:2vw;align-items:center}.track{height:9vh;background:#0f1317;border-radius:10px;position:relative;overflow:hidden}
+.tick{position:absolute;top:14%;bottom:14%;width:.5vw;border-radius:3px;background:var(--sea)}.lane.need .tick{background:var(--ok)}.lane b{font-size:3vw;font-variant-numeric:tabular-nums}
+#s5 .grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 34vw}#s5 .air{position:relative}#s5 .air canvas{position:absolute;inset:11vh 0 20vh;height:69vh}#s5 .air .hud{background:none;height:20vh;align-items:center}#s5 aside{border-left:1px solid var(--line);padding:3vh 2vw 5vh;display:flex;flex-direction:column;gap:2vh;min-height:0}
+#feed{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(5,1fr);gap:.5vw;align-content:start}#feed figure{animation:pop .45s}#feed img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;border:2px solid var(--ok)}#feed .late img{border-color:var(--warn)}
+#queue{display:flex;gap:.5vw;flex-wrap:wrap;min-height:5.4vw;align-content:flex-start}#queue img{width:4.8vw;aspect-ratio:1;object-fit:cover;border-radius:8px;border:2px solid var(--bad)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}#cut{font-size:1.3em;padding:.7em 1.2em;border-width:2px}#cut.down{background:var(--bad);border-color:var(--bad);color:#140302}
+#s5.down .air:after{content:"MẤT SÓNG";position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);white-space:nowrap;font-size:7vw;font-weight:800;color:var(--bad);letter-spacing:-.02em;text-shadow:0 4px 40px #000}
+#verdict{position:absolute;inset:0;background:#07090ce8;display:none;place-content:center;justify-items:center;text-align:center;gap:3vh;padding:4vw}#verdict.on{display:grid}
+#s6{padding:8vh 6vw}#s6 ol{list-style:none;padding:0;margin-top:5vh;display:grid;gap:3.2vh}#s6 li{display:grid;grid-template-columns:25vw 1fr;gap:3vw;align-items:center;border-top:1px solid var(--line);padding-top:2vh}#s6 li b{font-size:2.9vw;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#src{position:fixed;right:1.2vw;bottom:.7vh;font-size:max(11px,.68vw);color:#8d938f;z-index:9}#prog{position:fixed;left:0;bottom:0;height:3px;background:var(--ink);transition:width .4s;z-index:9}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<section id="s0"><div class="stage"><canvas id="c0"></canvas></div><div class="txt"><h1>Có bao nhiêu người trong bức ảnh này?</h1><p class="dim">FloodEye: tìm người trong vùng lũ từ UAV</p></div></section>
+<section id="s1"><div class="stage"><canvas id="c1"></canvas></div><div class="top"><div><h2 id="q1">Bấm vào mỗi người thầy cô nhìn thấy</h2><p id="q1b" class="dim">Nhấn phím cách để bắt đầu 20 giây</p></div><div id="clock">20</div></div>
+<div class="hud"><div class="score" id="sc1"></div><div style="display:flex;gap:.8vw" id="rv"></div></div></section>
+<section id="s2"><div class="stage"><canvas id="c2"></canvas></div><div id="bar"></div><input type="range" min="0" max="1000" value="500" id="wipe" aria-label="Kéo để so hai mô hình"><div class="top"><h2>Mô hình gốc</h2><h2>Đã tinh chỉnh</h2></div>
+<div class="hud"><div class="score" id="sc2"></div><div style="display:flex;gap:.8vw" id="pick2"></div></div></section>
+<section id="s3"><h2>Máy nhỏ trên drone chỉ kịp nhìn vài khung mỗi giây</h2><div id="lanes" style="display:grid;gap:4vh"></div><p class="dim">Thời gian Jetson là ước lượng từ số đo T4, chưa đo trên thiết bị thật. Chưa cấu hình nào đạt 8 khung mỗi giây.</p></section>
+<section id="s4"><div class="split"><div><canvas id="c4a"></canvas><div class="tag">Theo dõi trên ảnh (ByteTrack)</div></div><div><canvas id="c4b"></canvas><div class="tag">Gom theo vị trí mặt đất</div></div></div>
+<div class="top"><h2>Cùng video, cùng mô hình, hai cách xác nhận</h2><div style="display:flex;gap:.6vw"><button id="f2" class="sel">2 khung/giây</button><button id="f10">10 khung/giây</button></div></div>
+<div class="hud" style="display:grid;grid-template-columns:1fr 1fr;background:none;height:20vh;align-items:center"><div class="score" id="sc4a"></div><div class="score" id="sc4b"></div></div></section>
+<section id="s5"><div class="grid"><div class="air"><canvas id="c5"></canvas><div class="top"><div><h2>Trên drone</h2><p>Đang chờ gửi: <b class="n" id="pend">0</b></p></div><button id="cut">Cắt sóng (phím cách)</button></div><div class="hud"><div id="queue"></div></div></div>
+<aside><h2>Trạm cứu hộ</h2><p>Đã nhận <b class="n ok" id="recv">0</b> / <b class="n" id="made">0</b> cảnh báo drone đã tạo</p><div id="feed"></div><p class="dim">Viền vàng: gửi bù sau khi có sóng lại</p></aside></div><div id="verdict"></div></section>
+<section id="s6"><h2>Những gì hệ thống này chưa làm được</h2><ol>
+<li><b class="bad">0,269 &gt; 0,148</b><span>Trên ảnh lũ, AP50 của mô hình gốc vẫn cao hơn mô hình tinh chỉnh. Tinh chỉnh tăng recall người dưới 8 px (0,057 lên 0,182) nhưng báo nhầm nhiều hơn.</span></li>
+<li><b class="bad">44 so với 2</b><span>Ở 10 khung/giây, gom theo mặt đất báo nhầm 44 lần, ByteTrack chỉ 2. Lợi thế của nó chỉ có khi xử lý ít khung.</span></li>
+<li><b class="warn">188 khung</b><span>Tập lũ nhỏ, một nguồn chiếm 241 trong 509 người, và một khung đám đông bị thiếu nhãn.</span></li>
+<li><b class="warn">0 chuyến bay</b><span>Chưa bay thật trên vùng lũ và chưa chạy trên Jetson.</span></li></ol></section>
+<div id="src"></div><div id="prog"></div>
+<script>
+const $=q=>document.querySelector(q),N=7,OK='#4be08a',BAD='#ff5b4d',WARN='#ffc247',SEA='#5cc8ff';let D,cur=-1,img={},timers=[];
+const load=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});
+const SRC=['Ảnh lũ thật, khung nhiều người dưới 16 px nhất (quy tắc ghi trước khi chấm)','Nhãn: tập lũ đã khoá 24/11/2026 · dự đoán conf 0,25, IoU 0,5 · picks.csv','Hai khung chọn theo quy tắc cố định · picks.csv','Ước lượng · docs/DEMO_BAO_VE.md','SeaDronesSee v21, GPS thật (tập val, không phải ảnh lũ) · sds_mot_confirm.md','Cảnh báo phát lại từ log v21 (2 khung/giây) · hàng đợi edge/alerts.py chạy thật','flood.md · sds_mot_confirm.md'];
+function fit(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!=w*d||c.height!=h*d){c.width=w*d;c.height=h*d}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function place(w,h,iw,ih,cover){const s=(cover?Math.max:Math.min)(w/iw,h/ih);return{s,x:(w-iw*s)/2,y:(h-ih*s)/2}}
+function box(x,p,b,c,pad=3,lw=2){x.strokeStyle=c;x.lineWidth=lw;x.strokeRect(p.x+b[0]*p.s-pad,p.y+b[1]*p.s-pad,(b[2]-b[0])*p.s+2*pad,(b[3]-b[1])*p.s+2*pad)}
+const fr=r=>D.flood.find(f=>f.rule==r),stat=a=>a.map(([v,l,c])=>`<div><b class="${c||''}">${v}</b><i>${l}</i></div>`).join('');
+// 1: thử thách
+let g={phase:0,clicks:[],left:20,view:null};
+function hits(){const f=fr('nho_nhat'),t=new Set;let wrong=0;for(const[a,b]of g.clicks){let best=-1,bd=1e9;f.gts.forEach((q,i)=>{if(t.has(i))return;const dx=Math.max(q[0]-a,0,a-q[2]),dy=Math.max(q[1]-b,0,b-q[3]),d=Math.hypot(dx,dy);if(d<bd){bd=d;best=i}});if(bd<=6)t.add(best);else wrong++}return{t,wrong}}
+function draw1(){const f=fr('nho_nhat'),[x,w,h]=fit($('#c1')),p=place(w,h,f.w,f.h);g.p=p;x.drawImage(img.nho_nhat,p.x,p.y,f.w*p.s,f.h*p.s);
+ if(g.phase<2)for(const[a,b]of g.clicks){x.strokeStyle=SEA;x.lineWidth=2.5;x.beginPath();x.arc(p.x+a*p.s,p.y+b*p.s,11,0,7);x.stroke()}
+ else if(g.view=='nguoi'){const{t}=hits();f.gts.forEach((b,i)=>box(x,p,b,t.has(i)?OK:BAD))}
+ else{const m=f.models[g.view];m.missed.forEach(i=>box(x,p,f.gts[i],BAD));m.tp.forEach(b=>box(x,p,b,OK));m.fp.forEach(b=>box(x,p,b,WARN))}}
+function reveal(v){g.phase=2;g.view=v;clearInterval(g.tm);const f=fr('nho_nhat'),n=f.gts.length,H=hits(),m=f.models[v];const a=v=='nguoi'?[H.t.size,n-H.t.size,H.wrong]:[m.tp.length,m.missed.length,m.fp.length];
+ $('#q1').textContent=`Có ${n} người được gán nhãn`;$('#q1b').textContent='Xanh: thấy. Đỏ: bỏ sót. Vàng: không khớp nhãn nào.';$('#clock').textContent='';
+ $('#sc1').innerHTML=stat([[a[0],'thấy đúng','ok'],[a[1],'bỏ sót','bad'],[a[2],'không khớp nhãn','warn']]);
+ $('#rv').innerHTML=[['nguoi','Thầy cô'],['goc','Mô hình gốc'],['tinh','Đã tinh chỉnh']].map(([k,l])=>`<button data-k="${k}" class="${k==v?'sel':''}">${l}</button>`).join('');
+ document.querySelectorAll('#rv button').forEach(b=>b.onclick=()=>{b.blur();reveal(b.dataset.k)});draw1()}
+function start1(){g={phase:1,clicks:[],left:20};$('#q1b').textContent='Bấm lại vào vòng để bỏ chọn';$('#sc1').innerHTML=stat([[0,'đã chỉ ra','sea']]);g.tm=setInterval(()=>{g.left--;$('#clock').textContent=g.left;if(g.left<=0)reveal('nguoi')},1000);draw1()}
+$('#c1').onclick=e=>{if(g.phase!=1)return;const a=(e.offsetX-g.p.x)/g.p.s,b=(e.offsetY-g.p.y)/g.p.s,k=g.clicks.findIndex(c=>Math.hypot(c[0]-a,c[1]-b)*g.p.s<9);k>=0?g.clicks.splice(k,1):g.clicks.push([a,b]);$('#sc1').innerHTML=stat([[g.clicks.length,'đã chỉ ra','sea']]);draw1()};
+// 2: kéo so sánh
+let rule2='tieu_bieu';function draw2(){const f=fr(rule2),[x,w,h]=fit($('#c2')),p=place(w,h,f.w,f.h),k=$('#wipe').value/1000*w;$('#bar').style.left=k+'px';x.drawImage(img[rule2],p.x,p.y,f.w*p.s,f.h*p.s);
+ for(const[key,l,r]of[['goc',0,k],['tinh',k,w]]){x.save();x.beginPath();x.rect(l,0,r-l,h);x.clip();const m=f.models[key];m.missed.forEach(i=>box(x,p,f.gts[i],BAD));m.tp.forEach(b=>box(x,p,b,OK));m.fp.forEach(b=>box(x,p,b,WARN));x.restore()}
+ const a=f.models.goc,b=f.models.tinh,n=f.gts.length;$('#sc2').innerHTML=stat([[`${a.tp.length} → ${b.tp.length}`,`thấy đúng trên ${n} người`,'ok'],[`${a.fp.length} → ${b.fp.length}`,'không khớp nhãn','warn']]);
+ $('#pick2').innerHTML=[['tieu_bieu','Khung bình thường'],['loi','Khung bỏ sót nhiều nhất']].map(([q,l])=>`<button data-k="${q}" class="${q==rule2?'sel':''}">${l}</button>`).join('');document.querySelectorAll('#pick2 button').forEach(q=>q.onclick=()=>{rule2=q.dataset.k;draw2()})}
+$('#wipe').oninput=draw2;
+// 3: nhịp khung
+const L=[['Cần có khi bay thấp',8,1],['AGX Orin, khung 4K gốc',3.76],['Nano Super, khung 4K gốc',2.52],['Nano Super, thu nhỏ theo độ cao',3.76]];
+function run3(t0){if(cur!=3)return;const t=(performance.now()-t0)/1000;L.forEach(([,f],i)=>{const e=$('#l'+i),k=Math.floor(Math.min(t,8)*f);while(e.children.length<k){const d=document.createElement('div');d.className='tick';d.style.left=(e.children.length/f/8*100)+'%';e.append(d)}});if(t<8)requestAnimationFrame(()=>run3(t0))}
+// 4: hai cách xác nhận
+let fps=2,t4=0;const key4=()=>fps==2?['bytetrack_t01','geo']:['bytetrack_t01_10fps','geo_10fps'];
+function half(c,run,t){const S=D.sea,[x,w,h]=fit($(c)),p=place(w,h,S.w,S.h),im=vid[Math.min(S.n-1,Math.floor(t*S.fps))];if(im)x.drawImage(im,p.x,p.y,S.w*p.s,S.h*p.s);
+ for(const a of S.runs[run].alerts){const d=t-a.t;if(d<0||d>2.5)continue;const col={dung:OK,lap:SEA,nham:BAD}[a.kind];x.globalAlpha=1-d/2.5;box(x,p,a.box,col,6+d*10,4)}x.globalAlpha=1}
+let vid=[];
+function set4(f){fps=f;$('#f2').className=f==2?'sel':'';$('#f10').className=f==10?'sel':'';run4Token++;const k=run4Token;const t0=performance.now();(function loop(){if(cur!=4||k!=run4Token)return;const S=D.sea,t=Math.min((performance.now()-t0)/1000*2,S.duration);draw4(t);if(t<S.duration)requestAnimationFrame(loop)})()}
+let run4Token=0;function draw4(t){const S=D.sea;t4=t;key4().forEach((r,i)=>{half(i?'#c4b':'#c4a',r,t);const a=S.runs[r].alerts.filter(a=>a.t<=t),n=k=>a.filter(q=>q.kind==k).length,end=t>=S.duration;$(i?'#sc4b':'#sc4a').innerHTML=stat([[end?`${S.runs[r].summary[0]}/${S.runs[r].summary[1]}`:n('dung'),end?'người đủ điều kiện được báo':'người được báo','ok'],[n('nham'),'báo nhầm','bad'],[n('lap'),'báo lặp','sea']])})}
+$('#f2').onclick=()=>set4(2);$('#f10').onclick=()=>set4(10);
+// 5: cắt sóng
+const post=a=>fetch('/api/'+a,{method:'POST'}).catch(()=>{});let st=null,outages=0,poll5=0;
+function start5(){outages=0;$('#feed').innerHTML='';$('#queue').innerHTML='';$('#verdict').className='';post('start');const me=++poll5;(async function loop(){if(cur!=5||me!=poll5)return;try{st=await(await fetch('/api/state')).json();if(st.running)draw5()}catch(e){}setTimeout(loop,150)})()}
+function toggle(){if(!st||st.done)return;const down=st.up;post(down?'cut':'restore');if(down)outages++}
+$('#cut').onclick=e=>{e.target.blur();toggle()};
+function draw5(){const S=D.sea,[x,w,h]=fit($('#c5')),p=place(w,h,S.w,S.h),im=vid[Math.min(S.n-1,Math.floor(st.t*S.fps))];if(im)x.drawImage(im,p.x,p.y,S.w*p.s,S.h*p.s);
+ for(const a of S.mission){const d=st.t-a.t;if(d>=0&&d<3){x.globalAlpha=1-d/3;box(x,p,a.box_px,st.up?OK:BAD,8+d*8,4);x.globalAlpha=1}}
+ $('#s5').classList.toggle('down',!st.up);$('#cut').className=st.up?'':'down';$('#cut').textContent=st.up?'Cắt sóng (phím cách)':'Nối lại sóng (phím cách)';
+ const made=Object.keys(st.created),got=Object.keys(st.received),wait=made.filter(i=>!(i in st.received));$('#pend').textContent=wait.length;$('#recv').textContent=got.length;$('#made').textContent=made.length;
+ for(const i of got)if(!document.getElementById('a'+i)){const late=st.received[i]-st.created[i]>1,e=document.createElement('figure');e.id='a'+i;e.className=late?'late':'';e.innerHTML=`<img src="/c/${i}.jpg" alt="Ảnh cắt cảnh báo ${i}">`;$('#feed').prepend(e)}
+ const sig=wait.join();if($('#queue').dataset.s!=sig){$('#queue').dataset.s=sig;$('#queue').innerHTML=wait.map(i=>`<img src="/c/${i}.jpg" alt="Chờ gửi ${i}">`).join('')}
+ if(st.done&&!$('#verdict').className){$('#verdict').className='on';$('#verdict').innerHTML=`<h1>${got.length} / ${made.length}</h1><h2>cảnh báo tới trạm, mất ${made.length-got.length}</h2><p class="dim">Cắt sóng ${outages} lần · ${st.failed} lần gửi hỏng · chờ lâu nhất ${st.max_wait.toFixed(1).replace('.',',')} giây</p><p>${made.length} cảnh báo không phải ${made.length} người: ${S.runs.geo.summary[0]} người được báo, ${S.runs.geo.summary[3]} báo nhầm, ${S.runs.geo.summary[4]} báo lặp</p>`}}
+function redraw(){if(!D)return;if(cur==0){const f=fr('nho_nhat'),[x,w,h]=fit($('#c0')),p=place(w,h,f.w,f.h,true);x.drawImage(img.nho_nhat,p.x,p.y,f.w*p.s,f.h*p.s)}if(cur==1)draw1();if(cur==2)draw2();if(cur==4)draw4(t4);if(cur==5&&st&&st.running)draw5()}
+function go(n){n=Math.max(0,Math.min(N-1,n));if(n==cur)return;if(cur==5)post('stop');if(cur==1)clearInterval(g.tm);cur=n;document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i==n));$('#src').textContent=SRC[n];$('#prog').style.width=(n+1)/N*100+'%';
+ if(n==1){g={phase:0,clicks:[],left:20};$('#clock').textContent=20;$('#rv').innerHTML='';$('#sc1').innerHTML='';$('#q1').textContent='Bấm vào mỗi người thầy cô nhìn thấy';$('#q1b').textContent='Nhấn phím cách để bắt đầu 20 giây'}
+ redraw();if(n==3){L.forEach((_,i)=>$('#l'+i).innerHTML='');run3(performance.now())}if(n==4)set4(2);if(n==5)start5()}
+addEventListener('keydown',e=>{if(e.target.id=='wipe'&&e.key.startsWith('Arrow'))e.target.blur();if(e.key=='ArrowRight'||e.key=='PageDown'){e.preventDefault();go(cur+1)}else if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();go(cur-1)}else if(e.key>='0'&&e.key<='6')go(+e.key);
+ else if(e.key==' '){e.preventDefault();if(cur==1){if(g.phase==0)start1();else if(g.phase==1)reveal('nguoi')}else if(cur==4)set4(fps==2?10:2);else if(cur==5)toggle()}});
+addEventListener('resize',redraw);
+(async()=>{D=await(await fetch('/data.json')).json();for(const f of D.flood)img[f.rule]=await load(`/lu_${f.rule}.jpg`);$('#lanes').innerHTML=L.map(([n,f,q],i)=>`<div class="lane ${q?'need':''}"><span>${n}</span><div class="track" id="l${i}"></div><b>${String(f).replace('.',',')}</b></div>`).join('');go(0);for(let i=0;i<D.sea.n;i++){const im=new Image;im.src=`/v/${String(i).padStart(4,'0')}.jpg`;im.decode().then(()=>vid[i]=im).catch(()=>{})}})();
+</script></body></html>

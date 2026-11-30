@@ -26,6 +26,27 @@ Demo đi theo đúng thứ tự ba câu hỏi nghiên cứu, mỗi câu một m�
 
 Sợi chỉ nối ba màn hình là **dữ liệu bay** (độ cao, GPS). Nó quyết định thu nhỏ khung bao nhiêu, xử lý bao nhiêu khung mỗi giây, và đặt người lên bản đồ ở đâu.
 
+## Chế độ trình chiếu (30/11, mạch chính; kịch bản bên dưới là dự phòng)
+
+```bash
+.venv/bin/python -m showcase.build   # một lần; tính lại mọi số từ log, lệch picks.csv hay sds_mot_confirm.md thì dừng
+.venv/bin/python -m showcase         # http://127.0.0.1:8600, F11; không cần mạng, không cần GPU
+```
+
+Phím: → tiếp, ← lùi, 0–6 nhảy màn, phím cách là hành động chính của màn. Bút trình chiếu dùng được (PageUp, PageDown).
+
+| Màn | Thời gian | Làm gì | Nói gì |
+|---|---|---|---|
+| 0 | 0:15 | Để ảnh tối | "Có bao nhiêu người trong bức ảnh này?" |
+| 1 | 1:00 | Phím cách, mời một thầy cô bấm chuột 20 giây; rồi bấm Mô hình gốc, Đã tinh chỉnh | 69 người có nhãn. Gốc thấy 11, tinh chỉnh 27 nhưng 42 box không khớp nhãn. Nhãn do một người gán, có người thấy rõ mà không có nhãn |
+| 2 | 0:40 | Kéo thanh; đổi sang khung bỏ sót nhiều nhất | Khung bình thường hai mô hình gần ngang (6 và 5 trên 21). Khung chọn theo quy tắc ghi trước |
+| 3 | 0:30 | Để chạy | Cần 8 khung/giây khi bay thấp; chưa cấu hình nào đạt. Số Jetson là ước lượng |
+| 4 | 1:20 | Để hết 2 khung/giây (26 giây), phím cách sang 10 | 12/19 so với 2/19. **Tự nói trước khi bị hỏi:** ở 10 khung/giây ByteTrack ngang (12 và 13 trên 26) mà báo nhầm 2 so với 44 |
+| 5 | 1:20 | Phím cách cắt sóng lúc nào cũng được, để kẹt vài cảnh báo, phím cách nối lại | Không cảnh báo nào mất. 37 cảnh báo không phải 37 người: 12 người, 13 nhầm, 12 lặp. Đường truyền là công tắc giả, hàng đợi là mã thật trên drone |
+| 6 | 0:40 | Đọc từng dòng | Chủ động nói giới hạn |
+
+Không nói màn 4, 5 là ảnh lũ (SeaDronesSee). Không nói "AI hơn người" dù màn 1 ra số nào: người chỉ có 20 giây và cách chấm khác (bấm trong vòng 6 px quanh nhãn, mô hình chấm IoU 0,5).
+
 ## Kịch bản
 
 | Thời gian | Màn hình | Nói gì |
