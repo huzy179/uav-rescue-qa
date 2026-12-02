@@ -2,9 +2,9 @@
 
 > **Draft note (remove in the final document).** Counts from `runs/qa/test_files.csv`, code-freeze snapshot of 29/11/2026 at commit `6cb6b0e`: 312 tests in 46 files.
 
-The whole suite needs no model, GPU or dataset and runs in seconds (Chapter 5, Section 5.5). Table D.1 lists every test file by the component it checks; Table 5.3 in Chapter 5 describes the main ones in more detail.
+The whole suite needs no model, GPU or dataset and runs in seconds (Chapter 5, Section 5.5). Table C.1 lists every test file by the component it checks; Table 5.3 in Chapter 5 describes the main ones in more detail.
 
-**Table D.1.** Test files, number of tests and what they check (`runs/qa/test_files.csv`).
+**Table C.1.** Test files, number of tests and what they check (`runs/qa/test_files.csv`).
 
 | Component | Test file | Tests | What is checked |
 |---|---|---|---|

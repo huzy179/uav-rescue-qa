@@ -42,7 +42,6 @@ CHAPTERS = ["ch1_introduction.md", "ch2_background.md", "ch3_requirements_archit
             "ch5_implementation_qa.md", "ch6_data_setup.md", "ch7_results.md", "ch8_conclusion.md"]
 APPENDICES = ["appendix_a_labeling.md", "appendix_b_reproduction.md", "appendix_c_tests.md"]
 BREAK_MARK = "FLOODEYE-SECTION-BREAK-{}"
-APPENDIX_BOOKMARK = "_FE_Appendices"
 FILE_REF = re.compile(r"`[\w./-]+\.md`")
 TABLE_CAPTION = re.compile(r"^\*\*Table [A-Z\d]+\.\d+\.\*\*")
 
@@ -141,6 +140,25 @@ def field_block(title: str, instruction: str) -> str:
         '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>')
 
 
+def appendix_list(thesis_dir: Path) -> str:
+    """Danh mục phụ lục tự dựng (tên lấy từ dòng đầu mỗi phụ lục, số trang bằng PAGEREF tới bookmark của đề mục).
+    Trường TOC giới hạn bằng bookmark (\\b) không được mọi trình đọc hỗ trợ: LibreOffice liệt kê cả các chương."""
+    rows = []
+    for name in APPENDICES:
+        title = (thesis_dir / name).read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip()
+        letter = re.match(r"Appendix ([A-Z])\.", title)
+        if letter is None:
+            raise ValueError(f"Dòng đầu của {name} phải là '# Appendix X. …'")
+        title = title.replace("&", "&amp;").replace("<", "&lt;")
+        rows.append('<w:p><w:pPr><w:pStyle w:val="AppendixList"/></w:pPr>'
+                    f'<w:r><w:t xml:space="preserve">{title}</w:t></w:r><w:r><w:tab/></w:r>'
+                    '<w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>'
+                    f'<w:r><w:instrText xml:space="preserve"> PAGEREF {target_name("Appendix", letter.group(1))} \\h </w:instrText></w:r>'
+                    '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>?</w:t></w:r>'
+                    '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>')
+    return "".join(rows)
+
+
 def cover(args: argparse.Namespace, with_supervisor: bool) -> str:
     lines = ["MINISTRY OF EDUCATION AND TRAINING", "FPT UNIVERSITY", "", "", args.title, "", "by", "", args.author, "", "",
              "A thesis submitted in conformity with the requirements", f"for the degree of {args.degree}"]
@@ -169,15 +187,13 @@ def assemble(args: argparse.Namespace, thesis_dir: Path = THESIS) -> str:
     parts.append(field_block("Table of Contents", 'TOC \\o "1-3" \\h \\z \\u'))
     parts.append(field_block("List of Tables", 'TOC \\h \\z \\t "Table Caption,1"'))
     parts.append(field_block("List of Figures", 'TOC \\h \\z \\t "Image Caption,1"'))
-    parts.append(field_block("List of Appendices", f'TOC \\o "1-1" \\b {APPENDIX_BOOKMARK} \\h \\z'))
+    parts.append(styled("Front Heading", "List of Appendices") + raw(appendix_list(thesis_dir)))
     parts.append(styled("Front Heading", "List of Abbreviations") + "\n" + front["List of Abbreviations"])
     parts.append(raw(f'<w:p><w:r><w:t>{BREAK_MARK.format("front")}</w:t></w:r></w:p>'))
     parts += [load(name) for name in CHAPTERS]
     parts.append(raw(f'<w:p><w:r><w:t>{BREAK_MARK.format("body")}</w:t></w:r></w:p>'))
     parts.append("\n# References\n\n::: {#refs}\n:::\n")
-    parts.append(raw(f'<w:p><w:bookmarkStart w:id="990001" w:name="{APPENDIX_BOOKMARK}"/></w:p>'))
     parts += [load(name) for name in APPENDICES]
-    parts.append(raw('<w:p><w:bookmarkEnd w:id="990001"/></w:p>'))
     return "\n".join(parts)
 
 
@@ -192,8 +208,9 @@ STYLE_PATCHES = {
     "FirstParagraph": ('<w:spacing w:before="240" w:after="0" w:line="360" w:lineRule="auto"/>', ""),
     "Compact": ('<w:spacing w:before="20" w:after="20" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>',
                 '<w:sz w:val="20"/><w:szCs w:val="20"/>'),
-    "SourceCode": ('<w:spacing w:before="120" w:after="120" w:line="240" w:lineRule="auto"/>', ""),
-    "VerbatimChar": ("", '<w:sz w:val="17"/><w:szCs w:val="17"/>'),
+    # Khối mã căn trái: căn đều làm giãn từng dòng kết thúc bằng ngắt dòng
+    "SourceCode": ('<w:spacing w:before="120" w:after="120" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', ""),
+    "VerbatimChar": ("", '<w:sz w:val="20"/><w:szCs w:val="20"/>'),
     "Heading1": ('<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="240"/><w:outlineLvl w:val="0"/>',
                  '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'
                  '<w:b/><w:color w:val="000000"/><w:sz w:val="32"/><w:szCs w:val="32"/>'),
@@ -219,6 +236,10 @@ NEW_STYLES = [
      '<w:jc w:val="center"/>', '<w:b/><w:sz w:val="32"/><w:szCs w:val="32"/>'),
     ("AbstractTitle", "Abstract Title", '<w:keepNext/><w:spacing w:before="480" w:after="240"/><w:jc w:val="center"/>',
      '<w:b/><w:sz w:val="32"/><w:szCs w:val="32"/>'),
+    # Dòng danh sách: pandoc gán "Compact" cho danh sách liền, trùng kiểu ô bảng (chữ 10); đổi sang kiểu này khi hậu xử lý
+    ("ListItem", "List Item", '<w:spacing w:before="60" w:after="0" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/>', ""),
+    ("AppendixList", "Appendix List", '<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="8618"/></w:tabs>'
+     '<w:spacing w:before="120" w:after="0" w:line="360" w:lineRule="auto"/><w:jc w:val="left"/>', ""),
     ("AbstractText", "Abstract Text", '<w:spacing w:before="240" w:after="0" w:line="480" w:lineRule="auto"/>', ""),
 ]
 
@@ -316,7 +337,7 @@ RUN = re.compile(r'<w:r>(<w:rPr>(?:(?!</w:rPr>).)*</w:rPr>)?<w:t(?: xml:space="p
 REFERENCE = re.compile(r"\b(Tables?|Figures?|Sections?|Appendix)\s+([A-Z](?:\.\d+)+|\d+(?:\.\d+)+|[A-Z])\b")
 TARGET_KIND = {"Table": "Tab", "Figure": "Fig", "Section": "Sec", "Appendix": "App"}
 NO_PAGE_REF_STYLES = re.compile(r'w:pStyle w:val="(?:Heading\d|TableCaption|ImageCaption|Caption|Bibliography|Cover\w*|'
-                                r'Abstract\w*|FrontHeading|SourceCode|TOC\w*)"')
+                                r'Abstract\w*|FrontHeading|AppendixList|SourceCode|TOC\w*)"')
 
 
 def text_of(paragraph: str) -> str:
@@ -362,6 +383,12 @@ def page_ref_runs(rpr: str, name: str, inside_parentheses: bool) -> str:
     return t(", p. ") + field if inside_parentheses else t(" (p. ") + field + t(")")
 
 
+def restyle_list_items(document: str) -> str:
+    """Dòng danh sách liền (kiểu Compact có numPr) đổi sang kiểu List Item, cỡ chữ như thân bài; ô bảng giữ Compact."""
+    return PARA.sub(lambda m: re.sub(r'<w:pStyle w:val="Compact"\s*/>', '<w:pStyle w:val="ListItem"/>', m.group(0))
+                    if "<w:numPr>" in m.group(0) else m.group(0), document)
+
+
 def add_page_references(document: str) -> tuple[str, int, int]:
     """Thêm số trang sau lần nhắc đầu tiên của mỗi bảng, hình, mục, phụ lục trong một đoạn văn. Trả về số chỗ đã thêm
     và số chỗ không tìm thấy đích (ví dụ tham chiếu tới một bảng chưa có)."""
@@ -372,7 +399,7 @@ def add_page_references(document: str) -> tuple[str, int, int]:
         nonlocal added, missing
         p = m.group(0)
         # "Compact" là cả ô bảng lẫn dòng danh sách liền; dòng danh sách có numPr thì vẫn thêm số trang
-        if NO_PAGE_REF_STYLES.search(p) or ('w:val="Compact"' in p and "<w:numPr>" not in p):
+        if NO_PAGE_REF_STYLES.search(p) or 'w:val="Compact"' in p:
             return p
         seen: set[str] = set()
         before = ""
@@ -428,7 +455,7 @@ def postprocess(docx: Path) -> None:
     with zipfile.ZipFile(docx) as z:
         document = z.read("word/document.xml").decode("utf-8")
         settings = z.read("word/settings.xml").decode("utf-8")
-    document, added, missing = add_page_references(split_sections(document))
+    document, added, missing = add_page_references(restyle_list_items(split_sections(document)))
     print(f"Tham chiếu chéo: thêm số trang ở {added} chỗ, {missing} chỗ không thấy đích")
     rewrite_zip(docx, tmp, {"word/document.xml": document,
                             "word/settings.xml": enable_update_fields(settings)})

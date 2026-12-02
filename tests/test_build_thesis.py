@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from tools.build_thesis import (BREAK_MARK, add_page_references, captions_to_pandoc, enable_update_fields, patch_styles,
-                                sections, split_sections, strip_draft_notes, strip_file_refs)
+from tools.build_thesis import (APPENDICES, BREAK_MARK, add_page_references, appendix_list, captions_to_pandoc, enable_update_fields, patch_styles,
+                                restyle_list_items, sections, split_sections, strip_draft_notes,
+                                strip_file_refs)
 
 
 def test_bo_ghi_chu_ban_nhap_giu_trich_dan_khac() -> None:
@@ -84,7 +85,7 @@ def test_tham_chieu_cheo_kem_so_trang() -> None:
     doc = ("<w:body>" + para("Heading3", "7.1.4 Altitude") + para("Heading2", "A.5 Decisions") + para("TableCaption", "Table 7.10. Downscaling") +
            para("BodyText", "As Table 7.10 shows, and Table 7.10 again (Chapter 7, Section 7.1.4). Table 9.9 is missing. Section A.5.") +
            para("Compact", "Table 7.10") +
-           para("Compact", "Section 7.1.4 in a list").replace("</w:pPr>", "<w:numPr/></w:pPr>").replace("<w:numPr/>", "<w:numPr></w:numPr>") +
+           para("ListItem", "Section 7.1.4 in a list") +
            "</w:body>")
     out, added, missing = add_page_references(doc)
     assert (added, missing) == (3, 1)
@@ -94,5 +95,21 @@ def test_tham_chieu_cheo_kem_so_trang() -> None:
     assert body.count("PAGEREF _FE_Tab7_10") == 1 and "PAGEREF _FE_Sec7_1_4" in body
     assert body.index("Table 7.10") < body.index(" (p. ") < body.index("PAGEREF _FE_Tab7_10")
     assert ", p. " in body[body.index("Section 7.1.4"):]  # trong ngoặc thì không mở ngoặc lồng
-    cell, item = out.split('w:val="Compact"')[1:]
+    cell, item = out.split('w:val="Compact"')[1].split('w:val="ListItem"')
     assert "PAGEREF" not in cell and "PAGEREF _FE_Sec7_1_4" in item
+
+
+def test_dong_danh_sach_doi_kieu_o_bang_giu() -> None:
+    item = para("Compact", "x").replace("</w:pPr>", "<w:numPr></w:numPr></w:pPr>").replace('"Compact"/>', '"Compact" />')
+    out = restyle_list_items("<w:body>" + item + para("Compact", "cell") + "</w:body>")
+    assert out.count('w:val="ListItem"') == 1 and out.count('w:val="Compact"') == 1
+
+
+def test_danh_muc_phu_luc_tu_dung(tmp_path) -> None:
+    for i, name in enumerate(APPENDICES):
+        (tmp_path / name).write_text(f"# Appendix {'ABC'[i]}. Title {i}\n\nBody\n", encoding="utf-8")
+    out = appendix_list(tmp_path)
+    assert out.count("AppendixList") == 3 and "PAGEREF _FE_AppC" in out and "Appendix B. Title 1" in out
+    (tmp_path / APPENDICES[0]).write_text("# Labelling\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        appendix_list(tmp_path)
