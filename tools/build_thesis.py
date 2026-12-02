@@ -13,7 +13,8 @@ Các bước:
    và phụ lục đánh lại từ 1 (hướng dẫn trình bày của FSB); số trang ở góc phải chân trang.
 5. Tham chiếu chéo kèm số trang (hướng dẫn trình bày: nhắc mục, bảng, hình ở trang khác phải kèm số trang): mỗi chú
    thích bảng, hình và đề mục được gắn bookmark; lần nhắc đầu tiên trong mỗi đoạn tới "Table 7.10", "Figure 7.1",
-   "Section 7.1.4" hay "Appendix B" được thêm "(p. N)" bằng trường PAGEREF. Bật cập nhật trường khi mở để Word điền
+   "Section 7.1.4" được thêm "(p. N)" bằng trường PAGEREF. Tham chiếu vào phụ lục (Appendix B, Section A.5) không thêm,
+   vì phụ lục đánh số trang lại từ 1 nên "p. 3" dễ đọc nhầm thành trang của chương. Bật cập nhật trường khi mở để Word điền
    mục lục, các danh mục và số trang (Word hỏi một lần khi mở file).
 
 Tên file kết quả nội bộ (`flood.md`…) trong ngoặc ở các chương bị bỏ khi dựng: người đọc quyển không có các file
@@ -382,7 +383,7 @@ def add_page_references(document: str) -> tuple[str, int, int]:
             pieces, last = [], 0
             for ref in REFERENCE.finditer(text):
                 name = target_name(ref.group(1), ref.group(2))
-                if name in seen:
+                if name in seen or re.match(r"[A-Z]", ref.group(2)):  # phụ lục đánh số trang lại từ 1: số trang dễ nhầm
                     continue
                 if name not in names:
                     missing += 1

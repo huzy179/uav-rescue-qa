@@ -87,8 +87,8 @@ def test_tham_chieu_cheo_kem_so_trang() -> None:
            para("Compact", "Section 7.1.4 in a list").replace("</w:pPr>", "<w:numPr/></w:pPr>").replace("<w:numPr/>", "<w:numPr></w:numPr>") +
            "</w:body>")
     out, added, missing = add_page_references(doc)
-    assert (added, missing) == (4, 1)
-    assert "PAGEREF _FE_SecA_5" in out
+    assert (added, missing) == (3, 1)
+    assert 'w:name="_FE_SecA_5"' in out and "PAGEREF _FE_SecA_5" not in out
     assert out.count('w:name="_FE_Tab7_10"') == 1 and out.count('w:name="_FE_Sec7_1_4"') == 1
     body = out[out.index('w:val="BodyText"'):out.index('w:val="Compact"')]
     assert body.count("PAGEREF _FE_Tab7_10") == 1 and "PAGEREF _FE_Sec7_1_4" in body
