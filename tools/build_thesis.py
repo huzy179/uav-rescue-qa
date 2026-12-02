@@ -9,8 +9,15 @@ Các bước:
    mở đầu bằng "Draft note"); dòng "**Table N.M.** …" đứng trước một bảng thành chú thích bảng, để danh mục bảng
    tự sinh được. Các dấu [PENDING …], [FIGURE] vẫn giữ để người đọc bản nháp thấy.
 3. Chạy pandoc với trích dẫn APA (citeproc, `references.bib`, `apa.csl`).
-4. Chia ba phần trang: bìa không số trang, phần đầu số La Mã (i, ii…), từ chương 1 số Ả Rập (1, 2…); bật cập nhật
-   trường khi mở để Word điền mục lục và danh mục bảng (Word hỏi một lần khi mở file).
+4. Chia bốn phần trang: bìa không số trang, phần đầu số La Mã (i, ii…), chương 1–8 số Ả Rập từ 1, tài liệu tham khảo
+   và phụ lục đánh lại từ 1 (hướng dẫn trình bày của FSB); số trang ở góc phải chân trang.
+5. Tham chiếu chéo kèm số trang (hướng dẫn trình bày: nhắc mục, bảng, hình ở trang khác phải kèm số trang): mỗi chú
+   thích bảng, hình và đề mục được gắn bookmark; lần nhắc đầu tiên trong mỗi đoạn tới "Table 7.10", "Figure 7.1",
+   "Section 7.1.4" hay "Appendix B" được thêm "(p. N)" bằng trường PAGEREF. Bật cập nhật trường khi mở để Word điền
+   mục lục, các danh mục và số trang (Word hỏi một lần khi mở file).
+
+Tên file kết quả nội bộ (`flood.md`…) trong ngoặc ở các chương bị bỏ khi dựng: người đọc quyển không có các file
+này; nguồn của từng bảng nằm ở phụ lục B. Bản Markdown trong `docs/thesis/` vẫn giữ để kiểm số.
 
 Ví dụ:
     .venv/bin/python tools/build_thesis.py --config configs/thesis.yaml
@@ -32,8 +39,10 @@ from shared.config import parse_args_with_config
 THESIS = Path("docs/thesis")
 CHAPTERS = ["ch1_introduction.md", "ch2_background.md", "ch3_requirements_architecture.md", "ch4_methods.md",
             "ch5_implementation_qa.md", "ch6_data_setup.md", "ch7_results.md", "ch8_conclusion.md"]
-APPENDICES = ["appendix_a_labeling.md", "appendix_b_reproduction.md", "appendix_d_tests.md"]
+APPENDICES = ["appendix_a_labeling.md", "appendix_b_reproduction.md", "appendix_c_tests.md"]
 BREAK_MARK = "FLOODEYE-SECTION-BREAK-{}"
+APPENDIX_BOOKMARK = "_FE_Appendices"
+FILE_REF = re.compile(r"`[\w./-]+\.md`")
 TABLE_CAPTION = re.compile(r"^\*\*Table [A-Z\d]+\.\d+\.\*\*")
 
 # Lề theo hướng dẫn trình bày (twip: 1 cm = 567 twip); khổ A4.
@@ -83,6 +92,23 @@ def captions_to_pandoc(text: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def strip_file_refs(text: str) -> str:
+    """Bỏ tên file nội bộ (`x.md`) khỏi phần trong ngoặc; ngoặc chỉ còn tên file thì bỏ cả ngoặc. Dòng trích dẫn giữ."""
+    def clean(m: re.Match[str]) -> str:
+        inner = FILE_REF.sub("", m.group(2))
+        inner = re.sub(r"^[\s,;]+|[\s,;]+$", "", re.sub(r"\s*([,;])(?:\s*[,;])+", r"\1", inner))
+        inner = re.sub(r";\s*;|,\s*,", ";", inner)
+        return f"{m.group(1)}({inner})" if inner else ""
+    out = []
+    for line in text.splitlines():
+        if not line.lstrip().startswith(">") and FILE_REF.search(line):
+            line = re.sub(r"(\s?)\(((?:[^()]|\([^()]*\))*)\)", lambda m: clean(m) if FILE_REF.search(m.group(2)) else m.group(0), line)
+            if FILE_REF.search(line):
+                raise ValueError(f"Tên file nội bộ ngoài ngoặc, sửa tay trong chương: {line[:120]}")
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
 def sections(text: str) -> dict[str, str]:
     """Tách một file theo tiêu đề cấp 2 ("## Abstract") → {tên mục: nội dung không kèm tiêu đề}."""
     found: dict[str, str] = {}
@@ -118,7 +144,7 @@ def cover(args: argparse.Namespace, with_supervisor: bool) -> str:
     lines = ["MINISTRY OF EDUCATION AND TRAINING", "FPT UNIVERSITY", "", "", args.title, "", "by", "", args.author, "", "",
              "A thesis submitted in conformity with the requirements", f"for the degree of {args.degree}"]
     if with_supervisor:
-        lines += ["", f"Supervisor: {args.supervisor}"]
+        lines += ["", "Supervisor:", f"1. {args.supervisor}"]
     lines += ["", "", f"© Copyright by {args.author} {args.year}"]
     paragraphs = [styled("Cover Title" if text == args.title else "Cover", text if text else " ") for text in lines]
     return "".join(paragraphs)
@@ -128,23 +154,29 @@ def assemble(args: argparse.Namespace, thesis_dir: Path = THESIS) -> str:
     def load(name: str) -> str:
         text = (thesis_dir / name).read_text(encoding="utf-8")
         text = text if args.keep_draft_notes else strip_draft_notes(text)
+        if name != "appendix_b_reproduction.md":  # phụ lục B là bảng nguồn, giữ tên file
+            text = strip_file_refs(text)
         return captions_to_pandoc(text)
 
     front = sections(load("front_matter.md"))
     parts = [cover(args, with_supervisor=False), page_break(), cover(args, with_supervisor=True),
              raw(f'<w:p><w:r><w:t>{BREAK_MARK.format("cover")}</w:t></w:r></w:p>')]
     parts.append(styled("Cover Title", args.title) + styled("Cover", f"{args.author}") +
-                 styled("Cover", f"{args.degree}") + styled("Cover", "FPT University") + styled("Cover", args.year))
+                 styled("Cover", f"Degree {args.degree}") + styled("Cover", "FPT University") + styled("Cover", args.year))
     parts.append(styled("Abstract Title", "Abstract") + styled("Abstract Text", front["Abstract"]))
     parts.append(styled("Front Heading", "Acknowledgments") + "\n" + front["Acknowledgments"])
     parts.append(field_block("Table of Contents", 'TOC \\o "1-3" \\h \\z \\u'))
     parts.append(field_block("List of Tables", 'TOC \\h \\z \\t "Table Caption,1"'))
     parts.append(field_block("List of Figures", 'TOC \\h \\z \\t "Image Caption,1"'))
+    parts.append(field_block("List of Appendices", f'TOC \\o "1-1" \\b {APPENDIX_BOOKMARK} \\h \\z'))
     parts.append(styled("Front Heading", "List of Abbreviations") + "\n" + front["List of Abbreviations"])
     parts.append(raw(f'<w:p><w:r><w:t>{BREAK_MARK.format("front")}</w:t></w:r></w:p>'))
     parts += [load(name) for name in CHAPTERS]
+    parts.append(raw(f'<w:p><w:r><w:t>{BREAK_MARK.format("body")}</w:t></w:r></w:p>'))
     parts.append("\n# References\n\n::: {#refs}\n:::\n")
+    parts.append(raw(f'<w:p><w:bookmarkStart w:id="990001" w:name="{APPENDIX_BOOKMARK}"/></w:p>'))
     parts += [load(name) for name in APPENDICES]
+    parts.append(raw('<w:p><w:bookmarkEnd w:id="990001"/></w:p>'))
     return "\n".join(parts)
 
 
@@ -213,7 +245,7 @@ def patch_styles(xml: str) -> str:
 
 FOOTER = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
           '<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-          '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+          '<w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r>'
           '<w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>'
           '<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>')
 FOOTER_REL = ('<Relationship Id="rIdFloodEyeFooter" '
@@ -259,20 +291,116 @@ def make_reference(pandoc: str, dst: Path) -> None:
 # ---------- Hậu xử lý file Word ----------
 
 def split_sections(document: str) -> str:
-    """Thay hai đoạn đánh dấu bằng ngắt phần: bìa không số trang, phần đầu số La Mã; phần chính giữ sectPr cuối."""
+    """Thay ba đoạn đánh dấu bằng ngắt phần: bìa không số trang, phần đầu số La Mã, chương 1–8 số từ 1; phần cuối
+    (tài liệu tham khảo, phụ lục) giữ sectPr cuối, cũng bắt đầu lại từ 1."""
     last = re.findall(r"<w:sectPr\b.*?</w:sectPr>", document, flags=re.DOTALL)
     if not last:
         raise ValueError("Không thấy sectPr cuối trong document.xml (file tham chiếu sai?)")
     body = last[-1]
     page = "".join(re.findall(r"<w:pgSz[^>]*/>|<w:pgMar[^>]*/>", body))
     front = re.sub(r"<w:pgNumType[^>]*/>", '<w:pgNumType w:fmt="lowerRoman" w:start="1"/>', body)
-    sections_xml = {"cover": f'<w:sectPr>{page}<w:titlePg/></w:sectPr>', "front": front}
+    sections_xml = {"cover": f'<w:sectPr>{page}<w:titlePg/></w:sectPr>', "front": front, "body": body}
     for name, sect in sections_xml.items():
         mark = re.compile(rf"<w:p>(?:(?!</w:p>).)*?{BREAK_MARK.format(name)}.*?</w:p>", flags=re.DOTALL)
         if not mark.search(document):
             raise ValueError(f"Không thấy đoạn đánh dấu {BREAK_MARK.format(name)}")
         document = mark.sub(f"<w:p><w:pPr>{sect}</w:pPr></w:p>", document, count=1)
     return document
+
+
+# ---------- Tham chiếu chéo kèm số trang ----------
+
+PARA = re.compile(r"<w:p\b(?:(?!<w:p\b).)*?</w:p>", flags=re.DOTALL)
+RUN = re.compile(r'<w:r>(<w:rPr>(?:(?!</w:rPr>).)*</w:rPr>)?<w:t(?: xml:space="preserve")?>([^<]*)</w:t></w:r>', flags=re.DOTALL)
+REFERENCE = re.compile(r"\b(Tables?|Figures?|Sections?|Appendix)\s+([A-Z](?:\.\d+)+|\d+(?:\.\d+)+|[A-Z])\b")
+TARGET_KIND = {"Table": "Tab", "Figure": "Fig", "Section": "Sec", "Appendix": "App"}
+NO_PAGE_REF_STYLES = re.compile(r'w:pStyle w:val="(?:Heading\d|TableCaption|ImageCaption|Caption|Bibliography|Cover\w*|'
+                                r'Abstract\w*|FrontHeading|SourceCode|TOC\w*)"')
+
+
+def text_of(paragraph: str) -> str:
+    return "".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)</w:t>", paragraph))
+
+
+def target_name(kind: str, number: str) -> str:
+    return f"_FE_{TARGET_KIND[kind.rstrip('s')]}{number.replace('.', '_')}"
+
+
+def add_bookmarks(document: str) -> tuple[str, set[str]]:
+    """Bookmark cho chú thích "Table 7.10." / "Figure 7.1." và đề mục "7.1.4 …" / "Appendix B. …"."""
+    names: set[str] = set()
+    counter = iter(range(980000, 989999))
+
+    def mark(m: re.Match[str]) -> str:
+        p = m.group(0)
+        style = re.search(r'w:pStyle w:val="([^"]+)"', p)
+        text = text_of(p).strip()
+        name = None
+        if style and style.group(1) in ("TableCaption", "ImageCaption", "Caption"):
+            c = re.match(r"(Table|Figure) ([A-Z]?\d*(?:\.\d+)+)\.", text)
+            name = c and target_name(c.group(1), c.group(2))
+        elif style and style.group(1).startswith("Heading"):
+            c = re.match(r"(?:Appendix ([A-Z])\.|((?:[A-Z]|\d+)(?:\.\d+)+)\s)", text)
+            name = c and (target_name("Appendix", c.group(1)) if c.group(1) else target_name("Section", c.group(2)))
+        if not name or name in names:
+            return p
+        names.add(name)
+        i = next(counter)
+        at = p.index("</w:pPr>") + len("</w:pPr>") if "</w:pPr>" in p else p.index(">") + 1
+        return p[:at] + f'<w:bookmarkStart w:id="{i}" w:name="{name}"/><w:bookmarkEnd w:id="{i}"/>' + p[at:]
+
+    return PARA.sub(mark, document), names
+
+
+def page_ref_runs(rpr: str, name: str, inside_parentheses: bool) -> str:
+    def t(text: str) -> str:
+        return f'<w:r>{rpr}<w:t xml:space="preserve">{text}</w:t></w:r>'
+    field = ('<w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>'
+             f'<w:r><w:instrText xml:space="preserve"> PAGEREF {name} \\h </w:instrText></w:r>'
+             f'<w:r><w:fldChar w:fldCharType="separate"/></w:r>{t("?")}<w:r><w:fldChar w:fldCharType="end"/></w:r>')
+    return t(", p. ") + field if inside_parentheses else t(" (p. ") + field + t(")")
+
+
+def add_page_references(document: str) -> tuple[str, int, int]:
+    """Thêm số trang sau lần nhắc đầu tiên của mỗi bảng, hình, mục, phụ lục trong một đoạn văn. Trả về số chỗ đã thêm
+    và số chỗ không tìm thấy đích (ví dụ tham chiếu tới một bảng chưa có)."""
+    document, names = add_bookmarks(document)
+    added = missing = 0
+
+    def paragraph(m: re.Match[str]) -> str:
+        nonlocal added, missing
+        p = m.group(0)
+        # "Compact" là cả ô bảng lẫn dòng danh sách liền; dòng danh sách có numPr thì vẫn thêm số trang
+        if NO_PAGE_REF_STYLES.search(p) or ('w:val="Compact"' in p and "<w:numPr>" not in p):
+            return p
+        seen: set[str] = set()
+        before = ""
+
+        def run(r: re.Match[str]) -> str:
+            nonlocal added, missing, before
+            rpr, text = r.group(1) or "", r.group(2)
+            pieces, last = [], 0
+            for ref in REFERENCE.finditer(text):
+                name = target_name(ref.group(1), ref.group(2))
+                if name in seen:
+                    continue
+                if name not in names:
+                    missing += 1
+                    continue
+                seen.add(name)
+                upto = before + text[:ref.end()]
+                pieces.append(f'<w:r>{rpr}<w:t xml:space="preserve">{text[last:ref.end()]}</w:t></w:r>')
+                pieces.append(page_ref_runs(rpr, name, upto.count("(") > upto.count(")")))
+                last = ref.end()
+                added += 1
+            before += text
+            if not pieces:
+                return r.group(0)
+            return "".join(pieces) + (f'<w:r>{rpr}<w:t xml:space="preserve">{text[last:]}</w:t></w:r>' if text[last:] else "")
+
+        return RUN.sub(run, p)
+
+    return PARA.sub(paragraph, document), added, missing
 
 
 # Phần tử đứng sau updateFields trong CT_Settings; Word báo file hỏng nếu sai thứ tự.
@@ -299,7 +427,9 @@ def postprocess(docx: Path) -> None:
     with zipfile.ZipFile(docx) as z:
         document = z.read("word/document.xml").decode("utf-8")
         settings = z.read("word/settings.xml").decode("utf-8")
-    rewrite_zip(docx, tmp, {"word/document.xml": split_sections(document),
+    document, added, missing = add_page_references(split_sections(document))
+    print(f"Tham chiếu chéo: thêm số trang ở {added} chỗ, {missing} chỗ không thấy đích")
+    rewrite_zip(docx, tmp, {"word/document.xml": document,
                             "word/settings.xml": enable_update_fields(settings)})
     tmp.replace(docx)
 

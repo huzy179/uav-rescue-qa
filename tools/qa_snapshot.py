@@ -1,4 +1,4 @@
-"""Chụp số liệu kiểm thử và cỡ mã cho chương 5 và phụ lục D của quyển (chạy lúc khoá mã).
+"""Chụp số liệu kiểm thử và cỡ mã cho chương 5 và phụ lục C của quyển (chạy lúc khoá mã).
 
 Ghi vào thư mục đích (mặc định `runs/qa/`):
 - `pytest.xml`, `pytest.txt`: kết quả chạy toàn bộ test;
@@ -7,7 +7,7 @@ Ghi vào thư mục đích (mặc định `runs/qa/`):
 - `test_files.csv`: số test của từng file test, đọc từ `pytest.xml`.
 
 `--only-test-files` chỉ dựng lại `test_files.csv` từ `pytest.xml` đã có (không chạy test, không đếm lại mã), để
-phụ lục D khớp đúng bản chụp mà chương 5 đang dẫn.
+phụ lục C khớp đúng bản chụp mà chương 5 đang dẫn.
 
 Ví dụ:
     .venv/bin/python tools/qa_snapshot.py

@@ -1,4 +1,4 @@
-# Appendix D. Automated Tests
+# Appendix C. Automated Tests
 
 > **Draft note (remove in the final document).** Counts from `runs/qa/test_files.csv`, code-freeze snapshot of 29/11/2026 at commit `6cb6b0e`: 312 tests in 46 files.
 

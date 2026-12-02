@@ -1,5 +1,7 @@
 % Tài liệu tham khảo của quyển tiếng Anh, chuyển từ docs/luan_van/tai_lieu_tham_khao.md (đã tra 7/11 và 10/11/2026).
 % Chỉ chép thông tin có trong bảng đó; trường nào chưa tra thì để trống và ghi chú, không đoán.
+% Đối chiếu Crossref 2/12/2026: DOI, trang, tập, tên tác giả của mọi mục có DOI; sửa trang TinyPerson và SeaDronesSee,
+% bổ sung AFO, thêm DOI Messmer, Ahmed, C2A (đã in trong LNCS), Rudol, Martinez-Esteso; thêm tám tài liệu mới.
 % Dựng bằng pandoc --citeproc với kiểu APA (tác giả–năm, theo hướng dẫn trình bày của FSB).
 
 @inproceedings{redmon2016yolo,
@@ -41,24 +43,27 @@
   author    = {Yu, X. and Gong, Y. and Jiang, N. and Ye, Q. and Han, Z.},
   title     = {Scale Match for Tiny Person Detection},
   booktitle = {Proceedings of the IEEE Winter Conference on Applications of Computer Vision (WACV)},
-  pages     = {1257--1265},
-  year      = {2020}
+  pages     = {1246--1254},
+  year      = {2020},
+  doi       = {10.1109/WACV45572.2020.9093394}
 }
 
 @inproceedings{messmer2022adaptive,
   author    = {Messmer, M. and Kiefer, B. and Zell, A.},
   title     = {Gaining Scale Invariance in {UAV} Bird's Eye View Object Detection by Adaptive Resizing},
-  booktitle = {Proceedings of the International Conference on Pattern Recognition (ICPR)},
+  booktitle = {Proceedings of the 26th International Conference on Pattern Recognition (ICPR)},
+  pages     = {3588--3594},
   year      = {2022},
-  note      = {arXiv:2101.12694}
+  doi       = {10.1109/ICPR56361.2022.9956122}
 }
 
 @inproceedings{ahmed2025altitude,
   author    = {Ahmed, S. and Pizarro, O.},
   title     = {Maritime Small Object Detection from {UAVs} using Deep Learning with Altitude-Aware Dynamic Tiling},
   booktitle = {OCEANS 2025 Brest},
+  pages     = {1--9},
   year      = {2025},
-  note      = {arXiv:2511.19728}
+  doi       = {10.1109/OCEANS58557.2025.11104659}
 }
 
 @article{zhu2022visdrone,
@@ -73,27 +78,34 @@
 }
 
 @article{gasienica2021afo,
-  author  = {G{\k{a}}sienica-J{\'o}zkowy and Knapik and Cyganek},
+  author  = {G{\k{a}}sienica-J{\'o}zkowy, J. and Knapik, M. and Cyganek, B.},
   title   = {An Ensemble Deep Learning Method with Optimized Weights for Drone-Based Water Rescue and Surveillance},
   journal = {Integrated Computer-Aided Engineering},
+  volume  = {28},
+  number  = {3},
+  pages   = {221--235},
   year    = {2021},
-  doi     = {10.3233/ICA-210649},
-  note    = {Authors' initials not yet checked}
+  doi     = {10.3233/ICA-210649}
 }
 
 @inproceedings{varga2022seadronessee,
   author    = {Varga, L. A. and Kiefer, B. and Messmer, M. and Zell, A.},
   title     = {{SeaDronesSee}: A Maritime Benchmark for Detecting Humans in Open Water},
   booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
-  pages     = {2260--2270},
-  year      = {2022}
+  pages     = {3686--3696},
+  year      = {2022},
+  doi       = {10.1109/WACV51458.2022.00374}
 }
 
-@misc{nihal2024c2a,
+@inproceedings{nihal2024c2a,
   author       = {Nihal, R. A. and Yen, B. and Itoyama, K. and Nakadai, K.},
   title        = {{UAV}-Enhanced Combination to Application: Comprehensive Analysis and Benchmarking of a Human Detection Dataset for Disaster Scenarios},
+  booktitle    = {Pattern Recognition},
+  series       = {Lecture Notes in Computer Science},
+  publisher    = {Springer},
+  pages        = {145--162},
   year         = {2024},
-  howpublished = {arXiv:2408.04922}
+  doi          = {10.1007/978-3-031-78341-8_10}
 }
 
 @inproceedings{zhang2022bytetrack,
@@ -102,6 +114,7 @@
   booktitle = {Computer Vision -- ECCV 2022},
   series    = {Lecture Notes in Computer Science},
   volume    = {13682},
+  pages     = {1--21},
   year      = {2022},
   doi       = {10.1007/978-3-031-20047-2_1}
 }
@@ -121,6 +134,7 @@
   number  = {5},
   pages   = {341},
   year    = {2025},
+  doi     = {10.3390/drones9050341},
   note    = {Correction: Drones 9(7):510}
 }
 
@@ -136,8 +150,10 @@
 @inproceedings{rudol2008human,
   author    = {Rudol, P. and Doherty, P.},
   title     = {Human Body Detection and Geolocalization for {UAV} Search and Rescue Missions Using Color and Thermal Imagery},
-  booktitle = {IEEE Aerospace Conference},
-  year      = {2008}
+  booktitle = {2008 IEEE Aerospace Conference},
+  pages     = {1--8},
+  year      = {2008},
+  doi       = {10.1109/AERO.2008.4526559}
 }
 
 @article{gilbert1960burst,
@@ -177,7 +193,9 @@
   title   = {Maritime Search and Rescue Missions with Aerial Images: A Survey},
   journal = {Computer Science Review},
   volume  = {57},
-  year    = {2025}
+  pages   = {100736},
+  year    = {2025},
+  doi     = {10.1016/j.cosrev.2025.100736}
 }
 
 @report{unrco2024yagi,
@@ -206,4 +224,84 @@
   year    = {2026},
   url     = {https://www.mathworks.com/help/radar/ug/assessing-performance-with-the-tracker-operating-characteristic.html},
   urldate = {2026-11-26}
+}
+
+@inproceedings{lin2014coco,
+  author    = {Lin, T.-Y. and Maire, M. and Belongie, S. and Hays, J. and Perona, P. and Ramanan, D. and Doll{\'a}r, P. and Zitnick, C. L.},
+  title     = {Microsoft {COCO}: Common Objects in Context},
+  booktitle = {Computer Vision -- ECCV 2014},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {8693},
+  pages     = {740--755},
+  year      = {2014},
+  doi       = {10.1007/978-3-319-10602-1_48}
+}
+
+@inproceedings{liu2018pan,
+  author    = {Liu, S. and Qi, L. and Qin, H. and Shi, J. and Jia, J.},
+  title     = {Path Aggregation Network for Instance Segmentation},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {8759--8768},
+  year      = {2018},
+  doi       = {10.1109/CVPR.2018.00913}
+}
+
+@article{kalman1960filter,
+  author  = {Kalman, R. E.},
+  title   = {A New Approach to Linear Filtering and Prediction Problems},
+  journal = {Journal of Basic Engineering},
+  volume  = {82},
+  number  = {1},
+  pages   = {35--45},
+  year    = {1960},
+  doi     = {10.1115/1.3662552}
+}
+
+@article{dendorfer2021motchallenge,
+  author  = {Dendorfer, P. and O{\v s}ep, A. and Milan, A. and Schindler, K. and Cremers, D. and Reid, I. and Roth, S. and Leal-Taix{\'e}, L.},
+  title   = {{MOTChallenge}: A Benchmark for Single-Camera Multiple Target Tracking},
+  journal = {International Journal of Computer Vision},
+  volume  = {129},
+  number  = {4},
+  pages   = {845--881},
+  year    = {2021},
+  doi     = {10.1007/s11263-020-01393-0}
+}
+
+@article{efron1979bootstrap,
+  author  = {Efron, B.},
+  title   = {Bootstrap Methods: Another Look at the Jackknife},
+  journal = {The Annals of Statistics},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26},
+  year    = {1979},
+  doi     = {10.1214/aos/1176344552}
+}
+
+@article{field2007clustered,
+  author  = {Field, C. A. and Welsh, A. H.},
+  title   = {Bootstrapping Clustered Data},
+  journal = {Journal of the Royal Statistical Society: Series B (Statistical Methodology)},
+  volume  = {69},
+  number  = {3},
+  pages   = {369--390},
+  year    = {2007},
+  doi     = {10.1111/j.1467-9868.2007.00593.x}
+}
+
+@misc{richardson_outbox,
+  author  = {Richardson, C.},
+  title   = {Pattern: Transactional Outbox},
+  howpublished = {Microservice Architecture},
+  url     = {https://microservices.io/patterns/data/transactional-outbox.html},
+  urldate = {2026-12-02}
+}
+
+@misc{ultralytics2026jetson,
+  author  = {{Ultralytics}},
+  title   = {{YOLO26} on {NVIDIA} {Jetson}: Setup and Benchmarks},
+  year    = {2026},
+  url     = {https://docs.ultralytics.com/guides/nvidia-jetson/},
+  urldate = {2026-12-02}
 }

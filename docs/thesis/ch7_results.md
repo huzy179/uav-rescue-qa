@@ -55,7 +55,7 @@ Lowering IoU from 0.5 to 0.3 raises AP for people below 8 px from 0.167 to 0.339
 
 Below 4 px neither model detects anyone, and at 4–6 px the base model detects almost no one (0.006) while the main model still finds 0.256; for the main model to keep a recall of about 0.5, a person needs at least about 6–8 px. This is an upper bound on flight altitude: with a 4K camera and an 82° field of view it corresponds to a specific maximum altitude (table in Chapter 1). Table 7.2 also shows something unexpected: **the main model drops sharply for large people** (from 45 px upwards it is worse than the base model). Section 7.1.4 addresses this weakness.
 
-Limitations: 1,055 people appear at five downscaling levels, so the size groups are not independent; there are only 11 videos, so the intervals are very wide (the full table with intervals is in `e6_sds_pilot.md`); downscaling does not reproduce the sensor noise and blur of a real camera.
+Limitations: 1,055 people appear at five downscaling levels, so the size groups are not independent; there are only 11 videos, so the intervals are very wide (the full table with intervals is in the result files listed in Appendix B; `e6_sds_pilot.md`); downscaling does not reproduce the sensor noise and blur of a real camera.
 
 **On the flood test set.** Table 7.3 is the main result of research question 1 on the target data: five models fixed in advance, each run once after the set was locked (188 frames, 509 people, Chapter 6), with bootstrap over the 9 sources (`flood.md`).
 
@@ -457,7 +457,7 @@ Alerts are written to disk before being sent and resent with a waiting time that
 
 At the same loss rate, longer bursts delay alerts more, because every send within a burst fails; this delay is mainly the remaining length of the burst, which no resending strategy can shorten. Probing still loses no alert in any cell; without probing, the 30 s burst cells lose 0.080–0.180 of the alerts.
 
-Limitations: no real network measurements were available to choose burst lengths; the number of seeds is small relative to the variability of long bursts, so maximum latency varies strongly between seeds (standard deviations in `rq3_network.md` and `rq3_burst.md`).
+Limitations: no real network measurements were available to choose burst lengths; the number of seeds is small relative to the variability of long bursts, so maximum latency varies strongly between seeds (standard deviations are in the result files listed in Appendix B; `rq3_network.md`, `rq3_burst.md`).
 
 ### 7.3.5 Merging Alerts into Incidents (RQ3e)
 
@@ -518,6 +518,16 @@ This section measures nothing new; it shows the components running together as o
 ![**Figure 7.4.** Dispatch screen during a scan: scanned area, camera footprint, incidents with their 95% search areas, and the incident list ranked by priority with the reason for each score. Captured from `scripts/demo_bao_ve.sh chay hotay_quet orin_nano_super 60 90` (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig7_4_dispatch_scan.png){width=100%}
 
 ![**Figure 7.5.** Map after the flight with the ground-truth overlay switched on, for illustration only; the official metrics are those of Section 7.3.](figures/fig7_5_dispatch_truth.png){width=100%}
+
+## 7.7 Comparison with Prior Work
+
+The numbers of this chapter cannot be set side by side with published numbers: datasets, splits, metrics and hardware differ, and no earlier work evaluates on the flood test set. The comparison is therefore about direction: where each result agrees with earlier work, where it adds a condition, and where it disagrees.
+
+- **Tiling.** SAHI raises AP on VisDrone and xView by slicing [@akyon2022sahi], while in this thesis tiling on VisDrone is not better than the full image at 1280 px (Section 7.1.3). The two results do not conflict: three quarters of the VisDrone val images are only 1360 px wide, so a 1280 px input already keeps almost native resolution. On 4K frames tiling does matter, but only together with downscaling (Section 7.1.4).
+- **Resizing by altitude.** @messmer2022adaptive and @ahmed2025altitude report that resizing UAV images by altitude improves accuracy and speed; on SeaDronesSee, the set used by @ahmed2025altitude, the thesis finds the same direction for the main model (Table 7.10). It adds a condition: the base model given the same downscaling shows no significant gain, so the benefit depends on the size range the detector was trained for. This agrees with the scale-matching argument of TinyPerson [@yu2020scalematch], and the thesis reports it with paired confidence intervals over videos, which neither paper gives.
+- **Association in world coordinates.** @wang2025middtd find that adding world coordinates reduces identity switches for every tracker they test, at 30 frames per second. The thesis agrees in direction and shows that the gain depends on the processing rate: at 2 frames per second grouping on ground coordinates alerts far more people than ByteTrack, at 10 frames per second the two alert almost the same number and grouping makes many more false alerts (Table 7.19). Their method combines world coordinates with image-based association and appearance, whereas the thesis groups by position alone; this may be one reason for the false alerts at the higher rate, but it was not tested.
+- **Disaster training data.** @nihal2024c2a report that training with C2A helps on disaster scenes (summary of the paper only). In this thesis, adding C2A made small people clearly worse (Table 7.7). The settings differ: the thesis measures small people on VisDrone and SeaDronesSee rather than the C2A test images, and adds C2A to data that is mostly small people. The result is a warning about mixing data of a different size range, not a contradiction of their benchmark.
+- **The difficulty itself.** Surveys of aerial search and rescue name the small size of people as a main difficulty [@zhang_sarsurvey; @martinez2025maritime]. The thesis puts a number on it for its models: below about 6–8 px no model detects people reliably (Section 7.1.1).
 
 ## Chapter Summary
 

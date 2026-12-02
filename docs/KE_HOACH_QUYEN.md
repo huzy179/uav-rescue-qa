@@ -19,7 +19,7 @@ Nháp tiếng Việt trong `docs/luan_van/` là nguồn nội dung; bản tiến
 | Ch. 7 Results and Discussion | Ba câu hỏi nghiên cứu, luận điểm xuyên suốt, phân tích lỗi, minh hoạ hệ thống | `chuong5.md`, `runs/flood/bang.md` | **Xong 24/11** (`ch7_results.md`, bảng đánh số liên tục 7.1–7.24); hình 7.1, 7.2, 7.4, 7.5 chèn 26/11, Hình 7.3 (khung lũ) chờ #12 |
 | Ch. 8 Conclusion and Future Work | Trả lời câu hỏi, đóng góp, giới hạn, hướng phát triển | `chuong6.md` | **Xong 24/11** (`ch8_conclusion.md`); đóng góp chờ #19 |
 | References | Tác giả–năm (APA) | `tai_lieu_tham_khao.md` → `docs/thesis/references.bib` | Chuyển |
-| Appendices | A. Hướng dẫn gán nhãn tóm tắt; B. Lệnh tái lập từng bảng; C. Bảng phụ; D. Danh sách test | `LABELING.md`, `docs/results/`, `tests/` | **A, B, D xong 25/11** (`appendix_a_labeling.md`, `appendix_b_reproduction.md`, `appendix_d_tests.md`; D lấy số từ `tools/qa_snapshot.py`, cập nhật lúc khoá mã); C chưa viết, cắt đầu tiên khi trễ |
+| Appendices | A. Hướng dẫn gán nhãn tóm tắt; B. Lệnh tái lập từng bảng; C. Danh sách test (đổi từ D ngày 2/12; phụ lục bảng phụ bỏ) | `LABELING.md`, `docs/results/`, `tests/` | **A, B, C xong** (C là danh sách test, trước đây đánh D)** (`appendix_a_labeling.md`, `appendix_b_reproduction.md`, `appendix_d_tests.md`; D lấy số từ `tools/qa_snapshot.py`, cập nhật lúc khoá mã); C chưa viết, cắt đầu tiên khi trễ |
 
 ## 2. Lịch
 

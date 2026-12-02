@@ -205,7 +205,7 @@ For the detections D of the frame at time t (already geolocated):
 
 Matching is **one-to-one** so that two people standing next to each other in the same frame are not merged. The rule "N sightings within T_win seconds" does not require N consecutive frames, so it tolerates misses in a few frames. The radius r is in metres and tolerates GPS errors of a few metres because GPS drifts **slowly**: between two frames 0.5 s apart the error is almost the same, so sightings of the same person stay close to each other even when the absolute position is off. The cost per frame is O(nm log nm) for n detections and m clusters, negligible compared with running the model.
 
-For a fair comparison, all three strategies (ground-plane grouping, ByteTrack, and ByteTrack with camera motion compensation) share the expiry, update and confirmation steps; they **differ only in association**. A complete hand-worked example over four frames for all three strategies is given in Appendix A [APPENDIX: from `docs/THUAT_TOAN.md` §4].
+For a fair comparison, all three strategies (ground-plane grouping, ByteTrack, and ByteTrack with camera motion compensation) share the expiry, update and confirmation steps; they **differ only in association**.
 
 ### 4.6.3 Known Limitations
 
@@ -217,7 +217,7 @@ For a fair comparison, all three strategies (ground-plane grouping, ByteTrack, a
 
 ### 4.7.1 Send Queue on the UAV
 
-The link between the UAV and the ground station is unreliable, so every alert is **written to an SQLite table on the UAV before it is sent** (the transactional outbox pattern); losing the link or power midway loses no alert. Each alert produces two messages with the same ID:
+The link between the UAV and the ground station is unreliable, so every alert is **written to an SQLite table on the UAV before it is sent** (the transactional outbox pattern, @richardson_outbox); losing the link or power midway loses no alert. Each alert produces two messages with the same ID:
 
 - **coordinates** (a few hundred bytes, high priority): position, position error, confidence, number of sightings, estimated number of people;
 - **an image crop** of 256 × 256 px JPEG around the person (a few tens of kilobytes): sent only **after** the ground station has acknowledged the coordinates.

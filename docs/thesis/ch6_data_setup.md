@@ -29,7 +29,7 @@ The person class is selected **by name**, not by class index, because every data
 
 ### 6.1.3 Person Size Distribution
 
-Person size is measured by the **short side** of the bounding box and split into four groups: below 8 px, 8–16 px, 16–32 px and above 32 px. This is finer than the COCO convention (where "small" means anything below 32 × 32 px), because most people in UAV flood imagery fall into what COCO calls small (Chapter 1, Table 1.1).
+Person size is measured by the **short side** of the bounding box and split into four groups: below 8 px, 8–16 px, 16–32 px and above 32 px. This is finer than the convention of COCO [@lin2014coco] (where "small" means anything below 32 × 32 px), because most people in UAV flood imagery fall into what COCO calls small (Chapter 1, Table 1.1).
 
 **Table 6.2.** Number of people by size group in VisDrone.
 
@@ -112,9 +112,9 @@ The tool is checked with hand-computed examples and against the training library
 
 ### 6.3.2 Uncertainty
 
-**Bootstrap confidence intervals.** Every metric comes with a 95% confidence interval from 1,000 bootstrap resamples: images (not boxes, since people in the same image share lighting and altitude) are drawn with replacement, the metric is recomputed, and the 2.5th and 97.5th percentiles are taken.
+**Bootstrap confidence intervals.** Every metric comes with a 95% confidence interval from 1,000 bootstrap resamples [@efron1979bootstrap]: images (not boxes, since people in the same image share lighting and altitude) are drawn with replacement, the metric is recomputed, and the 2.5th and 97.5th percentiles are taken.
 
-**Resampling by video** (cluster bootstrap). Images from the same video share scene and altitude, so the model's errors on them are correlated; treating them as independent makes confidence intervals falsely narrow. For SeaDronesSee (11 videos) and the flood set (9 sources), the bootstrap draws whole videos: a video drawn k times contributes all its images k times. For example, on VisDrone val (548 images from 76 videos), the AP50 confidence interval of the same configuration is 0.034 wide when resampling images and 0.061 wide when resampling videos.
+**Resampling by video** (cluster bootstrap; @field2007clustered). Images from the same video share scene and altitude, so the model's errors on them are correlated; treating them as independent makes confidence intervals falsely narrow. For SeaDronesSee (11 videos) and the flood set (9 sources), the bootstrap draws whole videos: a video drawn k times contributes all its images k times. For example, on VisDrone val (548 images from 76 videos), the AP50 confidence interval of the same configuration is 0.034 wide when resampling images and 0.061 wide when resampling videos.
 
 **Comparing two configurations with a paired bootstrap.** Two overlapping confidence intervals do *not* mean that two configurations are equal, because both find the same images hard. The paired bootstrap uses the same resample for both configurations and takes the difference:
 
@@ -180,7 +180,7 @@ All models use YOLO26s pre-trained on COCO as the base model. Table 6.6 defines 
 
 ### 6.4.2 Research Question 2: Speed on the Edge Device
 
-No Jetson device was available. Research question 2 is answered in two steps. First, measurements on a Kaggle Tesla T4 GPU with TensorRT at two compression levels, FP16 and INT8 (INT8 calibrated on 640 px tiles cut from validation images), for the best configurations of research question 1: accuracy after compression, time per stage, frames per second. The T4 shares the NVIDIA platform and TensorRT with the Jetson, so the **ranking** of configurations is meaningful; absolute frames per second do not transfer. Second, a **device timing simulation**: the pipeline runs on the development machine but charges processing time according to a device profile (time per tile, per full-image pass, fixed overhead), drops frames that arrive while the device is busy, and sends alerts when processing ends. Profiles for the Jetson Orin Nano Super, Orin NX and AGX Orin are estimated from Ultralytics' published YOLO26 benchmarks and calibrated with the T4 measurements. Every number from the simulation is shown in separate tables and called an estimate.
+No Jetson device was available. Research question 2 is answered in two steps. First, measurements on a Kaggle Tesla T4 GPU with TensorRT at two compression levels, FP16 and INT8 (INT8 calibrated on 640 px tiles cut from validation images), for the best configurations of research question 1: accuracy after compression, time per stage, frames per second. The T4 shares the NVIDIA platform and TensorRT with the Jetson, so the **ranking** of configurations is meaningful; absolute frames per second do not transfer. Second, a **device timing simulation**: the pipeline runs on the development machine but charges processing time according to a device profile (time per tile, per full-image pass, fixed overhead), drops frames that arrive while the device is busy, and sends alerts when processing ends. Profiles for the Jetson Orin Nano Super, Orin NX and AGX Orin are estimated from Ultralytics' published YOLO26 benchmarks [@ultralytics2026jetson] and calibrated with the T4 measurements. Every number from the simulation is shown in separate tables and called an estimate.
 
 ### 6.4.3 Research Question 3: Confirmation, Geolocation and Alert Delivery
 

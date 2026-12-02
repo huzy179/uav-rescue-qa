@@ -1,6 +1,6 @@
 # Chapter 2. Background and Related Work
 
-> **Draft note (remove in the final document).** English version of `docs/luan_van/chuong2.md` (21/11/2026). Citations use pandoc keys from `docs/thesis/references.bib` and are rendered author–year (APA) when the document is built. Open items: TensorRT and the radar M-of-N confirmation literature (Blackman; Bar-Shalom) still have to be looked up **[CITATION TO VERIFY]**; claims marked **[READ FULL TEXT]** rest on abstracts only (MIDDTD could not be retrieved automatically; the MDPI page blocks it); Section 2.6 follows decision #19 **[PENDING #19]**.
+> **Draft note (remove in the final document).** References checked against Crossref on 2/12/2026. English version of `docs/luan_van/chuong2.md` (21/11/2026). Citations use pandoc keys from `docs/thesis/references.bib` and are rendered author–year (APA) when the document is built. Open items: TensorRT and the radar M-of-N confirmation literature (Blackman; Bar-Shalom) still have to be looked up **[CITATION TO VERIFY]**; claims marked **[READ FULL TEXT]** rest on abstracts only (MIDDTD could not be retrieved automatically; the MDPI page blocks it); Section 2.6 follows decision #19 **[PENDING #19]**.
 
 This chapter covers the foundations of each stage of the system and positions the thesis against existing work: object detection and the YOLO family (2.1), small-object detection (2.2), UAV imagery for search and rescue (2.3), multi-object tracking (2.4), model compression for edge devices (2.5), and the gap addressed by this thesis (2.6).
 
@@ -17,7 +17,7 @@ IoU is harsh on very small people: a box shifted by 2 px around an 8 px person h
 One-stage detectors predict boxes and classes directly on a feature grid, without a separate region-proposal step. The YOLO family [@redmon2016yolo] is the most widely used representative for real-time detection and comes with tools to export models to deployment formats such as TensorRT. A modern detector has three parts:
 
 - a **backbone** that extracts features while reducing resolution over levels P1 to P5, with strides of 2, 4, 8, 16 and 32 input pixels;
-- a **neck** that mixes features across levels with a feature pyramid [@lin2017fpn] and a bottom-up path (PAN), giving fine levels more semantics and coarse levels more detail;
+- a **neck** that mixes features across levels with a feature pyramid [@lin2017fpn] and a bottom-up path aggregation network [PAN, @liu2018pan], giving fine levels more semantics and coarse levels more detail;
 - a **head** that predicts boxes and classes on each level.
 
 The raw output contains several overlapping boxes for the same object, so a final non-maximum suppression (NMS) step removes duplicates.
@@ -60,7 +60,7 @@ Section 2.2 and Chapter 4 discuss ways to counter each mechanism.
 
 ## 2.4 Multi-Object Tracking
 
-**Tracking by detection.** Current multi-object trackers associate the detections of a new frame with existing tracks. ByteTrack [@zhang2022bytetrack] associates by box overlap between the position predicted by a Kalman filter and the new detections, in two rounds: high-confidence boxes first, then low-confidence boxes, so that occluded detections are not discarded. These methods are designed and evaluated on pedestrian video at full frame rate (MOT17, MOT20), where a person moves only a few pixels between two frames.
+**Tracking by detection.** Current multi-object trackers associate the detections of a new frame with existing tracks. ByteTrack [@zhang2022bytetrack] associates by box overlap between the position predicted by a Kalman filter [@kalman1960filter] and the new detections, in two rounds: high-confidence boxes first, then low-confidence boxes, so that occluded detections are not discarded. These methods are designed and evaluated on pedestrian video at full frame rate, such as MOT17 and MOT20 [@dendorfer2021motchallenge], where a person moves only a few pixels between two frames.
 
 **Camera motion compensation.** When the camera moves, the image position of every object drifts with it. BoT-SORT [@aharon2022botsort] estimates the camera motion between two frames from the images themselves and shifts the tracks before association. On a UAV this shift can be computed from telemetry instead of from the images (Chapter 4, Section 4.6.1).
 

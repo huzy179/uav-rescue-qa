@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from tools.build_thesis import (BREAK_MARK, captions_to_pandoc, enable_update_fields, patch_styles, sections,
-                                split_sections, strip_draft_notes)
+from tools.build_thesis import (BREAK_MARK, add_page_references, captions_to_pandoc, enable_update_fields, patch_styles,
+                                sections, split_sections, strip_draft_notes, strip_file_refs)
 
 
 def test_bo_ghi_chu_ban_nhap_giu_trich_dan_khac() -> None:
@@ -29,18 +29,20 @@ def test_tach_muc_cap_hai() -> None:
 DOC = ('<w:document><w:body><w:p><w:r><w:t>cover</w:t></w:r></w:p>'
        f'<w:p><w:r><w:t>{BREAK_MARK.format("cover")}</w:t></w:r></w:p><w:p><w:r><w:t>abstract</w:t></w:r></w:p>'
        f'<w:p><w:r><w:t>{BREAK_MARK.format("front")}</w:t></w:r></w:p><w:p><w:r><w:t>chapter</w:t></w:r></w:p>'
+       f'<w:p><w:r><w:t>{BREAK_MARK.format("body")}</w:t></w:r></w:p><w:p><w:r><w:t>references</w:t></w:r></w:p>'
        '<w:sectPr><w:footerReference r:id="rId9" w:type="default"/><w:pgSz w:w="11906" w:h="16838"/>'
        '<w:pgMar w:top="1440"/><w:pgNumType w:fmt="decimal" w:start="1"/></w:sectPr></w:body></w:document>')
 
 
-def test_chia_ba_phan_trang() -> None:
+def test_chia_bon_phan_trang_tai_lieu_tham_khao_danh_lai_tu_1() -> None:
     out = split_sections(DOC)
     assert "FLOODEYE" not in out
-    cover, front, body = out.split("<w:sectPr>")[1:]
+    cover, front, body, back = out.split("<w:sectPr>")[1:]
     assert "footerReference" not in cover and "<w:titlePg/>" in cover and "pgSz" in cover
     assert 'w:fmt="lowerRoman"' in front and "footerReference" in front
-    assert 'w:fmt="decimal"' in body
-    assert out.index("abstract") < out.index('w:fmt="lowerRoman"') < out.index("chapter")
+    assert 'w:fmt="decimal" w:start="1"' in body and 'w:fmt="decimal" w:start="1"' in back
+    assert out.index("abstract") < out.index('w:fmt="lowerRoman"') < out.index("chapter") < out.index("references")
+    assert out.index("chapter") < out.rindex('w:fmt="decimal"', 0, out.index("references")) < out.index("references")
 
 
 def test_thieu_dau_ngat_phan_thi_bao_loi() -> None:
@@ -62,3 +64,35 @@ def test_sua_kieu_chu_giu_cap_de_muc() -> None:
     heading = out[out.index('w:styleId="Heading1"'):out.index("</w:style>")]
     assert "<w:pageBreakBefore/>" in heading and '<w:outlineLvl w:val="0"/>' in heading and 'w:val="40"' not in heading
     assert 'w:styleId="Compact"' in out and 'w:styleId="FrontHeading"' in out
+
+
+def test_bo_ten_file_noi_bo_trong_ngoac() -> None:
+    assert strip_file_refs("a (`flood.md`).\n") == "a.\n"
+    assert strip_file_refs("b (Table 7.3; `flood.md`) x\n") == "b (Table 7.3) x\n"
+    assert strip_file_refs("c (0.03, `rq3_x.md`, **simulation**)\n") == "c (0.03, **simulation**)\n"
+    assert strip_file_refs("> **Draft note.** `docs/x.md`\n") == "> **Draft note.** `docs/x.md`\n"
+    assert strip_file_refs("d `tools/demo_panels.py` (95%)\n") == "d `tools/demo_panels.py` (95%)\n"
+    with pytest.raises(ValueError):
+        strip_file_refs("see `flood.md` for details\n")
+
+
+def para(style: str, text: str) -> str:
+    return f'<w:p><w:pPr><w:pStyle w:val="{style}"/></w:pPr><w:r><w:t xml:space="preserve">{text}</w:t></w:r></w:p>'
+
+
+def test_tham_chieu_cheo_kem_so_trang() -> None:
+    doc = ("<w:body>" + para("Heading3", "7.1.4 Altitude") + para("Heading2", "A.5 Decisions") + para("TableCaption", "Table 7.10. Downscaling") +
+           para("BodyText", "As Table 7.10 shows, and Table 7.10 again (Chapter 7, Section 7.1.4). Table 9.9 is missing. Section A.5.") +
+           para("Compact", "Table 7.10") +
+           para("Compact", "Section 7.1.4 in a list").replace("</w:pPr>", "<w:numPr/></w:pPr>").replace("<w:numPr/>", "<w:numPr></w:numPr>") +
+           "</w:body>")
+    out, added, missing = add_page_references(doc)
+    assert (added, missing) == (4, 1)
+    assert "PAGEREF _FE_SecA_5" in out
+    assert out.count('w:name="_FE_Tab7_10"') == 1 and out.count('w:name="_FE_Sec7_1_4"') == 1
+    body = out[out.index('w:val="BodyText"'):out.index('w:val="Compact"')]
+    assert body.count("PAGEREF _FE_Tab7_10") == 1 and "PAGEREF _FE_Sec7_1_4" in body
+    assert body.index("Table 7.10") < body.index(" (p. ") < body.index("PAGEREF _FE_Tab7_10")
+    assert ", p. " in body[body.index("Section 7.1.4"):]  # trong ngoặc thì không mở ngoặc lồng
+    cell, item = out.split('w:val="Compact"')[1:]
+    assert "PAGEREF" not in cell and "PAGEREF _FE_Sec7_1_4" in item
