@@ -7,14 +7,14 @@ This chapter reports the results for the three research questions. Each sub-ques
 Three conventions apply throughout the chapter:
 
 - **AP50** is average precision at IoU 0.5, computed from predictions at confidence threshold 0.001. **Operating recall** is the share of people detected at confidence 0.25, the threshold a deployed system would use.
-- **95% CI** is a 95% bootstrap confidence interval with 1,000 resamples, resampling images, or whole videos when images come from the same video (SeaDronesSee, flood test set).
+- **95% CI** is a 95% bootstrap confidence interval [@efron1979bootstrap] with 1,000 resamples, resampling images, or whole videos when images come from the same video [SeaDronesSee, flood test set; @field2007clustered].
 - When two models are compared, "**significant**" means that the 95% confidence interval of the **difference** (paired bootstrap, the same resampled images for both models) does not contain 0. Two overlapping individual intervals do not mean that two models are equal (Chapter 6, Section 6.3.2).
 
 ## 7.1 Research Question 1: Detecting Small People
 
 ### 7.1.1 How Small Can a Person Be Before Being Missed (RQ1a)
 
-**Base model.** Table 7.1 is the starting point: YOLO26s pre-trained on COCO, run on the full image at two input sizes, on VisDrone val.
+**Base model.** Table 7.1 is the starting point: YOLO26s [@ultralytics2026yolo26] pre-trained on COCO [@lin2014coco], run on the full image at two input sizes, on VisDrone val [@zhu2022visdrone].
 
 **Table 7.1.** Base model on VisDrone val, IoU 0.5 (`visdrone_baseline.md`).
 
@@ -29,9 +29,9 @@ Three conventions apply throughout the chapter:
 | | 16–32 px | 0.716 | 0.539 | 0.913 |
 | | > 32 px | 0.836 | 0.733 | 0.966 |
 
-Two points follow. First, **input size matters before anything else**: resizing to 640 leaves more than half of the people undetected at any threshold (maximum recall 0.467), as the table of pixels by altitude in Chapter 1 predicts. Second, **the base model "sees" small people but is not confident about them**: at 1280 input, maximum recall for people below 8 px is 0.401 but operating recall only 0.053. Most small people receive a box, but with confidence below the threshold. This is the direct motivation for fine-tuning (Section 7.1.2).
+Two points follow. First, **input size matters before anything else**: resizing to 640 leaves more than half of the people undetected at any threshold (maximum recall 0.467), as the table of pixels by altitude (Table 1.1) predicts. Second, **the base model "sees" small people but is not confident about them**: at 1280 input, maximum recall for people below 8 px is 0.401 but operating recall only 0.053. Most small people receive a box, but with confidence below the threshold. This is the direct motivation for fine-tuning (Section 7.1.2).
 
-Lowering IoU from 0.5 to 0.3 raises AP for people below 8 px from 0.167 to 0.339 (E1): for a person a few pixels wide, most "misses" at IoU 0.5 are boxes a few pixels off. For rescue, a box a few pixels off around the right person is still useful, so every table for people below 8 px is also reported at IoU 0.3 (Chapter 6).
+Lowering IoU from 0.5 to 0.3 raises AP for people below 8 px from 0.167 to 0.339 (E1): for a person a few pixels wide, most "misses" at IoU 0.5 are boxes a few pixels off. For rescue, a box a few pixels off around the right person is still useful, so every table for people below 8 px is also reported at IoU 0.3 (Section 6.3.1).
 
 **Recall by pixels on the person.** To locate the miss threshold more precisely than four size groups allow, 4K SeaDronesSee images were downscaled by factors 1, 2, 3, 4 and 6, and tiled so that one image pixel equals one network input pixel at every level. The number of pixels on the person is then the only variable that changes (Table 7.2, Figure 7.1).
 
@@ -53,11 +53,11 @@ Lowering IoU from 0.5 to 0.3 raises AP for people below 8 px from 0.167 to 0.339
 
 ![**Figure 7.1.** Operating recall by the person's short side on downscaled SeaDronesSee; shaded bands are 95% confidence intervals from the bootstrap by video (`e6_sds_pilot.md`). **Preliminary.**](figures/fig7_1_recall_by_pixels.png){width=90%}
 
-Below 4 px neither model detects anyone, and at 4–6 px the base model detects almost no one (0.006) while the main model still finds 0.256; for the main model to keep a recall of about 0.5, a person needs at least about 6–8 px. This is an upper bound on flight altitude: with a 4K camera and an 82° field of view it corresponds to a specific maximum altitude (table in Chapter 1). Table 7.2 also shows something unexpected: **the main model drops sharply for large people** (from 45 px upwards it is worse than the base model). Section 7.1.4 addresses this weakness.
+Below 4 px neither model detects anyone, and at 4–6 px the base model detects almost no one (0.006) while the main model still finds 0.256; for the main model to keep a recall of about 0.5, a person needs at least about 6–8 px. This is an upper bound on flight altitude: with a 4K camera and an 82° field of view it corresponds to a specific maximum altitude (Table 1.1). Table 7.2 also shows something unexpected: **the main model drops sharply for large people** (from 45 px upwards it is worse than the base model). Section 7.1.4 addresses this weakness.
 
 Limitations: 1,055 people appear at five downscaling levels, so the size groups are not independent; there are only 11 videos, so the intervals are very wide (the full table with intervals is in the result files listed in Appendix B; `e6_sds_pilot.md`); downscaling does not reproduce the sensor noise and blur of a real camera.
 
-**On the flood test set.** Table 7.3 is the main result of research question 1 on the target data: five models fixed in advance, each run once after the set was locked (188 frames, 509 people, Chapter 6), with bootstrap over the 9 sources (`flood.md`).
+**On the flood test set.** Table 7.3 is the main result of research question 1 on the target data: five models fixed in advance, each run once after the set was locked (188 frames, 509 people, Section 6.2.2), with bootstrap over the 9 sources (`flood.md`).
 
 **Table 7.3.** AP50 and operating recall (confidence 0.25) on the flood test set, IoU 0.5; the last column is AP50 for people below 8 px at IoU 0.3. In brackets: 95% CI.
 
@@ -98,7 +98,7 @@ Without that frame the gap between the main model and the base model narrows to 
 The three fine-tuning runs use the same YOLO26s architecture and the same 1280 input, and differ only in data:
 
 - **urban UAV images only** (E2): VisDrone;
-- **adding people in water** (E2c): VisDrone plus AFO;
+- **adding people in water** (E2c): VisDrone plus AFO [@gasienica2021afo];
 - **adding disaster images with large people** (E2e): VisDrone, AFO plus C2A.
 
 **Urban UAV images help small people strongly** (Table 7.5). On VisDrone val, AP50 for people below 8 px rises from 0.167 to 0.554, and the gain holds on test-dev, which was not used to select weights. The gain shrinks with person size: the base model was already good with large people.
@@ -142,7 +142,7 @@ Adding AFO to the training data (E2c) recovers people in water: on AFO test the 
 | SeaDronesSee | all | 0.468 | 0.509 | +0.041 (−0.167 to +0.167) | no |
 | | > 32 px | 0.470 | 0.525 | +0.055 (−0.161 to +0.173) | no |
 
-The conclusion is the same at IoU 0.3. A plausible explanation, not tested separately: C2A makes up 6,129 of 15,387 training images and contains only large people, so the share of small people in the training data falls and the model shifts its capacity to large people. This runs against what the thesis needs, because people in UAV flood images are mostly small. The negative result is kept because it directly answers "do disaster images help": with simple mixing, they do not. Other mixing strategies (sampling part of C2A, balancing by person size) are future work (Chapter 8).
+The conclusion is the same at IoU 0.3. A plausible explanation, not tested separately: C2A makes up 6,129 of 15,387 training images and contains only large people, so the share of small people in the training data falls and the model shifts its capacity to large people. This runs against what the thesis needs, because people in UAV flood images are mostly small. The negative result is kept because it directly answers "do disaster images help": with simple mixing, they do not. Other mixing strategies (sampling part of C2A, balancing by person size) are future work (Section 8.4).
 
 **Answer to RQ1b.** Urban UAV images teach the model small people; images of people in water keep swimmers without losing much on small people; disaster images with pasted large people, mixed in directly, cost small people. On the flood test set this ordering is not repeated in AP50: both fine-tuned models have lower AP50 than the base model, but significantly higher recall for small people; the main model and the VisDrone-only model are almost equal in AP50 (difference +0.002), the main model is better in AP50 for people below 8 px matched at IoU 0.3 (+0.080, significant) and slightly worse in overall recall (−0.039, significant). On flood images, adding people in water therefore brings a mixed result; whether fine-tuning in general helps on flood images depends on the metric (Sections 7.1.1 and 7.1.6).
 
@@ -152,7 +152,7 @@ Common limitations: one seed per configuration (Chapter 6, Section 6.5); the num
 
 **Tiling.** On VisDrone, 640 px tiling with a full-image pass (SAHI, E4) is **not better** than running the full image at 1280: AP50 0.460 versus 0.497, people below 8 px 0.149 versus 0.167 (`visdrone_baseline.md`), and much slower on the same machine (141.1 versus 19.3 ms per image, RTX 5060). The reason lies in the data: three quarters of the val images are only 1360 px wide, so running the full image at 1280 almost keeps the original resolution; tiling adds no detail but creates boxes cut at tile edges. This conclusion does **not** carry over to 4K video: for a 3840 px image, running the full image at 1280 means downscaling three times, while tiling keeps the original resolution.
 
-The on-board pipeline uses its own tiler instead of SAHI because it runs all tiles of a frame in one batch and can be exported to TensorRT (Chapter 4). A paired bootstrap against SAHI (Table 7.8) shows small but significant differences, in a direction acceptable for this thesis: worse for large people, slightly better for people below 8 px.
+The on-board pipeline uses its own tiler instead of SAHI because it runs all tiles of a frame in one batch and can be exported to TensorRT [Section 4.3.2; @nvidia2026tensorrt]. A paired bootstrap against SAHI (Table 7.8) shows small but significant differences, in a direction acceptable for this thesis: worse for large people, slightly better for people below 8 px.
 
 **Table 7.8.** Own tiler versus SAHI, base model, VisDrone val, paired bootstrap (`visdrone_tiled_vs_sahi.md`).
 
@@ -187,7 +187,7 @@ At IoU 0.3 the gain for people below 8 px disappears (val −0.008, −0.018 to 
 
 Table 7.2 shows that the main model is strongest for people of about 10–30 px and weak for people above 45 px. A plausible explanation: the training data are resized to 1280 input and further rescaled by augmentation, so most people reach the network small. Label statistics support this: at 1280 input without rescaling, people above 32 px are only 0.0477 of the people in VisDrone train and 0.1833 in AFO train (`e6_sds_pilot.md`). Consequently, tiling a 4K image taken at low altitude at original resolution feeds the model exactly the kind of person it is weak on.
 
-The thesis proposes **altitude-based frame downscaling** (Chapter 4): from altitude and focal length, estimate how many pixels a 0.5 m person will cover, then downscale the frame before tiling so that people come close to a target size; never upscale. Table 7.10 tests this on 4K SeaDronesSee, the only set with both person labels and real flight altitude.
+The thesis proposes **altitude-based frame downscaling** (Section 4.4): from altitude and focal length, estimate how many pixels a 0.5 m person will cover, then downscale the frame before tiling so that people come close to a target size; never upscale. Table 7.10 tests this on 4K SeaDronesSee, the only set with both person labels and real flight altitude.
 
 **Table 7.10.** Altitude-based downscaling, main model and base model, 4K SeaDronesSee, IoU 0.5, bootstrap by video (`scale_by_altitude.md`; base model with tiling: `scale_base_model.md`). **Preliminary.**
 
@@ -208,7 +208,7 @@ Three points follow. **Tiling at original resolution is the worst option** for a
 
 Two variants of the same idea were tried and not kept: adding a full-image pass after downscaling, to catch large people cut between tiles, does not raise AP50 (−0.013, −0.071 to +0.001) and costs one more inference per frame (`full_pass.md`); in the opposite direction, upscaling the frame when people are expected below 8 px brings no significant improvement at any downscaling level, while the number of tiles more than doubles at the 6× level (`upscale_small.md`). Separate confidence thresholds by box size (lower for small boxes) do not help either: selected on VisDrone val, overall recall on that same set only rises from 0.6655 to 0.6657, because the threshold for 8–16 px people must be raised to keep precision (`conf_by_size.md`). People below about 6–8 px therefore remain the lower limit of detection; in a single frame, the remedy is a larger image of the person, that is, flying lower. This is a statement about recall per frame. The miss rate after confirmation also depends on how many times a person is seen, and flying too low shortens that time (Table 7.17), so the altitude cannot simply be reduced without raising the processing rate (Section 7.3.1).
 
-Limitations: one set, 11 videos, mostly large people; the target sizes 10 and 20 px were chosen after seeing results on this same set, so this is an exploration rather than an independent evaluation; the camera field of view is assumed to be 82°, and the pixel estimate is usually smaller than the labelled person size. The flood test set has no flight altitude (YouTube videos), so the method cannot be evaluated on flood images (decision recorded in Chapter 6); further evidence comes from simulation (Section 7.3.1).
+Limitations: one set, 11 videos, mostly large people; the target sizes 10 and 20 px were chosen after seeing results on this same set, so this is an exploration rather than an independent evaluation; the camera field of view is assumed to be 82°, and the pixel estimate is usually smaller than the labelled person size. The flood test set has no flight altitude (YouTube videos), so the method cannot be evaluated on flood images (Section 6.2.2); further evidence comes from simulation (Section 7.3.1).
 
 ### 7.1.5 Flood-Specific Nuisances (RQ1e)
 
@@ -226,11 +226,11 @@ Limitations: one set, 11 videos, mostly large people; the target sizes 10 and 20
 | Occluded people | 68 | 0.279 (0.136–0.535) | | |
 | People without attributes | 373 | 0.236 (0.165–0.362) | | |
 
-No tag clearly lowers recall compared with the whole set; the intervals are too wide to conclude anything (only one frame has bad weather). Frames with glare, blur or floating debris even have a higher point recall than untagged frames, probably because they tend to be close-up scenes with larger people, not because the nuisance helps the model. Untagged frames have the most false alarms per frame, partly because the unlabelled frame (which also has no tags) falls in this group. The tags themselves are not reliable: when 37 frames were labelled twice, the glare and floating-debris tags agreed only 0.649 and 0.595, and one pass marked glare on 13 frames while the other marked none (Chapter 6). Answer to RQ1e: on these 188 frames, no separate effect of glare, blur or floating debris on recall could be measured.
+No tag clearly lowers recall compared with the whole set; the intervals are too wide to conclude anything (only one frame has bad weather). Frames with glare, blur or floating debris even have a higher point recall than untagged frames, probably because they tend to be close-up scenes with larger people, not because the nuisance helps the model. Untagged frames have the most false alarms per frame, partly because the unlabelled frame (which also has no tags) falls in this group. The tags themselves are not reliable: when 37 frames were labelled twice, the glare and floating-debris tags agreed only 0.649 and 0.595, and one pass marked glare on 13 frames while the other marked none (Section 6.2.2). Answer to RQ1e: on these 188 frames, no separate effect of glare, blur or floating debris on recall could be measured.
 
 ### 7.1.6 From Urban and Maritime Images to Flood Scenes (RQ1f)
 
-**Table 7.12.** Overall AP50 (IoU 0.5) of the same models on three sets (`E2c.md`, `E3.md`, `sds_det.md`, `flood.md`). The model with C2A was not run on the flood set (Chapter 6).
+**Table 7.12.** Overall AP50 (IoU 0.5) of the same models on three sets (`E2c.md`, `E3.md`, `sds_det.md`, `flood.md`). The model with C2A was not run on the flood set, because the five models evaluated on it were fixed before the lock (Section 7.1.1).
 
 | Model | VisDrone test-dev | SeaDronesSee | Flood set, locked | Flood set, without unlabelled frame |
 |---|---|---|---|---|
@@ -245,7 +245,7 @@ The prediction recorded before evaluation, kept here for comparison: the 188 flo
 
 ## 7.2 Research Question 2: Speed on the Edge Device
 
-Research question 2 is measured on a Kaggle Tesla T4 GPU with TensorRT, because no Jetson was available (Chapter 6). T4 numbers are not Jetson numbers; what they show is the **relative ranking** of configurations on the same hardware and **which stage takes the most time**. Timings measured on the development machine in earlier sections (Mac, RTX 5060) are only for relative comparison and do not appear in this section.
+Research question 2 is measured on a Kaggle Tesla T4 GPU with TensorRT, because no Jetson was available (Section 6.4.2). T4 numbers are not Jetson numbers; what they show is the **relative ranking** of configurations on the same hardware and **which stage takes the most time**. Timings measured on the development machine in earlier sections (Mac, RTX 5060) are only for relative comparison and do not appear in this section.
 
 ### 7.2.1 Model Compression and the Best Configuration (RQ2a, RQ2b)
 
@@ -306,7 +306,7 @@ The AP50 difference below 8 px is −0.018 (95% CI −0.041 to −0.015), while 
 
 ### 7.2.2 Weak Devices (RQ2c)
 
-Without a Jetson, this question is answered with the **device timing simulation** (Chapter 4): the pipeline runs on the development machine but is "busy" according to another device's profile, and frames arriving while it is busy are dropped. The profiles are calibrated from the T4 measurements in Section 7.2.1; for Jetson devices they also multiply by the published ratio of inference times (Jetson versus T4), so **every number in this section is an estimate** and is not placed next to measured numbers. When the T4 measurements showed that frame downscaling is costly, the profile was extended with a downscaling time per megapixel; otherwise the simulation would ignore exactly the heaviest part of the selected configuration.
+Without a Jetson, this question is answered with the **device timing simulation** (Section 4.8.3): the pipeline runs on the development machine but is "busy" according to another device's profile, and frames arriving while it is busy are dropped. The profiles are calibrated from the T4 measurements in Section 7.2.1; for Jetson devices they also multiply by the published ratio of inference times (Jetson versus T4), so **every number in this section is an estimate** and is not placed next to measured numbers. When the T4 measurements showed that frame downscaling is costly, the profile was extended with a downscaling time per megapixel; otherwise the simulation would ignore exactly the heaviest part of the selected configuration.
 
 **Table 7.16.** Can a weak device keep up: the same flight as Table 7.18, downscaling to 10 px, the pipeline requesting 8 frames per second (`rq2_t4.md`). **Simulation; Jetson profiles are estimates.**
 
@@ -321,7 +321,7 @@ Without a Jetson, this question is answered with the **device timing simulation*
 | 100 m | T4 (measured profile) | 136.783 | 240 | 0.000 |
 | 100 m | Orin Nano Super | 367.915 | 160 | 0.000 |
 
-**Answer to RQ2c.** By estimate, the Orin NX and Orin Nano Super process only 4 of 8 frames per second at 30–50 m, so they miss 0.067 at 30 m, exactly the level of requesting only 4 frames per second; at 100 m no device misses anyone because 2 frames per second are enough (Table 7.18). Weak devices fall short exactly when flying low, when the required rate is highest. At that point each frame has only 2 tiles, so latency is dominated by downscaling the 4K frame, not by inference: further model compression (INT8) helps little, while resizing on the GPU or taking lower-resolution video when flying low is the right direction. GPU resizing is implemented (Section 7.2.1) but measured only on the development machine; the device profiles still assume CPU resizing, so this table does not include its benefit (Chapter 8). These numbers depend on an untested assumption: that the CPU part of a Jetson is slower than the T4 machine by the same ratio as inference.
+**Answer to RQ2c.** By estimate, the Orin NX and Orin Nano Super process only 4 of 8 frames per second at 30–50 m, so they miss 0.067 at 30 m, exactly the level of requesting only 4 frames per second; at 100 m no device misses anyone because 2 frames per second are enough (Table 7.18). Weak devices fall short exactly when flying low, when the required rate is highest. At that point each frame has only 2 tiles, so latency is dominated by downscaling the 4K frame, not by inference: further model compression (INT8) helps little, while resizing on the GPU or taking lower-resolution video when flying low is the right direction. GPU resizing is implemented (Section 7.2.1) but measured only on the development machine; the device profiles still assume CPU resizing, so this table does not include its benefit (Section 8.4). These numbers depend on an untested assumption: that the CPU part of a Jetson is slower than the T4 machine by the same ratio as inference.
 
 ## 7.3 Research Question 3: Reporting Correctly to the Ground Station
 
@@ -365,7 +365,7 @@ When altitude **changes mid-flight** (searching at 120 m, then descending to 40 
 
 ### 7.3.2 Grouping on Ground Coordinates or Tracking in the Image (RQ3b)
 
-Confirmation sends an alert only after a person has been seen N = 3 times. Two ways of linking sightings are compared: **grouping on ground coordinates** (geo: projecting boxes onto the ground with telemetry and grouping points within a 3 m radius and a 5 s window), and **tracking in the image** (ByteTrack, linking boxes between frames by overlap; with or without camera motion compensation from telemetry). **Preliminary** results on three real SeaDronesSee-MOT sequences with real GPS, altitude, heading and per-frame person labels are shown in Table 7.19.
+Confirmation sends an alert only after a person has been seen N = 3 times. Two ways of linking sightings are compared: **grouping on ground coordinates** (geo: projecting boxes onto the ground with telemetry and grouping points within a 3 m radius and a 5 s window), and **tracking in the image** (ByteTrack [@zhang2022bytetrack], linking boxes between frames by overlap; with or without camera motion compensation from telemetry). **Preliminary** results on three real SeaDronesSee-MOT sequences with real GPS, altitude, heading and per-frame person labels are shown in Table 7.19.
 
 **Table 7.19.** Confirmation on real video, main model, 2 frames per second (`sds_mot_confirm.md`). **Preliminary.**
 
@@ -421,13 +421,13 @@ Each alert carries the person's coordinates and a 1σ error radius computed by t
 
 **GPS is the main source of error**: the median error follows GPS σ and barely changes with altitude. **The 1σ circle is too narrow to search with**: when real GPS matches the assumption (σ 3 m), only about a quarter of the people lie inside the 1σ radius (0.278 and 0.274). This is qualitatively what theory predicts: a two-dimensional error has a Rayleigh distribution, and the 1σ circle contains only about 39% of the probability; the simulated share is lower still. The 95% area (radius 2.448σ) contains every person in every cell with GPS σ up to 3 m; the ground station map therefore draws the **95% search area**, not the 1σ circle. When real GPS is worse than assumed (σ 5 m), the 95% area is no longer enough (0.763–0.833): the radius is only right when the error model is set from the UAV's real GPS. The thesis therefore allows GPS σ to be taken from the accuracy the receiver reports in each frame. In the simulation, when the receiver reports correctly, the 95% area contains every person in every cell, even when GPS degrades mid-flight (a fixed σ contains only 0.833–0.933 in that case), and it narrows when GPS is good (50 m, σ 1 m: radius 8.069 down to 4.141 m); if the receiver reports half the real error, the area is too narrow, containing only 0.652–0.963 (`rq3_gpsacc.md`, **simulation**).
 
-**Heading bias causes false splits at high altitude.** With GPS σ 1 m, a fixed 5° compass bias splits one person into several alerts: on average 5.333 false splits per scenario at 100 m, versus 0.333 at 50 m (`rq3_geoerr.md`). A heading bias rotates coordinates around the point below the UAV; the higher the UAV, the further the same angle pushes the projected point, beyond the 3 m grouping radius. The ground station can merge this part into one incident (Section 7.3.5). The thesis adds an on-board self-calibration step: when flying straight, the course computed from GPS is an independent measurement of the heading, so the median of yaw minus course estimates the compass bias (Chapter 4). In the simulation, the estimated bias is off by at most 0.228° when flying straight with GPS σ 1 m, and false splits at 100 m with a 5° bias drop from 5.333 to 0.333 per scenario; when the compass is not biased, the cost is a slightly larger position error (1.387 to 1.538 m). This is the most favourable case: in a lawn-mower pattern 3.000 false splits remain (from 8.333), and with GPS σ 3 m flying straight, splits drop from 5.000 to 2.000 while the median position error rises from 4.206 to 4.770 m (`rq3_yawcalib.md`, **simulation**). This is another example of the cross-cutting argument: the UAV's own telemetry is used to correct its telemetry.
+**Heading bias causes false splits at high altitude.** With GPS σ 1 m, a fixed 5° compass bias splits one person into several alerts: on average 5.333 false splits per scenario at 100 m, versus 0.333 at 50 m (`rq3_geoerr.md`). A heading bias rotates coordinates around the point below the UAV; the higher the UAV, the further the same angle pushes the projected point, beyond the 3 m grouping radius. The ground station can merge this part into one incident (Section 7.3.5). The thesis adds an on-board self-calibration step: when flying straight, the course computed from GPS is an independent measurement of the heading, so the median of yaw minus course estimates the compass bias (Section 4.2.3). In the simulation, the estimated bias is off by at most 0.228° when flying straight with GPS σ 1 m, and false splits at 100 m with a 5° bias drop from 5.333 to 0.333 per scenario; when the compass is not biased, the cost is a slightly larger position error (1.387 to 1.538 m). This is the most favourable case: in a lawn-mower pattern 3.000 false splits remain (from 8.333), and with GPS σ 3 m flying straight, splits drop from 5.000 to 2.000 while the median position error rises from 4.206 to 4.770 m (`rq3_yawcalib.md`, **simulation**). This is another example of the cross-cutting argument: the UAV's own telemetry is used to correct its telemetry.
 
 Limitations: people are stationary, the camera looks straight down, and the simulated detector places boxes exactly on the person; people whose alert is more than 10 m off are counted as missed and excluded from the "inside" shares, so at σ 5 m those shares are optimistic.
 
 ### 7.3.4 Link Outages and Alert Latency (RQ3d)
 
-Alerts are written to disk before being sent and resent with a waiting time that doubles after each failure, up to 30 s (Chapter 4). The thesis adds **link probing**: when packets are waiting and nothing has been sent for 2 s, the oldest pending position packet is tried; if it goes through, all pending packets are sent at once. Table 7.22 compares with and without probing.
+Alerts are written to disk before being sent and resent with a waiting time that doubles after each failure, up to 30 s (Section 4.7.1). The thesis adds **link probing**: when packets are waiting and nothing has been sent for 2 s, the oldest pending position packet is tried; if it goes through, all pending packets are sent at once. Table 7.22 compares with and without probing.
 
 **Table 7.22.** Alert latency to the ground station (`rq3_network.md`). **Simulation.**
 
@@ -445,7 +445,7 @@ Alerts are written to disk before being sent and resent with a waiting time that
 
 **With probing no alert is lost**, even with half the packets lost plus a 30 s outage; without probing one cell loses 0.033 (one alert in three scenarios did not reach the station within 60 s of resending). **Without a long outage the median latency is small and the maximum is the problem**; with a 30 s outage the median itself is 5.917–10.583 s. With a doubling waiting time, a packet that fails just before the link returns can wait almost 30 s more. Probing removes that unnecessary wait (packet loss 0.5: maximum latency 41.167 s down to 8.333 s) at almost no extra data (2.647 versus 2.629 KB per alert with a 20–35 s outage), because each probe is a single position packet. Probing does not lower every figure: with packet loss 0.5 the median rises from 0.250 to 1.167 s without an outage and from 3.000 to 3.417 s with the 20–35 s outage. The remaining delay with probing is mainly the outage itself: an alert created during an outage cannot reach the station before the link returns.
 
-**Burst loss.** Table 7.22 assumes each send fails independently. Real weak links usually last, so burst loss was also simulated (the Gilbert–Elliott model: the link switches between a good and a bad state, losing every packet in the bad state) and compared with scattered loss at **the same average loss rate** (Table 7.23; 120 s flights and 5 seeds, so not directly comparable with Table 7.22).
+**Burst loss.** Table 7.22 assumes each send fails independently. Real weak links usually last, so burst loss was also simulated with the Gilbert–Elliott model [@gilbert1960burst; @elliott1963burst] (the link switches between a good and a bad state, losing every packet in the bad state) and compared with scattered loss at **the same average loss rate** (Table 7.23; 120 s flights and 5 seeds, so not directly comparable with Table 7.22).
 
 **Table 7.23.** Scattered versus burst loss, average loss rate 0.5, with probing (`rq3_burst.md`). **Simulation.**
 
@@ -484,7 +484,7 @@ A 5 m radius is chosen as the default: on the two sparse sequences no person is 
 
 Limitations: three sequences, matched against labels in image space; the 5 m radius was chosen on the same three sequences it is reported on; merging by the error radius attached to each alert could not be tested because the error radius was still a constant when these runs were made.
 
-**People per incident.** Merging at the station turns a group of people into one incident, so each alert carries an estimated number of people within 5 m (Chapter 4); the incident keeps the largest count. Counting from the detections of the confirming frame falls short when the detector misses some of the group in that frame; also counting clusters seen at least twice recently fixes most of this. In a simulation with groups of 4 people and recall 0.7, the share of alerts with the correct count rises from 0.303 to 0.524 (recall 0.9: 0.533 to 0.900), with no change for single people (**simulation**). On the crowded real sequence v21, however, this count is worse than counting per frame (correct count 0.792 down to 0.583, overcounting in 8 of 24 alerts): one person's position drifts with GPS, so that person is split into several clusters, and the extra clusters are counted as other people (`rq3_group.md`). A third method (people seen together in at least two frames) avoids that overcount but is not better either (0.750). The thesis keeps per-frame counting. This is an example of the simulation ignoring exactly the phenomenon that decides the result, so every simulation conclusion in this chapter should be read together with the checks on real video.
+**People per incident.** Merging at the station turns a group of people into one incident, so each alert carries an estimated number of people within 5 m (Sections 4.6.3 and 4.7.3); the incident keeps the largest count. Counting from the detections of the confirming frame falls short when the detector misses some of the group in that frame; also counting clusters seen at least twice recently fixes most of this. In a simulation with groups of 4 people and recall 0.7, the share of alerts with the correct count rises from 0.303 to 0.524 (recall 0.9: 0.533 to 0.900), with no change for single people (**simulation**). On the crowded real sequence v21, however, this count is worse than counting per frame (correct count 0.792 down to 0.583, overcounting in 8 of 24 alerts): one person's position drifts with GPS, so that person is split into several clusters, and the extra clusters are counted as other people (`rq3_group.md`). A third method (people seen together in at least two frames) avoids that overcount but is not better either (0.750). The thesis keeps per-frame counting. This is an example of the simulation ignoring exactly the phenomenon that decides the result, so every simulation conclusion in this chapter should be read together with the checks on real video.
 
 ## 7.4 Cross-Cutting Argument: Flight Data Help All Three Stages
 
@@ -498,7 +498,7 @@ The other side of the argument must also be stated: the system depends on the qu
 
 ## 7.5 Error Analysis
 
-The illustrative frames are chosen by three rules fixed before the lock (`tools/demo_panels.py`, Chapter 6), comparing the base model with the main model: the frame with the most small people (`thainguyen_002160`, 69 people all below 16 px: the base model finds 11, the main model 27 but adds 42 false alarms versus 7), a typical frame (`nidarx_000300`) and the frame with the most errors (`nidarx_000600`, 67 people: the base model finds 7, the main model 19) (`runs/demo/flood_panels/picks.csv`).
+The illustrative frames are chosen by three rules fixed before the lock (`tools/demo_panels.py`; Section 5.6), comparing the base model with the main model: the frame with the most small people (`thainguyen_002160`, 69 people all below 16 px: the base model finds 11, the main model 27 but adds 42 false alarms versus 7), a typical frame (`nidarx_000300`) and the frame with the most errors (`nidarx_000600`, 67 people: the base model finds 7, the main model 19) (`runs/demo/flood_panels/picks.csv`).
 
 **Figure 7.3.** [FIGURE: PENDING DECISION #12, flood frames are copyrighted] The three frames chosen by the fixed rules, base model and main model side by side.
 
@@ -510,7 +510,7 @@ Two kinds of false alarms already seen on data with water are recorded for compa
 
 This section measures nothing new; it shows the components running together as one system.
 
-- **Simulated flight over a flood area** (Chapter 4): the UAV flies a lawn-mower pattern, images are rendered from a synthetic flood scene with roofs, trees, floating debris and people, detections come from a simulated detector that follows the measured recall curve (the model is not run on the synthetic images), the rest of the on-board pipeline runs as on real video, and the ground station shows the UAV position, the scanned area, alerts and 95% search areas on the map. Because the people's positions are known, the map can check every incident against the real people: found, inside the search area, missed, false alarm.
+- **Simulated flight over a flood area** (Section 4.8.1): the UAV flies a lawn-mower pattern, images are rendered from a synthetic flood scene with roofs, trees, floating debris and people, detections come from a simulated detector that follows the measured recall curve (the model is not run on the synthetic images), the rest of the on-board pipeline runs as on real video, and the ground station shows the UAV position, the scanned area, alerts and 95% search areas on the map. Because the people's positions are known, the map can check every incident against the real people: found, inside the search area, missed, false alarm.
 - **Real SeaDronesSee video** with real telemetry: the same interface, with alerts on real 4K images.
 - **Two UAVs** reporting to one station (`multi_uav_demo.md`, **illustration**): 37 alerts per UAV merge into 20 incidents, 18 of which are seen by both UAVs; both UAVs replay the same video with different GPS, so this checks the data flow, not merging accuracy.
 - **Sandbox** in the experiment console: change altitude, speed, GPS, network and device, re-run the flight and compare runs side by side.

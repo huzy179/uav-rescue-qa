@@ -159,7 +159,7 @@ python eval/incident_merge_eval.py --videos val-m100-DJI_0001-v21 val-mavic-DJI_
     --mot data/processed/sds_mot --runs runs/sds --confirm geo --output runs/sds/incident_merge.csv
 ```
 
-The second command replays the detections stored by the first (`--replay`), so both confirmation methods see exactly the same detections.
+The video data are the sampled SeaDronesSee-MOT version published on Kaggle [@akther2025sdsmot]; the original dataset is described by @varga2022seadronessee. The second command replays the detections stored by the first (`--replay`), so both confirmation methods see exactly the same detections.
 
 ## B.9 Test Suite and Code Size
 

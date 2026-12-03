@@ -6,13 +6,13 @@
 
 - **Sources.** UAV videos of flooded areas with people, seen from above or obliquely, at 1080p or higher. Four of the ten videos are below this resolution and were kept, because dropping them would leave fewer frames than the planned minimum (Section A.5). Videos come from different places and different floods; at most 30 frames are taken from one video.
 - **Provenance.** Each video has one row in a source list: identifier, URL, download date, resolution and licence or copyright note. The images are not redistributed; only labels and sources are published.
-- **Frame extraction** (`tools/extract_frames.py`). One frame every 2 seconds; a frame is dropped if its perceptual hash (dHash) differs by fewer than 10 bits from any frame already kept from the same video; black or uniform frames are dropped; at most 30 frames are kept per video, spread evenly in time. Every kept frame was then checked by eye, and blurred frames or frames that are not flood scenes were removed.
+- **Frame extraction** (`tools/extract_frames.py`). One frame every 2 seconds; a frame is dropped if its perceptual hash [dHash; @krawetz2013dhash] differs by fewer than 10 bits from any frame already kept from the same video; black or uniform frames are dropped; at most 30 frames are kept per video, spread evenly in time. Every kept frame was then checked by eye, and blurred frames or frames that are not flood scenes were removed.
 - **Frames without people** (water, debris, roofs) are kept, so that false alarms can be measured.
 - Videos in the test set are never used for training or for choosing parameters.
 
 ## A.2 Tool and Labels
 
-Labelling was done in CVAT with two rectangle labels and four image tags (Table A.1). Labels are exported in the CVAT XML format, because the YOLO format drops attributes and tags, and converted with `tools/convert_cvat.py`, which rejects any label, attribute or tag not in Table A.1 so that a typing error in CVAT cannot silently become a missing label.
+Labelling was done in CVAT [@sekachev2020cvat] with two rectangle labels and four image tags (Table A.1). Labels are exported in the CVAT XML format, because the YOLO format drops attributes and tags, and converted with `tools/convert_cvat.py`, which rejects any label, attribute or tag not in Table A.1 so that a typing error in CVAT cannot silently become a missing label.
 
 **Table A.1.** Labels, attributes and tags.
 
@@ -58,7 +58,7 @@ Cases not covered by the rules above were decided once, recorded with the date a
 ## A.6 Quality Control and Locking
 
 - The guideline asked for a review of all frames at 100% zoom after every 50 frames, to look for missed people, especially near the image border and in glare.
-- The plan called for relabelling 20 of the first 50 frames at least two days later, without looking at the original labels, and comparing the two passes with `tools/relabel_agreement.py`. **This was not done.** Two videos were, by chance, labelled twice on the same day, in separate CVAT tasks; that comparison is reported in Chapter 6 as the only indication of labelling consistency.
+- The plan called for relabelling 20 of the first 50 frames at least two days later, without looking at the original labels, and comparing the two passes with `tools/relabel_agreement.py`. **This was not done.** Two videos were, by chance, labelled twice on the same day, in separate CVAT tasks; that comparison is reported in Section 6.2.2 as the only indication of labelling consistency.
 - The guideline also required that, before locking, every frame either have labels or be confirmed to contain no person, and that every video have a row in the source list. The known error below shows that this check was not complete.
-- **Locking** (Chapter 6): labels are converted, every test image is checked against all training sets for exact and near duplicates (`tools/check_leakage.py`), and a SHA-256 hash of every image, label file, ignore region file and the attribute and tag tables is written to `MANIFEST.sha256`. The evaluation script stops if any file differs from the manifest. After locking, no label is changed and no frame is added or removed.
+- **Locking** (Section 6.2.2): labels are converted, every test image is checked against all training sets for exact and near duplicates (`tools/check_leakage.py`), and a SHA-256 [@nist2015sha] hash of every image, label file, ignore region file and the attribute and tag tables is written to `MANIFEST.sha256`. The evaluation script stops if any file differs from the manifest. After locking, no label is changed and no frame is added or removed.
 - **Known error after locking.** One frame with a clearly visible crowd has no labels and no `ignore` region. It was found after locking and was not corrected; Chapter 7, Section 7.1.1 reports the results with and without that frame. The lesson is the rule already stated in Section A.4: a crowd that cannot be split must receive an `ignore` region, never be left empty.

@@ -71,7 +71,7 @@ With standard GPS, the GPS term dominates. The ground error is two-dimensional: 
 r_95 = √(−2 ln 0.05) · σ ≈ 2.448 σ
 ```
 
-The simulation in Chapter 7 confirms this: when GPS σ is 3 m as assumed, only 0.278 of people lie within the 1σ circle, while the 95% area contains 1.000 (`rq3_geoerr.md`).
+The simulation in Section 7.3.3 confirms this: when GPS σ is 3 m as assumed, only 0.278 of people lie within the 1σ circle, while the 95% area contains 1.000 (`rq3_geoerr.md`).
 
 Two optional extensions use the telemetry to correct the telemetry (simulation results in Chapter 7, Section 7.3.3):
 
@@ -84,7 +84,7 @@ The nadir assumption remains the default. A general projection for a tilted gimb
 
 ### 4.3.1 Model and Fine-Tuning Data
 
-The model is YOLO26s (Ultralytics 8.4.174). YOLO26 has two prediction heads: a one-to-many head that needs non-maximum suppression (NMS) and a one-to-one head whose output needs none; the thesis uses the library default, the one-to-many head with NMS, for both PyTorch and TensorRT runs, so the two are directly comparable. The model is **fine-tuned** from COCO weights with a single class, person, at an input size of 1280 px. The fine-tuning data combines two complementary sources: VisDrone (very small people seen from above, urban scenes) and AFO (people in water). This model (experiment E2c) is the main model of the thesis; the reasons and the alternatives tried (a P2 head, adding the C2A disaster images) are in Chapter 7, Section 7.1.2.
+The model is YOLO26s [Ultralytics 8.4.174; @ultralytics2026yolo26]. YOLO26 has two prediction heads: a one-to-many head that needs non-maximum suppression (NMS) and a one-to-one head whose output needs none; the thesis uses the library default, the one-to-many head with NMS, for both PyTorch [@paszke2019pytorch] and TensorRT [@nvidia2026tensorrt] runs, so the two are directly comparable. The model is **fine-tuned** from COCO [@lin2014coco] weights with a single class, person, at an input size of 1280 px. The fine-tuning data combines two complementary sources: VisDrone [@zhu2022visdrone] (very small people seen from above, urban scenes) and AFO [@gasienica2021afo] (people in water). This model (experiment E2c) is the main model of the thesis; the reasons and the alternatives tried [a P2 head, adding the C2A disaster images; @nihal2024c2a] are in Chapter 7, Section 7.1.2.
 
 ### 4.3.2 Batched Tiling
 
@@ -96,7 +96,7 @@ n = ⌈(L − 640) / 512⌉ + 1
 
 so a 3840 × 2160 frame has 8 × 4 = 32 tiles. The last tile in each row and column is aligned with the image border.
 
-Unlike the SAHI library, which runs the model on one tile at a time, the thesis uses **its own tiler that runs all tiles in one batch**: the GPU processes many tiles at once, and the model can be exported to TensorRT with a dynamic batch size (the number of tiles changes when the frame is downscaled, Section 4.4).
+Unlike the SAHI library [@akyon2022sahi], which runs the model on one tile at a time, the thesis uses **its own tiler that runs all tiles in one batch**: the GPU processes many tiles at once, and the model can be exported to TensorRT with a dynamic batch size (the number of tiles changes when the frame is downscaled, Section 4.4).
 
 ### 4.3.3 Merging Boxes Across Tiles
 
@@ -108,7 +108,7 @@ repeat: keep the highest remaining box; drop every remaining box whose IoS with 
 IoS = intersection area / area of the smaller box
 ```
 
-IoS (intersection over the smaller box) is used instead of IoU because a half box lies entirely inside the full box, giving an IoS close to 1 but an IoU of only about 0.5. Merging **keeps the highest-scoring box** rather than fusing coordinates as SAHI does: coordinate fusion was tried and dropped, because one large low-score box covering a crowd turned each person's box into a box of the whole group. In a paired bootstrap on VisDrone val, the tiler is 0.006 AP50 below SAHI (confidence interval −0.011 to −0.003) but slightly better for people below 8 px (`visdrone_tiled_vs_sahi.md`; Chapter 7, Table 7.8).
+IoS (intersection over the smaller box) is used instead of IoU because a half box lies entirely inside the full box, giving an IoS close to 1 but an IoU of only about 0.5. Merging **keeps the highest-scoring box** rather than fusing coordinates as SAHI does: coordinate fusion was tried and dropped, because one large low-score box covering a crowd turned each person's box into a box of the whole group. In a paired bootstrap [@efron1979bootstrap] on VisDrone val, the tiler is 0.006 AP50 below SAHI (confidence interval −0.011 to −0.003) but slightly better for people below 8 px (`visdrone_tiled_vs_sahi.md`; Chapter 7, Table 7.8).
 
 ### 4.3.4 Confidence Threshold
 
@@ -118,7 +118,7 @@ The pipeline keeps boxes with conf ≥ 0.1, lower than the 0.25 used for operati
 
 ### 4.4.1 Motivation
 
-The fine-tuned model has learned mostly small people: on SeaDronesSee downscaled to several levels, it detects people of about 6–23 px well but drops sharply for people above 45 px (`e6_sds_pilot.md`; Chapter 7, Table 7.2). When the UAV flies low, people grow into exactly the range where the model is weak, and tiling at native resolution makes them even larger. On 4K SeaDronesSee, native-resolution tiling gives a much lower AP50 than running on the full image (0.235 versus 0.468, `scale_by_altitude.md`).
+The fine-tuned model has learned mostly small people: on SeaDronesSee [@varga2022seadronessee] downscaled to several levels, it detects people of about 6–23 px well but drops sharply for people above 45 px (`e6_sds_pilot.md`; Chapter 7, Table 7.2). When the UAV flies low, people grow into exactly the range where the model is weak, and tiling at native resolution makes them even larger. On 4K SeaDronesSee, native-resolution tiling gives a much lower AP50 than running on the full image (0.235 versus 0.468, `scale_by_altitude.md`).
 
 ### 4.4.2 Method
 
@@ -182,9 +182,9 @@ recomputed after every frame from altitude and speed in the telemetry; the count
 
 In a single frame, the detector may mistake waves, floating debris or reflections for people. Such mistakes rarely recur at exactly the same place; real people do. The confirmation stage alerts only when a person has been seen N times, and only once per person. This requires knowing that a box in one frame and a box in a later frame belong to **the same person** (the association problem).
 
-The usual way to associate is image-space tracking such as ByteTrack: boxes are matched between frames by overlap (IoU), with a Kalman filter predicting positions. This assumes that a person moves only a few pixels between frames. Here the assumption fails: in the 0.5 s between two processed frames, a UAV flying at 10 m/s covers 5 m, about **254 px** at 50 m, while a person's box is only about 25 px. Two boxes of the same person do not overlap, the IoU is zero, each frame starts a new track, and no person reaches N detections. The Kalman filter cannot help: the motion belongs to the camera, not the person, and in the first frame of a track the velocity is unknown.
+The usual way to associate is image-space tracking such as ByteTrack [@zhang2022bytetrack]: boxes are matched between frames by overlap (IoU), with a Kalman filter [@kalman1960filter] predicting positions. This assumes that a person moves only a few pixels between frames. Here the assumption fails: in the 0.5 s between two processed frames, a UAV flying at 10 m/s covers 5 m, about **254 px** at 50 m, while a person's box is only about 25 px. Two boxes of the same person do not overlap, the IoU is zero, each frame starts a new track, and no person reaches N detections. The Kalman filter cannot help: the motion belongs to the camera, not the person, and in the first frame of a track the velocity is unknown.
 
-One image-space fix is **camera motion compensation** (as in BoT-SORT, but computed from telemetry instead of from the images): the four image corners are projected to the ground with the previous frame's telemetry and back into the image with the current frame's telemetry, an affine transform is fitted, and all tracks are shifted before association. This inherits all the jitter of the telemetry between two frames: GPS jitter of a few tens of centimetres is enough to shift tracks by a few tens of pixels, about the size of a person's box.
+One image-space fix is **camera motion compensation** (as in BoT-SORT [@aharon2022botsort], but computed from telemetry instead of from the images): the four image corners are projected to the ground with the previous frame's telemetry and back into the image with the current frame's telemetry, an affine transform is fitted, and all tracks are shifted before association. This inherits all the jitter of the telemetry between two frames: GPS jitter of a few tens of centimetres is enough to shift tracks by a few tens of pixels, about the size of a person's box.
 
 ### 4.6.2 Grouping by Ground Position
 
@@ -217,7 +217,7 @@ For a fair comparison, all three strategies (ground-plane grouping, ByteTrack, a
 
 ### 4.7.1 Send Queue on the UAV
 
-The link between the UAV and the ground station is unreliable, so every alert is **written to an SQLite table on the UAV before it is sent** (the transactional outbox pattern, @richardson_outbox); losing the link or power midway loses no alert. Each alert produces two messages with the same ID:
+The link between the UAV and the ground station is unreliable, so every alert is **written to an SQLite [@hipp_sqlite] table on the UAV before it is sent** [the transactional outbox pattern; @richardson_outbox]; losing the link or power midway loses no alert. Each alert produces two messages with the same ID:
 
 - **coordinates** (a few hundred bytes, high priority): position, position error, confidence, number of sightings, estimated number of people;
 - **an image crop** of 256 × 256 px JPEG around the person (a few tens of kilobytes): sent only **after** the ground station has acknowledged the coordinates.
@@ -247,7 +247,7 @@ The station attaches each new alert to the nearest open **incident** within 5 m 
 
 An incident's priority is a weighted sum, each part shown on the map with a one-line reason: the operator's tag after inspecting the crop (in water 3, on a roof 0.5), the highest confidence, the number of UAVs that saw it, the number of other open incidents within 30 m, and the time it has been waiting. The weights are an explainable design choice, not learned, because there is no real rescue data to learn from.
 
-The map draws the 95% search area around each incident (Section 4.2.3), the UAV positions, the area each camera currently sees and the area already scanned. The rescue team sets the boat position and receives the distance and bearing to each incident, a suggested visiting order (higher priority first, nearer first), coordinates to send by text message, and a GPX file for a handheld navigation device. The map works without internet.
+The map draws the 95% search area around each incident (Section 4.2.3), the UAV positions, the area each camera currently sees and the area already scanned. The rescue team sets the boat position and receives the distance and bearing to each incident, a suggested visiting order (higher priority first, nearer first), coordinates to send by text message, and a GPX [@topografix_gpx] file for a handheld navigation device. The map works without internet.
 
 ## 4.8 Simulators Used for Evaluation
 
@@ -259,7 +259,7 @@ A simulated flight (straight line or lawn-mower survey) generates telemetry over
 
 ### 4.8.2 Simulated Network
 
-The transport is wrapped in a simulator driven by the simulation clock with a fixed seed: scattered packet loss (each send fails independently with probability p), **burst loss** (the link switches between a good and a bad state with exponentially distributed durations, losing every packet in the bad state; the Gilbert–Elliott model [@gilbert1960burst; @elliott1963burst]), and complete outages. Burst loss can be compared with scattered loss at **the same average loss rate**, differing only in whether losses come together or apart.
+The transport is wrapped in a simulator driven by the simulation clock with a fixed seed: scattered packet loss (each send fails independently with probability p), **burst loss** following the Gilbert–Elliott model [@gilbert1960burst; @elliott1963burst] (the link switches between a good and a bad state with exponentially distributed durations, losing every packet in the bad state), and complete outages. Burst loss can be compared with scattered loss at **the same average loss rate**, differing only in whether losses come together or apart.
 
 ### 4.8.3 Edge-Device Timing Simulation
 

@@ -21,7 +21,7 @@ Five scenarios describe how they use the system (Table 3.1).
 |---|---|---|
 | UC1 | During a flight, the UAV detects people, confirms them over several frames, geolocates them and sends alerts; while the link is down, alerts are stored and sent later | UAV |
 | UC2 | The operator sees incidents appear on a map with an image crop and a search area, tags each one (in water, on a roof), and closes it as rescued or as a false alarm | Ground operator |
-| UC3 | The operator places the boat on the map; the system suggests a visiting order and exports the open incidents as GPX for a handheld device | Ground operator, rescue team |
+| UC3 | The operator places the boat on the map; the system suggests a visiting order and exports the open incidents as GPX [@topografix_gpx] for a handheld device | Ground operator, rescue team |
 | UC4 | Two UAVs see the same person; the ground station merges their alerts into one incident | UAV, ground operator |
 | UC5 | The researcher replays a recorded flight with saved detections, simulated flight, simulated network or a simulated edge device, and computes metrics from the logs | Researcher |
 
@@ -32,9 +32,9 @@ Five scenarios describe how they use the system (Table 3.1).
 | ID | Requirement | Component | Verified by |
 |---|---|---|---|
 | FR1 | Read 4K video or a folder of frames together with telemetry (CSV or DJI `.SRT`) and sample frames at a configurable rate, with the telemetry interpolated to each frame's timestamp | UAV | Ch. 5 (tests) |
-| FR2 | Detect people with YOLO26 either on the whole frame or on tiles processed in one batch, merge duplicate boxes across tiles, and optionally downscale the frame according to flight altitude | UAV | Ch. 7, RQ1 |
+| FR2 | Detect people with YOLO26 [@ultralytics2026yolo26] either on the whole frame or on tiles processed in one batch, merge duplicate boxes across tiles, and optionally downscale the frame according to flight altitude | UAV | Ch. 7, RQ1 |
 | FR3 | Map each detection from pixel to GPS coordinates and back, for a nadir or tilted camera, and estimate a position error | UAV | Ch. 5 (round-trip tests), Ch. 7, RQ3c |
-| FR4 | Confirm a person only after N detections within a time window, issue one alert per person, and offer image-space tracking (ByteTrack, with or without telemetry-based motion compensation) as alternatives | UAV | Ch. 7, RQ3b |
+| FR4 | Confirm a person only after N detections within a time window, issue one alert per person, and offer image-space tracking (ByteTrack [@zhang2022bytetrack], with or without telemetry-based motion compensation) as alternatives | UAV | Ch. 7, RQ3b |
 | FR5 | Store every alert on disk before sending; send coordinates before the image crop; retry with exponential backoff; probe the link to resume quickly after an outage | UAV | Ch. 5 (outbox tests), Ch. 7, RQ3d |
 | FR6 | Send a periodic status message (position, camera footprint, achieved frame rate, pending alerts) and resend the flight trail missed during an outage | UAV | Ch. 5 |
 | FR7 | Accept alerts and crops over HTTP, acknowledge each message, and ignore duplicates | Ground station | Ch. 5 (API tests) |
@@ -53,16 +53,16 @@ Five scenarios describe how they use the system (Table 3.1).
 | ID | Quality | Requirement | How it is met | Verified by |
 |---|---|---|---|---|
 | NFR1 | Accuracy on small people | Keep native resolution for people of a few pixels; report results by person size | Tiling, altitude-based downscaling, fine-tuning | Ch. 7, RQ1 |
-| NFR2 | Throughput on the edge device | Process about 2 frames per second on the target device (proposal) | TensorRT FP16, batched tiles, altitude-based downscaling, GPU resizing | Ch. 7, RQ2 (measured on a T4; Jetson estimated) |
-| NFR3 | Robustness to the network | No alert is lost during an outage; the ground station never shows a duplicate | Outbox in SQLite, at-least-once delivery with de-duplication by message ID | Ch. 5 (tests), Ch. 7, RQ3d |
+| NFR2 | Throughput on the edge device | Process about 2 frames per second on the target device (proposal) | TensorRT FP16 [@nvidia2026tensorrt], batched tiles, altitude-based downscaling, GPU resizing | Ch. 7, RQ2 (measured on a T4; Jetson estimated) |
+| NFR3 | Robustness to the network | No alert is lost during an outage; the ground station never shows a duplicate | Outbox [@richardson_outbox] in SQLite [@hipp_sqlite], at-least-once delivery with de-duplication by message ID | Ch. 5 (tests), Ch. 7, RQ3d |
 | NFR4 | Bandwidth | Send only small messages; never stream video to the ground | Coordinates first, then a small JPEG crop | Ch. 4, Section 4.7 |
 | NFR5 | Offline operation | The ground station works without internet | Bundled map library, cached map tiles | Ch. 5 (test that the page loads nothing from the internet) |
-| NFR6 | Portability | The on-board part installs on an NVIDIA Jetson; the ground part installs without PyTorch | Separate install groups; the two parts share only one message schema | Ch. 5 |
+| NFR6 | Portability | The on-board part installs on an NVIDIA Jetson [@nvidia_jetson_orin]; the ground part installs without PyTorch | Separate install groups; the two parts share only one message schema | Ch. 5 |
 | NFR7 | Reproducibility | Re-running the same data gives the same result; every number in the thesis can be traced to a run | Time taken from frame timestamps, fixed seeds, a provenance file per run, pinned dependencies, hash-locked test set | Ch. 5 |
 | NFR8 | Testability | Every component can be tested without a model, GPU or dataset | Each component behind an interface with a fake implementation | Ch. 5 |
 | NFR9 | Explainability for operators | Every priority and every alert can be explained to the operator | Rule-based priority with reasons; crops and search areas shown | Ch. 4, Section 4.7 |
 
-NFR2 is the requirement the thesis cannot fully verify, because no Jetson device was available; Chapter 7 reports measured speed on a T4 GPU and estimates for Jetson devices, both labelled as such.
+NFR2 is the requirement the thesis cannot fully verify, because no Jetson device was available; Section 7.2 reports measured speed on a T4 GPU and estimates for Jetson devices, both labelled as such.
 
 ## 3.4 Architecture
 
@@ -108,9 +108,9 @@ The system has two sides connected by an unreliable link (Figure 3.1).
 | Decision | Alternative considered | Reason |
 |---|---|---|
 | Process on board and send only alerts | Stream video to the ground and process there | The link in a flood area cannot carry 4K video and drops for tens of seconds (NFR3, NFR4) |
-| Confirm on ground coordinates | Image-space tracking (ByteTrack) | At a few processed frames per second a person moves hundreds of pixels between frames; image-space association breaks (Chapter 7, RQ3b) |
-| Batched tiling written for this system | SAHI, which runs tiles one by one | One batch per frame suits the GPU and a TensorRT engine with a fixed tile size |
-| Outbox in SQLite with HTTP | A message broker (e.g. MQTT with QoS 1) | Same at-least-once guarantee without an extra service to run on board |
+| Confirm on ground coordinates | Image-space tracking (ByteTrack) | At a few processed frames per second a person moves hundreds of pixels between frames; image-space association breaks (Section 7.3.2) |
+| Batched tiling written for this system | SAHI [@akyon2022sahi], which runs tiles one by one | One batch per frame suits the GPU and a TensorRT engine with a fixed tile size |
+| Outbox in SQLite with HTTP | A message broker [e.g. MQTT with QoS 1; @oasis2019mqtt] | Same at-least-once guarantee without an extra service to run on board |
 | Rule-based priority | A learned priority model | No real rescue data to learn from; the operator must understand each score (NFR9) |
 | Time from frame timestamps | Wall-clock time | Replays and simulations give identical results and can run faster than real time (NFR7) |
 | Metrics computed from logs afterwards | Metrics computed inside the pipeline | A metric can be changed without re-running the pipeline; the pipeline stays simple |
