@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="620" viewBox="0 0 1400 620" font-family="Arial, Helvetica, sans-serif">
+  <!-- Hình 6.1: dữ liệu huấn luyện, mô hình và tập đánh giá theo từng câu hỏi nghiên cứu (chương 6). Dựng PNG: tools/thesis_figures.py (sơ đồ) -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c4471c"/>
+    </marker>
+    <style>
+      .side { fill: #f4f6f8; stroke: #555; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #222; stroke-width: 1.6; }
+      .accent { fill: #fdeee8; stroke: #c4471c; stroke-width: 2; }
+      .title { font-size: 20px; font-weight: bold; fill: #111; }
+      .h { font-size: 17px; font-weight: bold; fill: #111; }
+      .t { font-size: 15px; fill: #333; }
+      .s { font-size: 13px; fill: #555; }
+      .m { font-size: 15px; fill: #111; font-family: "Courier New", monospace; }
+      .arrow { stroke: #222; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+      .arrowc { stroke: #c4471c; stroke-width: 2; fill: none; marker-end: url(#b); }
+      .lbl { font-size: 15px; fill: #c4471c; font-weight: bold; }
+      .grid { stroke: #ccc; stroke-width: 1; }
+      .cell { stroke: #222; stroke-width: 2.2; fill: none; }
+      .person { fill: #c4471c; }
+      .pred { fill: none; stroke: #c4471c; stroke-width: 3; stroke-dasharray: 8 5; }
+      .truth { fill: #dde7f0; stroke: #1f4e79; stroke-width: 3; }
+      .dash { stroke: #555; stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+    </style>
+  </defs>
+  <rect width="1400" height="620" fill="#fff"/>
+
+  <text class="title" x="30" y="45">Training data</text>
+  <text class="title" x="470" y="45">Models</text>
+  <text class="title" x="900" y="45">Evaluation, by research question</text>
+  <rect class="box" x="30" y="80" width="360" height="90" rx="8"/>
+  <text class="h" x="46" y="112">VisDrone2019-DET train</text><text class="t" x="46" y="140">6,471 images; very small people, urban</text>
+  <rect class="box" x="30" y="200" width="360" height="90" rx="8"/>
+  <text class="h" x="46" y="232">AFO train</text><text class="t" x="46" y="260">2,787 images; people in water</text>
+  <rect class="box" x="30" y="320" width="360" height="90" rx="8" stroke-dasharray="8 5"/>
+  <text class="h" x="46" y="352">C2A</text><text class="t" x="46" y="380">6,129 images; disasters, pasted people</text>
+  <text class="s" x="46" y="440">dashed: used by one variant only (adding larger people)</text>
+  <rect class="box" x="470" y="80" width="360" height="90" rx="8"/>
+  <text class="h" x="486" y="112">Base model</text><text class="t" x="486" y="140">YOLO26s pre-trained on COCO</text>
+  <rect class="accent" x="470" y="200" width="360" height="150" rx="8"/>
+  <text class="h" x="486" y="232">Fine-tuned models</text>
+  <text class="t" x="486" y="260">Main model: VisDrone + AFO</text>
+  <text class="t" x="486" y="286">Variants: VisDrone only; + C2A;</text>
+  <text class="t" x="486" y="312">+ a P2 detection head</text>
+  <path class="arrow" d="M650,170 L650,196"/><text class="s" x="660" y="190">fine-tuning</text>
+  <path class="arrow" d="M390,125 L466,230"/>
+  <path class="arrow" d="M390,245 L466,245"/>
+  <path class="arrow" d="M390,365 L466,330" stroke-dasharray="8 5"/>
+  <rect class="side" x="900" y="70" width="480" height="300" rx="8"/>
+  <text class="h" x="916" y="100">Research question 1: detecting small people</text>
+  <rect class="box" x="916" y="115" width="448" height="52" rx="6"/>
+  <text class="h" x="930" y="137">VisDrone val / test-dev</text><text class="t" x="930" y="158">548 / 1,610 images</text>
+  <rect class="box" x="916" y="177" width="448" height="52" rx="6"/>
+  <text class="h" x="930" y="199">AFO test</text><text class="t" x="930" y="220">514 images</text>
+  <rect class="box" x="916" y="239" width="448" height="52" rx="6"/>
+  <text class="h" x="930" y="261">SeaDronesSee val</text><text class="t" x="930" y="282">317 images, independent of training</text>
+  <rect class="accent" x="916" y="301" width="448" height="52" rx="6"/>
+  <text class="h" x="930" y="323">Flood test set (self-labelled)</text><text class="t" x="930" y="344">188 frames, 509 people, locked</text>
+  <rect class="side" x="900" y="390" width="480" height="95" rx="8"/>
+  <text class="h" x="916" y="420">Research question 2: speed</text>
+  <text class="t" x="916" y="447">Tesla T4 with TensorRT FP16 and INT8 (measured);</text>
+  <text class="t" x="916" y="470">Jetson devices by timing simulation (estimate)</text>
+  <rect class="side" x="900" y="505" width="480" height="95" rx="8"/>
+  <text class="h" x="916" y="535">Research question 3: confirmation, delivery</text>
+  <text class="t" x="916" y="562">SeaDronesSee-MOT video with tracks and telemetry;</text>
+  <text class="t" x="916" y="585">simulated flights, GPS noise and network</text>
+  <path class="arrow" d="M830,275 L896,220"/>
+  <path class="arrow" d="M830,125 L896,160"/>
+  <path class="arrow" d="M830,300 L896,437"/>
+  <path class="arrow" d="M830,325 L896,552"/>
+  <text class="s" x="30" y="560">Altitude-based downscaling needs real altitude: SeaDronesSee and simulation only;</text>
+  <text class="s" x="30" y="580">the flood videos carry no telemetry.</text>
+</svg>

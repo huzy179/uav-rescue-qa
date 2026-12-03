@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" font-family="Arial, Helvetica, sans-serif">
+  <!-- Hình 4.1: mô hình camera nhìn thẳng xuống và phép chiếu điểm ảnh ra mặt đất (mục 4.2). Dựng PNG: tools/thesis_figures.py (sơ đồ) -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c4471c"/>
+    </marker>
+    <style>
+      .side { fill: #f4f6f8; stroke: #555; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #222; stroke-width: 1.6; }
+      .accent { fill: #fdeee8; stroke: #c4471c; stroke-width: 2; }
+      .title { font-size: 20px; font-weight: bold; fill: #111; }
+      .h { font-size: 17px; font-weight: bold; fill: #111; }
+      .t { font-size: 15px; fill: #333; }
+      .s { font-size: 13px; fill: #555; }
+      .m { font-size: 15px; fill: #111; font-family: "Courier New", monospace; }
+      .arrow { stroke: #222; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+      .arrowc { stroke: #c4471c; stroke-width: 2; fill: none; marker-end: url(#b); }
+      .lbl { font-size: 15px; fill: #c4471c; font-weight: bold; }
+      .grid { stroke: #ccc; stroke-width: 1; }
+      .cell { stroke: #222; stroke-width: 2.2; fill: none; }
+      .person { fill: #c4471c; }
+      .pred { fill: none; stroke: #c4471c; stroke-width: 3; stroke-dasharray: 8 5; }
+      .truth { fill: #dde7f0; stroke: #1f4e79; stroke-width: 3; }
+      .dash { stroke: #555; stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+    </style>
+  </defs>
+  <rect width="1400" height="640" fill="#fff"/>
+
+  <rect class="side" x="15" y="15" width="670" height="610" rx="10"/>
+  <text class="title" x="35" y="50">(a) Side view: altitude and pixel size</text>
+  <path d="M60,520 Q110,512 160,520 T260,520 T360,520 T460,520 T560,520 T660,520" stroke="#1f4e79" stroke-width="2" fill="none"/>
+  <text class="s" x="580" y="505">water surface</text>
+  <rect x="325" y="108" width="50" height="16" rx="5" fill="#333"/>
+  <line x1="300" y1="104" x2="400" y2="104" stroke="#333" stroke-width="4"/>
+  <rect x="342" y="124" width="16" height="12" fill="#c4471c"/>
+  <text class="t" x="395" y="118">UAV; camera points straight down</text>
+  <path class="dash" d="M350,136 L130,520"/><path class="dash" d="M350,136 L570,520"/>
+  <path class="arrow" d="M350,140 L350,515"/>
+  <text class="h" x="360" y="330">h</text><text class="s" x="378" y="330">(altitude)</text>
+  <path d="M330,171 A40,40 0 0,0 370,171" stroke="#222" fill="none"/>
+  <text class="s" x="384" y="182">field of view</text>
+  <rect class="person" x="232" y="508" width="14" height="10"/>
+  <text class="t" x="185" y="492">person, 0.5 m wide</text>
+  <path class="arrow" d="M350,548 L130,548"/><path class="arrow" d="M350,548 L570,548"/>
+  <text class="t" x="208" y="575">footprint L = 2h · tan(FOV / 2)</text>
+  <text class="m" x="40" y="215">f = (W/2) / tan(HFOV/2)</text>
+  <text class="m" x="40" y="240">GSD = h / f  (m per px)</text>
+  <text class="m" x="40" y="265">px_person = 0.5 · f / h</text>
+  <text class="s" x="40" y="605">82° diagonal, 3840 × 2160: f ≈ 2,534 px; a person is about 25 px at 50 m.</text>
+  <rect class="side" x="715" y="15" width="670" height="610" rx="10"/>
+  <text class="title" x="735" y="50">(b) Top view: from pixel to ground</text>
+  <g transform="rotate(30 1060 330)">
+    <rect class="box" x="870" y="220" width="380" height="220" fill-opacity="0.85"/>
+    <text class="s" x="880" y="236">top of image</text>
+    <path class="arrowc" d="M1060,330 L1060,230"/>
+    <text class="lbl" x="982" y="310">forward</text>
+    <path class="arrowc" d="M1060,330 L1160,330"/>
+    <text class="lbl" x="1100" y="352">right</text>
+    <path class="dash" d="M1210,330 L1210,260 L1060,260"/>
+    <rect class="person" x="1203" y="253" width="14" height="14"/>
+    <text class="t" x="1100" y="246">detection (u, v)</text>
+    <circle cx="1060" cy="330" r="5" fill="#222"/>
+    <text class="s" x="1000" y="370">image centre (c_x, c_y)</text>
+  </g>
+  <path class="arrow" d="M1060,330 L1060,140"/>
+  <text class="h" x="1052" y="128">N</text>
+  <path d="M1060,260 A70,70 0 0,1 1095.0,269.4" stroke="#222" stroke-width="1.6" fill="none"/>
+  <text class="h" x="1070" y="252">ψ</text>
+  <text class="m" x="735" y="570">north = forward·cos ψ − right·sin ψ</text>
+  <text class="m" x="735" y="595">east  = forward·sin ψ + right·cos ψ</text>
+  <text class="s" x="1080" y="570">forward, right = pixel offset · h / f</text>
+  <text class="s" x="1080" y="595">ψ: heading of the image top</text>
+</svg>

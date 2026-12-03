@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="320" viewBox="0 0 1400 320" font-family="Arial, Helvetica, sans-serif">
+  <!-- Hình 6.2: các bước dựng và khoá tập test lũ (mục 6.2.2). Dựng PNG: tools/thesis_figures.py (sơ đồ) -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c4471c"/>
+    </marker>
+    <style>
+      .side { fill: #f4f6f8; stroke: #555; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #222; stroke-width: 1.6; }
+      .accent { fill: #fdeee8; stroke: #c4471c; stroke-width: 2; }
+      .title { font-size: 20px; font-weight: bold; fill: #111; }
+      .h { font-size: 17px; font-weight: bold; fill: #111; }
+      .t { font-size: 15px; fill: #333; }
+      .s { font-size: 13px; fill: #555; }
+      .m { font-size: 15px; fill: #111; font-family: "Courier New", monospace; }
+      .arrow { stroke: #222; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+      .arrowc { stroke: #c4471c; stroke-width: 2; fill: none; marker-end: url(#b); }
+      .lbl { font-size: 15px; fill: #c4471c; font-weight: bold; }
+      .grid { stroke: #ccc; stroke-width: 1; }
+      .cell { stroke: #222; stroke-width: 2.2; fill: none; }
+      .person { fill: #c4471c; }
+      .pred { fill: none; stroke: #c4471c; stroke-width: 3; stroke-dasharray: 8 5; }
+      .truth { fill: #dde7f0; stroke: #1f4e79; stroke-width: 3; }
+      .dash { stroke: #555; stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+    </style>
+  </defs>
+  <rect width="1400" height="320" fill="#fff"/>
+
+  <rect class="box" x="15" y="30" width="246" height="210" rx="8"/>
+  <text class="h" x="29" y="62">1. Sources</text>
+  <text class="t" x="29" y="96">10 aerial flood videos</text>
+  <text class="t" x="29" y="122">from YouTube and</text>
+  <text class="t" x="29" y="148">online news; link, date,</text>
+  <text class="t" x="29" y="174">resolution and copyright</text>
+  <text class="t" x="29" y="200">note recorded</text>
+  <rect class="side" x="23" y="260" width="230" height="40" rx="20"/>
+  <text class="h" x="138" y="286" text-anchor="middle">10 videos</text>
+  <path class="arrow" d="M263,135 L289,135"/>
+  <rect class="box" x="291" y="30" width="246" height="210" rx="8"/>
+  <text class="h" x="305" y="62">2. Frame extraction</text>
+  <text class="t" x="305" y="96">≥ 2 s apart;</text>
+  <text class="t" x="305" y="122">dHash near-duplicates</text>
+  <text class="t" x="305" y="148">dropped; ≤ 30 frames</text>
+  <text class="t" x="305" y="174">per video; blurred and</text>
+  <text class="t" x="305" y="200">non-flood frames removed</text>
+  <rect class="side" x="299" y="260" width="230" height="40" rx="20"/>
+  <text class="h" x="414" y="286" text-anchor="middle">212 frames</text>
+  <path class="arrow" d="M539,135 L565,135"/>
+  <rect class="box" x="567" y="30" width="246" height="210" rx="8"/>
+  <text class="h" x="581" y="62">3. Review</text>
+  <text class="t" x="581" y="96">Leakage: compared with</text>
+  <text class="t" x="581" y="122">16,193 training images,</text>
+  <text class="t" x="581" y="148">no near-duplicate;</text>
+  <text class="t" x="581" y="174">San Angelo footage</text>
+  <text class="t" x="581" y="200">merged into one source</text>
+  <rect class="side" x="575" y="260" width="230" height="40" rx="20"/>
+  <text class="h" x="690" y="286" text-anchor="middle">188 frames, 9 sources</text>
+  <path class="arrow" d="M815,135 L841,135"/>
+  <rect class="box" x="843" y="30" width="246" height="210" rx="8"/>
+  <text class="h" x="857" y="62">4. Labelling in CVAT</text>
+  <text class="t" x="857" y="96">person and ignore;</text>
+  <text class="t" x="857" y="122">partly submerged,</text>
+  <text class="t" x="857" y="148">occluded; four nuisance</text>
+  <text class="t" x="857" y="174">tags; no model</text>
+  <text class="t" x="857" y="200">pre-labelling</text>
+  <rect class="side" x="851" y="260" width="230" height="40" rx="20"/>
+  <text class="h" x="966" y="286" text-anchor="middle">509 people</text>
+  <path class="arrow" d="M1091,135 L1117,135"/>
+  <rect class="accent" x="1119" y="30" width="246" height="210" rx="8"/>
+  <text class="h" x="1133" y="62">5. Lock</text>
+  <text class="t" x="1133" y="96">24 November 2026;</text>
+  <text class="t" x="1133" y="122">SHA-256 manifest of</text>
+  <text class="t" x="1133" y="148">566 files; evaluation</text>
+  <text class="t" x="1133" y="174">refuses a changed hash;</text>
+  <text class="t" x="1133" y="200">each configuration once</text>
+  <rect class="side" x="1127" y="260" width="230" height="40" rx="20"/>
+  <text class="h" x="1242" y="286" text-anchor="middle">then evaluate</text>
+</svg>

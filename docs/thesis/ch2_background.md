@@ -32,7 +32,9 @@ Three mechanisms together make a detector miss people that are only a few pixels
 2. **Resizing before the network.** The detector resizes the image so that its long side equals the input size, usually 640 px. For 4K video, people shrink six times (Chapter 1, Table 1.1).
 3. **Weak training signal.** Very small boxes receive very few positive cells during label assignment, and scale augmentation removes the labels of boxes that become smaller than 2 px even though the person is still in the image (Section 6.4.1).
 
-Section 2.2 and Sections 4.3–4.4 discuss ways to counter each mechanism.
+Figure 2.1 illustrates the first two mechanisms, together with the IoU effect described in Section 2.1.1. Section 2.2 and Sections 4.3–4.4 discuss ways to counter each mechanism.
+
+![**Figure 2.1.** Why very small people are hard to detect and to score. (a) Resizing a 4K frame to a 640 px input shrinks a 25 px person to about 4 px. (b) At detection level P3, each cell covers 8 × 8 input pixels, so a 4 px person fills only part of one cell. (c) For an 8 px person, a prediction shifted by 2 px still has an IoU of 0.6, while a 3 px shift falls below the 0.5 threshold.](figures/fig2_1_small_people.png){width=100%}
 
 ## 2.2 Small-Object Detection
 

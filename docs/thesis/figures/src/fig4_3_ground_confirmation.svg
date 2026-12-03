@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" font-family="Arial, Helvetica, sans-serif">
+  <!-- Hình 4.3: xác nhận theo vị trí mặt đất so với theo dõi trong ảnh (mục 4.6). Dựng PNG: tools/thesis_figures.py (sơ đồ) -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c4471c"/>
+    </marker>
+    <style>
+      .side { fill: #f4f6f8; stroke: #555; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #222; stroke-width: 1.6; }
+      .accent { fill: #fdeee8; stroke: #c4471c; stroke-width: 2; }
+      .title { font-size: 20px; font-weight: bold; fill: #111; }
+      .h { font-size: 17px; font-weight: bold; fill: #111; }
+      .t { font-size: 15px; fill: #333; }
+      .s { font-size: 13px; fill: #555; }
+      .m { font-size: 15px; fill: #111; font-family: "Courier New", monospace; }
+      .arrow { stroke: #222; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+      .arrowc { stroke: #c4471c; stroke-width: 2; fill: none; marker-end: url(#b); }
+      .lbl { font-size: 15px; fill: #c4471c; font-weight: bold; }
+      .grid { stroke: #ccc; stroke-width: 1; }
+      .cell { stroke: #222; stroke-width: 2.2; fill: none; }
+      .person { fill: #c4471c; }
+      .pred { fill: none; stroke: #c4471c; stroke-width: 3; stroke-dasharray: 8 5; }
+      .truth { fill: #dde7f0; stroke: #1f4e79; stroke-width: 3; }
+      .dash { stroke: #555; stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+    </style>
+  </defs>
+  <rect width="1400" height="560" fill="#fff"/>
+
+  <rect class="side" x="15" y="15" width="665" height="530" rx="10"/>
+  <text class="title" x="35" y="50">(a) In the image: boxes do not overlap</text>
+  <rect class="box" x="45" y="80" width="605" height="250"/>
+  <text class="s" x="55" y="100">part of one 4K frame, drawn at 1 unit per image pixel</text>
+  <rect class="truth" x="120" y="210" width="25" height="25"/>
+  <rect class="pred" x="374" y="210" width="25" height="25"/>
+  <path class="arrow" d="M150,190 L370,190"/>
+  <text class="t" x="168" y="178">254 px in 0.5 s</text>
+  <text class="t" x="95" y="265">frame t</text><text class="t" x="340" y="265">frame t + 0.5 s</text>
+  <text class="s" x="55" y="315">UAV at 50 m and 10 m/s, 2 processed frames per second; person box about 25 px</text>
+  <text class="t" x="45" y="370">Image-space tracking (ByteTrack): overlap IoU = 0,</text>
+  <text class="t" x="45" y="392">so every frame starts a new track and no person</text>
+  <text class="t" x="45" y="414">reaches 3 sightings.</text>
+  <text class="t" x="45" y="450">Camera motion compensation from telemetry shifts</text>
+  <text class="t" x="45" y="472">tracks first, but GPS jitter between two frames moves</text>
+  <text class="t" x="45" y="494">them by a few tens of pixels, about one box.</text>
+  <rect class="side" x="705" y="15" width="680" height="530" rx="10"/>
+  <text class="title" x="725" y="50">(b) On the ground: sightings stay together</text>
+  <rect class="box" x="735" y="80" width="620" height="250"/>
+  <text class="s" x="745" y="100">ground plane, 30 units per metre</text>
+  <circle cx="900" cy="210" r="90" fill="#fdeee8" stroke="#c4471c" stroke-width="2"/>
+  <path class="dash" d="M900,210 L963.6,273.6"/><text class="s" x="902" y="280">r = 3 m</text>
+  <circle cx="868" cy="182" r="7" fill="#1f4e79"/>
+  <text class="h" x="879" y="188">1</text>
+  <circle cx="930" cy="198" r="7" fill="#1f4e79"/>
+  <text class="h" x="941" y="204">2</text>
+  <circle cx="864" cy="232" r="7" fill="#1f4e79"/>
+  <text class="h" x="875" y="238">3</text>
+  <text class="t" x="820" y="320">one person, sightings 1–3</text>
+  <circle cx="1210" cy="200" r="90" class="dash"/>
+  <circle cx="1210" cy="200" r="7" fill="#888"/>
+  <text class="t" x="1125" y="320">wave, seen once</text>
+  <text class="t" x="735" y="370">Each sighting is geolocated with telemetry; sightings</text>
+  <text class="t" x="735" y="392">within r of a cluster join it (one-to-one matching).</text>
+  <text class="lbl" x="735" y="428">3 sightings within 5 s → one alert, marked as alerted.</text>
+  <text class="t" x="735" y="464">A false alarm rarely recurs at the same place: its cluster</text>
+  <text class="t" x="735" y="486">expires after 6 s without an alert.</text>
+</svg>

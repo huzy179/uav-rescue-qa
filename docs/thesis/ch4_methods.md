@@ -46,9 +46,11 @@ latitude  = UAV latitude  + north / R · 180/π
 longitude = UAV longitude + east / (R · cos(UAV latitude)) · 180/π        (R = 6,378,137 m)
 ```
 
-The last step is a local flat-earth approximation, accurate within a few kilometres of the UAV. The point taken from a box is the **centre of its bottom edge** (the feet of a standing person; seen from above it is close to the box centre).
+Figure 4.1 shows the quantities involved. The last step is a local flat-earth approximation, accurate within a few kilometres of the UAV. The point taken from a box is the **centre of its bottom edge** (the feet of a standing person; seen from above it is close to the box centre).
 
 The **inverse** (GPS → pixel) reverses these steps. It serves two purposes: testing (pixel → GPS → pixel must return the original point to within 0.01 px) and simulation (a person placed at known coordinates appears at a known pixel in each frame, Section 4.8).
+
+![**Figure 4.1.** Camera geometry. (a) Side view: with the camera pointing straight down from altitude h, the ground sampling distance is h / f and a 0.5 m wide person covers 0.5 · f / h pixels. (b) Top view: the pixel offset of a detection from the image centre is converted to metres forward and to the right, then rotated by the heading ψ of the image top into north and east offsets from the UAV.](figures/fig4_1_camera_geometry.png){width=100%}
 
 Telemetry is usually recorded at a different rate from the video, so the value at a frame's time is **interpolated** from the two nearest samples; heading is interpolated along the shortest arc (from 359° to 1° is an increase of 2°).
 
@@ -94,7 +96,7 @@ A YOLO model resizes the image to its input size before processing. Reducing a 3
 n = ⌈(L − 640) / 512⌉ + 1
 ```
 
-so a 3840 × 2160 frame has 8 × 4 = 32 tiles. The last tile in each row and column is aligned with the image border.
+so a 3840 × 2160 frame has 8 × 4 = 32 tiles (panel a of Figure 4.2). The last tile in each row and column is aligned with the image border.
 
 Unlike the SAHI library [@akyon2022sahi], which runs the model on one tile at a time, the thesis uses **its own tiler that runs all tiles in one batch**: the GPU processes many tiles at once, and the model can be exported to TensorRT with a dynamic batch size (the number of tiles changes when the frame is downscaled, Section 4.4).
 
@@ -137,7 +139,9 @@ Boxes are always mapped back to original image coordinates, so geolocation and c
 Altitude-based downscaling has two effects, matching two research questions:
 
 - **Accuracy (research question 1):** people are brought to the size the model handles best. On SeaDronesSee, tiling AP50 rises from 0.235 to 0.531 with p* = 10 px (`scale_by_altitude.md`; Chapter 7, Section 7.1.4).
-- **Computation (research question 2):** a smaller frame has fewer tiles, decreasing with the square of s. For example, at 30 m a person is about 42 px; with p* = 10 px, s = 4.2 and the 3840 × 2160 frame shrinks to about 914 × 514, needing only 2 tiles instead of 32. On a weak device this is how the required rate can be approached when flying low (Section 4.8.3; Chapter 7, Section 7.2).
+- **Computation (research question 2):** a smaller frame has fewer tiles, decreasing with the square of s. For example, at 30 m a person is about 42 px; with p* = 10 px, s = 4.2 and the 3840 × 2160 frame shrinks to about 914 × 514, needing only 2 tiles instead of 32 (panel b of Figure 4.2). On a weak device this is how the required rate can be approached when flying low (Section 4.8.3; Chapter 7, Section 7.2).
+
+![**Figure 4.2.** Batched tiling and altitude-based downscaling. (a) A 3840 × 2160 frame is cut into 32 tiles of 640 × 640 px with 20% overlap, all run through the model in one batch. (b) At 30 m a person is expected at about 42 px; with a target of p* = 10 px the frame is downscaled by s = 4.2 to about 914 × 514 px, which needs 2 tiles. Tile counts follow the tiling rule of Section 4.3.2.](figures/fig4_2_tiling_downscaling.png){width=100%}
 
 ### 4.4.4 Relation to Prior Work
 
@@ -188,7 +192,7 @@ One image-space fix is **camera motion compensation** (as in BoT-SORT [@aharon20
 
 ### 4.6.2 Grouping by Ground Position
 
-The idea: a person standing still (or drifting slowly) on the water keeps **almost the same ground coordinates from frame to frame**, even though the camera moves. Association therefore happens on the ground instead of in the image.
+The idea: a person standing still (or drifting slowly) on the water keeps **almost the same ground coordinates from frame to frame**, even though the camera moves. Association therefore happens on the ground instead of in the image (Figure 4.3).
 
 The system keeps a list of **clusters**; each cluster is a candidate person with a ground position, its sightings (time, confidence) and an alerted flag. Parameters: grouping radius r = 3 m, required sightings N = 3, window T_win = 5 s, expiry T_exp = 6 s.
 
@@ -202,6 +206,8 @@ For the detections D of the frame at time t (already geolocated):
 4. Confirm: a cluster not yet alerted with ≥ N sightings in the last T_win seconds → alert,
    mark as alerted.
 ```
+
+![**Figure 4.3.** Why association is done on the ground. (a) In the image, the same person moves about 254 px between two processed frames (50 m, 10 m/s, 2 frames per second) while the box is about 25 px, so image-space tracking finds no overlap. (b) On the ground plane, the geolocated sightings of the person stay within the grouping radius r = 3 m and the third sighting within 5 s raises one alert; a wave seen once forms a cluster that expires without an alert.](figures/fig4_3_ground_confirmation.png){width=100%}
 
 Matching is **one-to-one** so that two people standing next to each other in the same frame are not merged. The rule "N sightings within T_win seconds" does not require N consecutive frames, so it tolerates misses in a few frames. The radius r is in metres and tolerates GPS errors of a few metres because GPS drifts **slowly**: between two frames 0.5 s apart the error is almost the same, so sightings of the same person stay close to each other even when the absolute position is off. The cost per frame is O(nm log nm) for n detections and m clusters, negligible compared with running the model.
 
