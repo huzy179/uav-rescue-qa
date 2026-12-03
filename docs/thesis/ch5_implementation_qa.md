@@ -2,7 +2,7 @@
 
 > **Draft note (remove in the final document).** New chapter written for the English thesis (decision #21, 21/11/2026). Sources: `pyproject.toml`, `.github/workflows/tests.yml`, `docker/`, `compose.yaml`, `.claude/rules/pipeline.md` and `experiments.md`, `docs/TECHNICAL.md` §6, 10, 12, 16, `docs/LABELING.md` §8. Test and code counts come from `runs/qa/` (`pytest.txt`, `pytest.xml`, `code_lines.csv`, `commit.txt`, generated 21/11/2026, commit in `commit.txt`); regenerate them at code freeze (28/11) and update Tables 5.2 and 5.3 **[UPDATE AT CODE FREEZE]**. Screenshots of the dispatch screen are added at layout **[FIGURE]**.
 
-This chapter describes how the system of Chapter 3 is implemented and how its quality is assured. Section 5.1 lists the technology, Section 5.2 the code organisation, Section 5.3 the architectural rules, Section 5.4 configuration and provenance, Section 5.5 the testing strategy, Section 5.6 the measures that protect the integrity of the evaluation data, Section 5.7 deployment, and Section 5.8 the user interfaces.
+This chapter describes how the system of Chapter 3 is implemented and how its quality is assured. Section 5.1 lists the technology, Section 5.2 the code organisation, Section 5.3 the architectural rules, Section 5.4 configuration and provenance, Section 5.5 the testing strategy, Section 5.6 the measures that protect the integrity of the evaluation data, Section 5.7 deployment, Section 5.8 the user interfaces, and Section 5.9 the development process and project management.
 
 ## 5.1 Technology
 
@@ -39,7 +39,7 @@ Dependencies are pinned to exact versions and split into three install groups: `
 | `training/` | Fine-tuning entry point | 1 | 193 |
 | `tests/` | Automated tests | 46 | 3316 |
 
-Each experiment is one YAML file in `configs/experiments/`, named after the experiment and the dataset; its outputs go to `runs/<dataset>/<experiment>/`. Device timing profiles live in `configs/devices/`, demonstration scenarios in `configs/demo/`.
+Each experiment is one YAML configuration file, named after the experiment and the dataset, and writes its outputs to a directory with the same two names. Device timing profiles and demonstration scenarios are configuration files of the same kind.
 
 ## 5.3 Architectural Rules
 
@@ -60,7 +60,7 @@ New features are added as options that are **off by default**, with a test showi
 
 ## 5.4 Configuration and Provenance
 
-Every command-line tool accepts a `--config` YAML file whose keys match the command-line options; options typed on the command line take precedence, and an unknown key is an error. Every run writes a `run_config.json` with the command, all parameters, the versions of Python and the main libraries, the device, the operating system and machine architecture, the **SHA-256 hash of the model weights** [@nist2015sha] and the **git commit with a flag telling whether the working tree had uncommitted changes**. A result used in the thesis must come from a run without uncommitted changes, so the exact code that produced each number is known. The weight hash matters because a model file can be updated upstream under the same name.
+Every command-line tool accepts a `--config` YAML file whose keys match the command-line options; options typed on the command line take precedence, and an unknown key is an error. Every run writes a provenance file with the command, all parameters, the versions of Python and the main libraries, the device, the operating system and machine architecture, the **SHA-256 hash of the model weights** [@nist2015sha] and the **git commit with a flag telling whether the working tree had uncommitted changes**. A result used in the thesis must come from a run without uncommitted changes, so the exact code that produced each number is known. The weight hash matters because a model file can be updated upstream under the same name.
 
 ## 5.5 Testing Strategy
 
@@ -112,8 +112,40 @@ Software quality also covers the evaluation itself, since a wrong number in the 
 
 **Experiment console.** A separate local web application lets the researcher run the pipeline on a listed source, compare two runs side by side, and generate an error-analysis report whose examples are selected automatically (largest misses per size group, most confident false alarms). The flood test set appears in the console only after it has been locked.
 
-![**Figure 5.1.** Dispatch screen during a simulated link outage: the status pill and the UAV card show the lost link and the time since the last message, while alerts wait on board to be resent. Captured from `scripts/demo_bao_ve.sh chay hotay_quet orin_nano_super 60 90` (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig5_1_dispatch_outage.png){width=100%}
+![**Figure 5.1.** Dispatch screen during a simulated link outage: the status pill and the UAV card show the lost link and the time since the last message, while alerts wait on board to be resent. Captured from the defence demonstration script (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig5_1_dispatch_outage.png){width=100%}
+
+## 5.9 Development Process and Project Management
+
+The thesis was carried out by one person over about two months, within a time budget of about 150 hours set in the proposal and 15–20 hours per week from late October. The process was **plan-driven at the level of milestones and incremental within each week**: the proposal fixed the milestones, and each week delivered a slice of data, experiments, code and writing that was reviewed with the supervisor.
+
+**Weekly plan and reporting.** A roadmap turned the proposal into one row per week with five columns (data, experiments, code, writing and labelled flood frames) and a Friday progress report to the supervisor. The reports compared the week with its row, listed delays and the cuts made, and asked the supervisor for the decisions that were due. Hours per week were split between labelling, experiments, writing and code, with code planned at no more than about two hours a week once the pipeline existed, so that evaluation and writing were not crowded out.
+
+**Milestones.** Table 5.4 compares the planned and actual dates of the milestones that the rest of the thesis depends on.
+
+**Table 5.4.** Planned and actual milestones (2026).
+
+| Milestone | Planned | Actual | Note |
+|---|---|---|---|
+| Flood test set locked | 4 November | 24 November | Moved twice (decision #10), because labelling started late; the set was locked with 188 frames, above the minimum of 150 |
+| First speed measurement on the T4 | 9 November | 7–8 November | Started early, since no Jetson device was available (Section 6.4.2) |
+| Code freeze | 28 November | 29 November | Commit `6cb6b0e`; every number in Chapters 6 and 7 comes from this code |
+| Draft to supervisor | 4 December | | |
+| Defence | 15 December | | |
+
+**Resource planning.** Training ran on free Kaggle GPUs with a weekly quota and a 12-hour limit per session. Each training run at 1280 px was planned against that quota week by week before it was started; a run longer than one session was resumed from its last checkpoint in a second session (the experiment adding C2A, E2e). The planned extra training seeds did not fit the remaining budget and are reported as a limitation (Section 8.3).
+
+**Risk management and scope control.** The main risks were identified at the start and handled as follows:
+
+- *No edge device.* Decided early (21 October) that no Jetson would be available; speed is measured on a T4 and compared only in relative terms, and weak devices are estimated by a timing simulation (Section 4.8.3). All work that needed a real Jetson was cut.
+- *Late labelling.* The plan allowed locking with as few as 150 frames or postponing the lock; both options and their effect on the schedule were written down before the deadline, and the lock was postponed (decision #10, reported to the supervisor).
+- *Running out of time.* A cut order was fixed in advance: extensions (several UAVs, prioritisation) first, then the polish of the ground station, then the P2 detection head (E3), then the network simulator. The flood test set and its evaluation were never to be cut. In practice, the YOLO11 comparison and two fine-tuning variants were cut, and the extra seeds were not run (Section 8.3).
+
+**Decision log.** Every open question was recorded with a number, the person who decides (the author or the supervisor) and a deadline; 21 questions were recorded. A decision states the evidence and the alternative not taken, for example #13 (evaluate altitude-based downscaling only where real altitude exists), #19 (narrowing the claimed contribution after two closely related papers were found) and #21 (thesis language and format). A decision that changes a default of the final configuration requires a measured result first, as for link probing (#17), counting people per cluster (#18, not enabled because real video contradicted the simulation) and GPU resizing (#20).
+
+**Configuration management.** All code and documents are kept in one git repository; every push runs the test suite in GitHub Actions (Section 5.5). Each measured result has its own result file, and a change of status (an experiment finished, a decision made) is written in the same commit to the status table, the roadmap and the result file, so that the documents never disagree. Two locks protect the evaluation: the hash manifest of the flood test set (Section 5.6) and the code freeze. After the freeze only tools that produce no number were changed (the presentation mode for the defence and the tool that builds this document); these exceptions are recorded in the roadmap.
+
+**Improvement backlog.** Weaknesses found in the measurements are kept in a list, each with its evidence, the proposed fix, its cost and how it will be checked. An item is implemented as an option that is off by default (Section 5.3), measured on a validation set, never on the flood test set, and then kept, kept as an option or dropped. Chapter 7 reports these outcomes, including the negative ones.
 
 ## Chapter Summary
 
-The system is implemented in Python with pinned dependencies split into on-board, ground and development groups. Ten architectural rules keep the two sides independent, the pipeline deterministic and every component testable with a fake. Quality is assured by a fast test suite that needs no model or data, run on every push, built on hand-computed examples, round trips, fault injection, determinism checks and regression guards, and by measures that protect the evaluation itself: leakage checks, a hash-locked test set, parameters chosen elsewhere and provenance for every run. Chapter 6 describes the data and the experimental setup.
+The system is implemented in Python with pinned dependencies split into on-board, ground and development groups. Ten architectural rules keep the two sides independent, the pipeline deterministic and every component testable with a fake. Quality is assured by a fast test suite that needs no model or data, run on every push, built on hand-computed examples, round trips, fault injection, determinism checks and regression guards, and by measures that protect the evaluation itself: leakage checks, a hash-locked test set, parameters chosen elsewhere and provenance for every run. The project was run against fixed milestones with weekly plans and reports, a cut order fixed in advance and a numbered decision log. Chapter 6 describes the data and the experimental setup.

@@ -72,7 +72,10 @@ def test_bo_ten_file_noi_bo_trong_ngoac() -> None:
     assert strip_file_refs("b (Table 7.3; `flood.md`) x\n") == "b (Table 7.3) x\n"
     assert strip_file_refs("c (0.03, `rq3_x.md`, **simulation**)\n") == "c (0.03, **simulation**)\n"
     assert strip_file_refs("> **Draft note.** `docs/x.md`\n") == "> **Draft note.** `docs/x.md`\n"
-    assert strip_file_refs("d `tools/demo_panels.py` (95%)\n") == "d `tools/demo_panels.py` (95%)\n"
+    assert strip_file_refs("d (`tools/demo_panels.py`; Section 5.6)\n") == "d (Section 5.6)\n"
+    assert strip_file_refs("e (`runs/qa/pytest.txt`).\n") == "e.\n"
+    assert strip_file_refs("f (`configs/devices/`, `rq2_t4.md`)\n") == "f\n"
+    assert strip_file_refs("g `edge` (`--config`)\n") == "g `edge` (`--config`)\n"
     with pytest.raises(ValueError):
         strip_file_refs("see `flood.md` for details\n")
 

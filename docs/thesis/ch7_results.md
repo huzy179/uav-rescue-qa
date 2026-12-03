@@ -515,7 +515,7 @@ This section measures nothing new; it shows the components running together as o
 - **Two UAVs** reporting to one station (`multi_uav_demo.md`, **illustration**): 37 alerts per UAV merge into 20 incidents, 18 of which are seen by both UAVs; both UAVs replay the same video with different GPS, so this checks the data flow, not merging accuracy.
 - **Sandbox** in the experiment console: change altitude, speed, GPS, network and device, re-run the flight and compare runs side by side.
 
-![**Figure 7.4.** Dispatch screen during a scan: scanned area, camera footprint, incidents with their 95% search areas, and the incident list ranked by priority with the reason for each score. Captured from `scripts/demo_bao_ve.sh chay hotay_quet orin_nano_super 60 90` (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig7_4_dispatch_scan.png){width=100%}
+![**Figure 7.4.** Dispatch screen during a scan: scanned area, camera footprint, incidents with their 95% search areas, and the incident list ranked by priority with the reason for each score. Captured from the defence demonstration script (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig7_4_dispatch_scan.png){width=100%}
 
 ![**Figure 7.5.** Map after the flight with the ground-truth overlay switched on, for illustration only; the official metrics are those of Section 7.3.](figures/fig7_5_dispatch_truth.png){width=100%}
 

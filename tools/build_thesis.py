@@ -41,8 +41,11 @@ THESIS = Path("docs/thesis")
 CHAPTERS = ["ch1_introduction.md", "ch2_background.md", "ch3_requirements_architecture.md", "ch4_methods.md",
             "ch5_implementation_qa.md", "ch6_data_setup.md", "ch7_results.md", "ch8_conclusion.md"]
 APPENDICES = ["appendix_a_labeling.md", "appendix_b_reproduction.md", "appendix_c_tests.md"]
+# Mục tuỳ chọn cuối quyển theo mẫu, sau phụ lục
+COPYRIGHT = "copyright_acknowledgements.md"
 BREAK_MARK = "FLOODEYE-SECTION-BREAK-{}"
-FILE_REF = re.compile(r"`[\w./-]+\.md`")
+# Tên file hoặc thư mục nội bộ trong dấu `…`: đuôi file thường gặp, hoặc đường dẫn bắt đầu bằng một thư mục của kho
+FILE_REF = re.compile(r"`(?:[\w./<>-]+\.(?:md|csv|py|yaml|yml|json|jsonl|xml|txt|sh|ipynb|png)|(?:runs|configs|scripts|tools|docs|notebooks|training|data)/[^`\s]+)`")
 TABLE_CAPTION = re.compile(r"^\*\*Table [A-Z\d]+\.\d+\.\*\*")
 
 # Lề theo hướng dẫn trình bày (twip: 1 cm = 567 twip); khổ A4.
@@ -194,6 +197,7 @@ def assemble(args: argparse.Namespace, thesis_dir: Path = THESIS) -> str:
     parts.append(raw(f'<w:p><w:r><w:t>{BREAK_MARK.format("body")}</w:t></w:r></w:p>'))
     parts.append("\n# References\n\n::: {#refs}\n:::\n")
     parts += [load(name) for name in APPENDICES]
+    parts.append(load(COPYRIGHT))
     return "\n".join(parts)
 
 
