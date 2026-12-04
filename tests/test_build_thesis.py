@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tools.build_thesis import (APPENDICES, BREAK_MARK, add_page_references, appendix_list, captions_to_pandoc, enable_update_fields, patch_styles,
+from tools.build_thesis import (APPENDICES, BREAK_MARK, add_page_references, appendix_list, captions_to_pandoc, enable_update_fields, split_figure_captions, patch_styles,
                                 restyle_list_items, sections, split_sections, strip_draft_notes,
                                 strip_file_refs)
 
@@ -116,3 +116,12 @@ def test_danh_muc_phu_luc_tu_dung(tmp_path) -> None:
     (tmp_path / APPENDICES[0]).write_text("# Labelling\n", encoding="utf-8")
     with pytest.raises(ValueError):
         appendix_list(tmp_path)
+
+
+def test_split_figure_captions_keeps_first_sentence_as_title() -> None:
+    line = "![**Figure 4.2.** Batched tiling. (a) IoU 0.6 at 3 m. (b) More.](figures/f.png){width=100%}\n"
+    assert split_figure_captions(line) == ('![**Figure 4.2.** Batched tiling.](figures/f.png){width=100%}\n\n'
+                                           '::: {custom-style="Figure Note"}\n(a\\) IoU 0.6 at 3 m. (b) More.\n:::\n')
+    short = "![**Figure 3.1.** Two-sided architecture.](f.png)\n"
+    assert split_figure_captions(short) == short
+    assert split_figure_captions("Text. More text.\n") == "Text. More text.\n"

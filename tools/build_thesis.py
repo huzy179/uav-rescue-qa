@@ -7,7 +7,8 @@ Các bước:
 2. Ghép Markdown theo thứ tự của mẫu: hai trang bìa, trang tên đề tài và tóm tắt, lời cảm ơn, mục lục, danh mục
    bảng, danh mục hình, bảng viết tắt, chương 1–8, tài liệu tham khảo, phụ lục. Bỏ ghi chú bản nháp (đoạn trích dẫn
    mở đầu bằng "Draft note"); dòng "**Table N.M.** …" đứng trước một bảng thành chú thích bảng, để danh mục bảng
-   tự sinh được. Các dấu [PENDING …], [FIGURE] vẫn giữ để người đọc bản nháp thấy.
+   tự sinh được; chú thích hình chỉ giữ câu đầu làm tiêu đề cho danh mục hình, phần giải thích thành đoạn "Figure
+   Note" ngay dưới. Các dấu [PENDING …], [FIGURE] vẫn giữ để người đọc bản nháp thấy.
 3. Chạy pandoc với trích dẫn APA (citeproc, `references.bib`, `apa.csl`).
 4. Chia bốn phần trang: bìa không số trang, phần đầu số La Mã (i, ii…), chương 1–8 số Ả Rập từ 1, tài liệu tham khảo
    và phụ lục đánh lại từ 1 (hướng dẫn trình bày của FSB); số trang ở góc phải chân trang.
@@ -47,6 +48,8 @@ BREAK_MARK = "FLOODEYE-SECTION-BREAK-{}"
 # Tên file hoặc thư mục nội bộ trong dấu `…`: đuôi file thường gặp, hoặc đường dẫn bắt đầu bằng một thư mục của kho
 FILE_REF = re.compile(r"`(?:[\w./<>-]+\.(?:md|csv|py|yaml|yml|json|jsonl|xml|txt|sh|ipynb|png)|(?:runs|configs|scripts|tools|docs|notebooks|training|data)/[^`\s]+)`")
 TABLE_CAPTION = re.compile(r"^\*\*Table [A-Z\d]+\.\d+\.\*\*")
+# Dòng hình: ![**Figure N.M.** Tiêu đề. Giải thích…](đường dẫn){thuộc tính}
+FIGURE_LINE = re.compile(r"^!\[(\*\*Figure [A-Z\d]+\.\d+\.\*\* )(.*)\]\(([^()\s]+)\)(\{[^}]*\})?\s*$")
 
 # Lề theo hướng dẫn trình bày (twip: 1 cm = 567 twip); khổ A4.
 PAGE = '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1587" w:bottom="1440" w:left="1701" ' \
@@ -93,6 +96,26 @@ def captions_to_pandoc(text: str) -> str:
             if nxt.lstrip().startswith("|"):
                 lines[i] = ": " + line
     return "\n".join(lines) + "\n"
+
+
+def split_figure_captions(text: str) -> str:
+    """Chú thích hình chỉ giữ câu đầu (tiêu đề ngắn, vào danh mục hình); phần còn lại thành đoạn kiểu "Figure Note".
+
+    Câu đầu kết thúc ở dấu chấm đầu tiên theo sau là khoảng trắng (số thập phân như 0.6 không bị cắt).
+    """
+    out = []
+    for line in text.splitlines():
+        m = FIGURE_LINE.match(line)
+        if m:
+            label, caption, src, attrs = m.group(1), m.group(2), m.group(3), m.group(4) or ""
+            title, sep, note = caption.partition(". ")
+            line = f"![{label}{title}{'.' if sep else ''}]({src}){attrs}"
+            # "(a) …" ở đầu đoạn thì pandoc hiểu là danh sách đánh số: thoát dấu ngoặc đóng
+            note = re.sub(r"^(\(?[A-Za-z0-9]{1,2})([.)])(\s)", r"\1\\\2\3", note.strip())
+            if note:
+                line += f'\n\n::: {{custom-style="Figure Note"}}\n{note}\n:::'
+        out.append(line)
+    return "\n".join(out) + "\n"
 
 
 def strip_file_refs(text: str) -> str:
@@ -178,7 +201,7 @@ def assemble(args: argparse.Namespace, thesis_dir: Path = THESIS) -> str:
         text = text if args.keep_draft_notes else strip_draft_notes(text)
         if name != "appendix_b_reproduction.md":  # phụ lục B là bảng nguồn, giữ tên file
             text = strip_file_refs(text)
-        return captions_to_pandoc(text)
+        return captions_to_pandoc(split_figure_captions(text))
 
     front = sections(load("front_matter.md"))
     parts = [cover(args, with_supervisor=False), page_break(), cover(args, with_supervisor=True),
@@ -244,6 +267,9 @@ NEW_STYLES = [
     ("ListItem", "List Item", '<w:spacing w:before="60" w:after="0" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/>', ""),
     ("AppendixList", "Appendix List", '<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="8618"/></w:tabs>'
      '<w:spacing w:before="120" w:after="0" w:line="360" w:lineRule="auto"/><w:jc w:val="left"/>', ""),
+    # Phần giải thích dưới chú thích hình (tiêu đề ngắn ở "Image Caption" mới vào danh mục hình)
+    ("FigureNote", "Figure Note", '<w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/>',
+     '<w:i/>'),
     ("AbstractText", "Abstract Text", '<w:spacing w:before="240" w:after="0" w:line="480" w:lineRule="auto"/>', ""),
 ]
 

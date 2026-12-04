@@ -51,7 +51,7 @@ Lowering IoU from 0.5 to 0.3 raises AP for people below 8 px from 0.167 to 0.339
 | 64–91 | 357 | 0.529 | 0.261 |
 | ≥ 91 | 498 | 0.637 | 0.133 |
 
-![**Figure 7.1.** Operating recall by the person's short side on downscaled SeaDronesSee; shaded bands are 95% confidence intervals from the bootstrap by video (`e6_sds_pilot.md`). **Preliminary.**](figures/fig7_1_recall_by_pixels.png){width=90%}
+![**Figure 7.1.** Operating recall by person size on downscaled SeaDronesSee. The horizontal axis is the short side of the person after downscaling; shaded bands are 95% confidence intervals from the bootstrap by video (`e6_sds_pilot.md`). **Preliminary.**](figures/fig7_1_recall_by_pixels.png){width=90%}
 
 Below 4 px neither model detects anyone, and at 4–6 px the base model detects almost no one (0.006) while the main model still finds 0.256; for the main model to keep a recall of about 0.5, a person needs at least about 6–8 px. This is an upper bound on flight altitude: with a 4K camera and an 82° field of view it corresponds to a specific maximum altitude (Table 1.1). Table 7.2 also shows something unexpected: **the main model drops sharply for large people** (from 45 px upwards it is worse than the base model). Section 7.1.4 addresses this weakness.
 
@@ -300,7 +300,7 @@ The AP50 difference below 8 px is −0.018 (95% CI −0.041 to −0.015), while 
 | PyTorch, downscaled to 10 px | 6.32 | 0.579 | 0.531 | |
 | PyTorch, tiling at original resolution | 2.48 | 0.374 | 0.234 | |
 
-![**Figure 7.2.** Operating recall versus whole-pipeline speed on the T4, SeaDronesSee val (`rq2_t4.md`). Shape: inference engine; colour: frame preparation; outlined points form the Pareto front. Speeds are for relative comparison only.](figures/fig7_2_pareto.png){width=90%}
+![**Figure 7.2.** Operating recall versus whole-pipeline speed on the T4. Measured on SeaDronesSee val (`rq2_t4.md`). Shape: inference engine; colour: frame preparation; outlined points form the Pareto front. Speeds are for relative comparison only.](figures/fig7_2_pareto.png){width=90%}
 
 **Answer to RQ2a and RQ2b.** On the T4, FP16 is the compression level to use: 1.833–3.028 times faster than PyTorch with accuracy almost unchanged. INT8 adds little speed and, with the current threshold, loses half of the operating recall for people below 8 px because confidence is compressed; using it would require a new threshold chosen on a validation set. The Pareto front has two groups: full image (39.90–44.58 frames per second at p95, operating recall 0.443–0.468) and altitude-based downscaling (11.58–11.98 frames per second, recall 0.554–0.580). Since the rate ceiling needed in Section 7.3.1 is 8 frames per second, the selected configuration is **FP16 with altitude-based downscaling**: the highest recall on the front, and still above the required rate on the T4. The 10 px target was chosen on this same set (Section 7.1.4), so the recall of the selected configuration is optimistic. Whether a weaker device keeps up is the question of Section 7.2.2.
 
@@ -515,9 +515,9 @@ This section measures nothing new; it shows the components running together as o
 - **Two UAVs** reporting to one station (`multi_uav_demo.md`, **illustration**): 37 alerts per UAV merge into 20 incidents, 18 of which are seen by both UAVs; both UAVs replay the same video with different GPS, so this checks the data flow, not merging accuracy.
 - **Sandbox** in the experiment console: change altitude, speed, GPS, network and device, re-run the flight and compare runs side by side.
 
-![**Figure 7.4.** Dispatch screen during a scan: scanned area, camera footprint, incidents with their 95% search areas, and the incident list ranked by priority with the reason for each score. Captured from the defence demonstration script (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig7_4_dispatch_scan.png){width=100%}
+![**Figure 7.4.** Dispatch screen during a scan. It shows the scanned area, camera footprint, incidents with their 95% search areas, and the incident list ranked by priority with the reason for each score. Captured from the defence demonstration script (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig7_4_dispatch_scan.png){width=100%}
 
-![**Figure 7.5.** Map after the flight with the ground-truth overlay switched on, for illustration only; the official metrics are those of Section 7.3.](figures/fig7_5_dispatch_truth.png){width=100%}
+![**Figure 7.5.** Map after the flight with the ground-truth overlay. The overlay is switched on for illustration only; the official metrics are those of Section 7.3.](figures/fig7_5_dispatch_truth.png){width=100%}
 
 ## 7.7 Comparison with Prior Work
 
