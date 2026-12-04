@@ -249,6 +249,9 @@ STYLE_PATCHES = {
                  '<w:b/><w:i w:val="0"/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/>'),
     "TableCaption": ('<w:keepNext/><w:spacing w:before="240" w:after="120" w:line="240" w:lineRule="auto"/>'
                      '<w:jc w:val="left"/>', '<w:i w:val="0"/><w:sz w:val="22"/><w:szCs w:val="22"/>'),
+    # Tiêu đề hình sát đoạn giải thích "Figure Note" ngay dưới, và không tách trang khỏi nó
+    "ImageCaption": ('<w:keepNext/><w:spacing w:before="0" w:after="0" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/>',
+                     '<w:i/>'),
     "Bibliography": ('<w:spacing w:before="120" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="567" '
                      'w:hanging="567"/><w:jc w:val="left"/>', ""),
 }
