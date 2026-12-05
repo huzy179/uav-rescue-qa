@@ -22,6 +22,12 @@ def test_chu_thich_bang_chi_khi_dung_truoc_bang() -> None:
     assert out[8] == "**Table 7.2.** No table."
 
 
+def test_chu_thich_bang_tach_tieu_de_va_giai_thich_duoi_bang() -> None:
+    text = "**Table 7.3.** Recall by size. Values at IoU 0.5; (a) see text.\n\n| a |\n|---|\n| 1 |\nAfter.\n"
+    assert captions_to_pandoc(text) == (": **Table 7.3.** Recall by size.\n\n| a |\n|---|\n| 1 |\n\n"
+                                        '::: {custom-style="Table Note"}\nValues at IoU 0.5; (a) see text.\n:::\n\nAfter.\n')
+
+
 def test_tach_muc_cap_hai() -> None:
     text = "# Front\n\n> note\n\n## Abstract\n\nShort.\n\n## List of Abbreviations\n\n| a |\n"
     assert sections(text) == {"Abstract": "Short.\n", "List of Abbreviations": "| a |\n"}

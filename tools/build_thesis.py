@@ -88,14 +88,34 @@ def strip_draft_notes(text: str) -> str:
 
 
 def captions_to_pandoc(text: str) -> str:
-    """Dòng "**Table N.M.** …" mà dòng không trống kế tiếp là bảng thì thành chú thích bảng của pandoc (": …")."""
+    """Dòng "**Table N.M.** …" mà dòng không trống kế tiếp là bảng thì thành chú thích bảng của pandoc (": …").
+
+    Chú thích chỉ giữ câu đầu (tiêu đề ngắn, vào danh mục bảng); phần còn lại thành đoạn "Table Note" ngay dưới bảng.
+    """
     lines = text.splitlines()
-    for i, line in enumerate(lines):
-        if TABLE_CAPTION.match(line):
-            nxt = next((later for later in lines[i + 1:] if later.strip()), "")
-            if nxt.lstrip().startswith("|"):
-                lines[i] = ": " + line
-    return "\n".join(lines) + "\n"
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        nxt = next((later for later in lines[i + 1:] if later.strip()), "")
+        if not (TABLE_CAPTION.match(line) and nxt.lstrip().startswith("|")):
+            out.append(line)
+            i += 1
+            continue
+        label = TABLE_CAPTION.match(line).group(0)
+        title, sep, note = line[len(label):].strip().partition(". ")
+        out.append(f": {label} {title}{'.' if sep else ''}")
+        i += 1
+        while not lines[i].lstrip().startswith("|"):  # dòng trống giữa chú thích và bảng
+            out.append(lines[i])
+            i += 1
+        while i < len(lines) and lines[i].lstrip().startswith("|"):
+            out.append(lines[i])
+            i += 1
+        note = re.sub(r"^(\(?[A-Za-z0-9]{1,2})([.)])(\s)", r"\1\\\2\3", note.strip())
+        if note:
+            out += ["", '::: {custom-style="Table Note"}', note, ":::", ""]
+    return "\n".join(out) + "\n"
 
 
 def split_figure_captions(text: str) -> str:
@@ -156,9 +176,9 @@ def page_break() -> str:
     return raw('<w:p><w:r><w:br w:type="page"/></w:r></w:p>')
 
 
-def field_block(title: str, instruction: str) -> str:
+def field_block(title: str, instruction: str, style: str = "Front Heading") -> str:
     """Tiêu đề phần đầu cùng một trường TOC rỗng; Word điền khi cập nhật trường."""
-    return styled("Front Heading", title) + raw(
+    return styled(style, title) + raw(
         '<w:p><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>'
         f'<w:r><w:instrText xml:space="preserve">{instruction}</w:instrText></w:r>'
         '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
@@ -210,7 +230,8 @@ def assemble(args: argparse.Namespace, thesis_dir: Path = THESIS) -> str:
                  styled("Cover", f"Degree {args.degree}") + styled("Cover", "FPT University") + styled("Cover", args.year))
     parts.append(styled("Abstract Title", "Abstract") + styled("Abstract Text", front["Abstract"]))
     parts.append(styled("Front Heading", "Acknowledgments") + "\n" + front["Acknowledgments"])
-    parts.append(field_block("Table of Contents", 'TOC \\o "1-3" \\h \\z \\u'))
+    parts.append(field_block("Table of Contents", 'TOC \\o "1-3" \\h \\z \\u \\t "Abstract Title,1,Front Heading,1"',
+                             style="TOC Title"))
     parts.append(field_block("List of Tables", 'TOC \\h \\z \\t "Table Caption,1"'))
     parts.append(field_block("List of Figures", 'TOC \\h \\z \\t "Image Caption,1"'))
     parts.append(styled("Front Heading", "List of Appendices") + raw(appendix_list(thesis_dir)))
@@ -264,6 +285,9 @@ NEW_STYLES = [
      '<w:b/><w:sz w:val="36"/><w:szCs w:val="36"/>'),
     ("FrontHeading", "Front Heading", '<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="240"/>'
      '<w:jc w:val="center"/>', '<w:b/><w:sz w:val="32"/><w:szCs w:val="32"/>'),
+    # Tiêu đề của chính mục lục: như "Front Heading" nhưng không vào mục lục
+    ("TOCTitle", "TOC Title", '<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="240"/>'
+     '<w:jc w:val="center"/>', '<w:b/><w:sz w:val="32"/><w:szCs w:val="32"/>'),
     ("AbstractTitle", "Abstract Title", '<w:keepNext/><w:spacing w:before="480" w:after="240"/><w:jc w:val="center"/>',
      '<w:b/><w:sz w:val="32"/><w:szCs w:val="32"/>'),
     # Dòng danh sách: pandoc gán "Compact" cho danh sách liền, trùng kiểu ô bảng (chữ 10); đổi sang kiểu này khi hậu xử lý
@@ -273,6 +297,9 @@ NEW_STYLES = [
     # Phần giải thích dưới chú thích hình (tiêu đề ngắn ở "Image Caption" mới vào danh mục hình)
     ("FigureNote", "Figure Note", '<w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/>',
      '<w:i/>'),
+    # Phần giải thích dưới bảng (tiêu đề ngắn ở "Table Caption" mới vào danh mục bảng)
+    ("TableNote", "Table Note", '<w:spacing w:before="60" w:after="120" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/>',
+     '<w:sz w:val="22"/><w:szCs w:val="22"/>'),
     ("AbstractText", "Abstract Text", '<w:spacing w:before="240" w:after="0" w:line="480" w:lineRule="auto"/>', ""),
 ]
 

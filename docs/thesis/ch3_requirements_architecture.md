@@ -1,6 +1,6 @@
 # Chapter 3. System Requirements and Architecture
 
-> **Draft note (remove in the final document).** New chapter written for the English thesis (decision #21, 21/11/2026), because the Master of Software Engineering programme assesses requirements, design, implementation and quality assurance. Sources: `docs/luan_van/chuong3.md` §3.1, `docs/TECHNICAL.md` §1, 6, 7, 10, 12, `docs/ROADMAP.md` §2–3, `.claude/rules/pipeline.md`. Requirements are stated as the system was built; the "Verified by" column points to the chapter that tests or measures each one, and no number appears here unless it comes from `docs/results/`. Figures 3.1 and 3.2 are drawn when the document is laid out **[FIGURE]**.
+> **Draft note (remove in the final document).** New chapter written for the English thesis (decision #21, 21/11/2026), because the Master of Software Engineering programme assesses requirements, design, implementation and quality assurance. Sources: `docs/luan_van/chuong3.md` §3.1, `docs/TECHNICAL.md` §1, 6, 7, 10, 12, `docs/ROADMAP.md` §2–3, `.claude/rules/pipeline.md`. The ISO/IEC 25010 column uses the characteristic names of the 2023 edition from memory; the catalogue page confirms the title, edition and nine characteristics, but the list itself could not be opened **[CHECK AGAINST STANDARD]**. Requirements are stated as the system was built; the "Verified by" column points to the chapter that tests or measures each one, and no number appears here unless it comes from `docs/results/`. Figures 3.1 and 3.2 are drawn when the document is laid out **[FIGURE]**.
 
 This chapter states what the system must do and under which constraints, and gives the architecture that satisfies these requirements. Section 3.1 introduces the stakeholders and usage scenarios, Section 3.2 the functional requirements, Section 3.3 the non-functional requirements, Section 3.4 the architecture, and Section 3.5 the main design decisions and their alternatives. The algorithms inside each component are described in Chapter 4, and the implementation and its quality assurance in Chapter 5.
 
@@ -50,17 +50,19 @@ Five scenarios describe how they use the system (Table 3.1).
 
 **Table 3.3.** Non-functional requirements.
 
-| ID | Quality | Requirement | How it is met | Verified by |
-|---|---|---|---|---|
-| NFR1 | Accuracy on small people | Keep native resolution for people of a few pixels; report results by person size | Tiling, altitude-based downscaling, fine-tuning | Ch. 7, RQ1 |
-| NFR2 | Throughput on the edge device | Process about 2 frames per second on the target device (proposal) | TensorRT FP16 [@nvidia2026tensorrt], batched tiles, altitude-based downscaling, GPU resizing | Ch. 7, RQ2 (measured on a T4; Jetson estimated) |
-| NFR3 | Robustness to the network | No alert is lost during an outage; the ground station never shows a duplicate | Outbox [@richardson_outbox] in SQLite [@hipp_sqlite], at-least-once delivery with de-duplication by message ID | Ch. 5 (tests), Ch. 7, RQ3d |
-| NFR4 | Bandwidth | Send only small messages; never stream video to the ground | Coordinates first, then a small JPEG crop | Ch. 4, Section 4.7 |
-| NFR5 | Offline operation | The ground station works without internet | Bundled map library, cached map tiles | Ch. 5 (test that the page loads nothing from the internet) |
-| NFR6 | Portability | The on-board part installs on an NVIDIA Jetson [@nvidia_jetson_orin]; the ground part installs without PyTorch | Separate install groups; the two parts share only one message schema | Ch. 5 |
-| NFR7 | Reproducibility | Re-running the same data gives the same result; every number in the thesis can be traced to a run | Time taken from frame timestamps, fixed seeds, a provenance file per run, pinned dependencies, hash-locked test set | Ch. 5 |
-| NFR8 | Testability | Every component can be tested without a model, GPU or dataset | Each component behind an interface with a fake implementation | Ch. 5 |
-| NFR9 | Explainability for operators | Every priority and every alert can be explained to the operator | Rule-based priority with reasons; crops and search areas shown | Ch. 4, Section 4.7 |
+| ID | Quality | ISO/IEC 25010 | Requirement | How it is met | Verified by |
+|---------|-----------------|------------------|---------------------|---------------------|--------------|
+| NFR1 | Accuracy on small people | Functional suitability | Keep native resolution for people of a few pixels; report results by person size | Tiling, altitude-based downscaling, fine-tuning | Ch. 7, RQ1 |
+| NFR2 | Throughput on the edge device | Performance efficiency | Process about 2 frames per second on the target device (proposal) | TensorRT FP16 [@nvidia2026tensorrt], batched tiles, altitude-based downscaling, GPU resizing | Ch. 7, RQ2 (measured on a T4; Jetson estimated) |
+| NFR3 | Robustness to the network | Reliability | No alert is lost during an outage; the ground station never shows a duplicate | Outbox [@richardson_outbox] in SQLite [@hipp_sqlite], at-least-once delivery with de-duplication by message ID | Ch. 5 (tests), Ch. 7, RQ3d |
+| NFR4 | Bandwidth | Performance efficiency | Send only small messages; never stream video to the ground | Coordinates first, then a small JPEG crop | Ch. 4, Section 4.7 |
+| NFR5 | Offline operation | Reliability | The ground station works without internet | Bundled map library, cached map tiles | Ch. 5 (test that the page loads nothing from the internet) |
+| NFR6 | Portability | Flexibility | The on-board part installs on an NVIDIA Jetson [@nvidia_jetson_orin]; the ground part installs without PyTorch | Separate install groups; the two parts share only one message schema | Ch. 5 |
+| NFR7 | Reproducible results | Maintainability | Re-running the same data gives the same result; every number in the thesis can be traced to a run | Time taken from frame timestamps, fixed seeds, a provenance file per run, pinned dependencies, hash-locked test set | Ch. 5 |
+| NFR8 | Testability | Maintainability | Every component can be tested without a model, GPU or dataset | Each component behind an interface with a fake implementation | Ch. 5 |
+| NFR9 | Explainability for operators | Interaction capability | Every priority and every alert can be explained to the operator | Rule-based priority with reasons; crops and search areas shown | Ch. 4, Section 4.7 |
+
+The third column places each requirement in the product quality model of ISO/IEC 25010 [@iso2023_25010], so that the requirements can be read against a common vocabulary. Six of the nine characteristics are covered; compatibility, security and safety are not stated as requirements of this prototype. In particular, the link between the UAV and the ground station is neither authenticated nor encrypted, which a deployment would have to add (Section 8.3).
 
 NFR2 is the requirement the thesis cannot fully verify, because no Jetson device was available; Section 7.2 reports measured speed on a T4 GPU and estimates for Jetson devices, both labelled as such.
 

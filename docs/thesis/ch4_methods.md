@@ -58,7 +58,7 @@ Telemetry is usually recorded at a different rate from the video, so the value a
 
 Each alert carries an **estimated position error** (1σ), computed from the person's position in the image and the altitude as the root sum of squares of independent sources (Table 4.1).
 
-**Table 4.1.** Sources of geolocation error, where d is the ground distance from the point below the UAV to the person.
+**Table 4.1.** Sources of geolocation error. d is the ground distance from the point below the UAV to the person.
 
 | Source | Position error | Default (standard GPS assumed) |
 |---|---|---|

@@ -35,7 +35,7 @@ Lowering IoU from 0.5 to 0.3 raises AP for people below 8 px from 0.167 to 0.339
 
 **Recall by pixels on the person.** To locate the miss threshold more precisely than four size groups allow, 4K SeaDronesSee images were downscaled by factors 1, 2, 3, 4 and 6, and tiled so that one image pixel equals one network input pixel at every level. The number of pixels on the person is then the only variable that changes (Table 7.2, Figure 7.1).
 
-**Table 7.2.** Operating recall by the person's short side, downscaled SeaDronesSee, bootstrap by video (`e6_sds_pilot.md`). **Preliminary.**
+**Table 7.2.** Operating recall by the person's short side on downscaled SeaDronesSee. Bootstrap by video (`e6_sds_pilot.md`). **Preliminary.**
 
 | Short side (px) | People | Base model (E1) | Main model (E2c) |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Limitations: 1,055 people appear at five downscaling levels, so the size groups 
 
 **On the flood test set.** Table 7.3 is the main result of research question 1 on the target data: five models fixed in advance, each run once after the set was locked (188 frames, 509 people, Section 6.2.2), with bootstrap over the 9 sources (`flood.md`).
 
-**Table 7.3.** AP50 and operating recall (confidence 0.25) on the flood test set, IoU 0.5; the last column is AP50 for people below 8 px at IoU 0.3. In brackets: 95% CI.
+**Table 7.3.** AP50 and operating recall on the flood test set. Confidence 0.25, IoU 0.5; the last column is AP50 for people below 8 px at IoU 0.3. In brackets: 95% CI.
 
 | Model | Metric | All | < 8 px | 8–16 px | 16–32 px | > 32 px | < 8 px, IoU 0.3 |
 |---|---|---|---|---|---|---|---|
@@ -77,7 +77,7 @@ Limitations: 1,055 people appear at five downscaling levels, so the size groups 
 
 The result **contradicts the prediction recorded before evaluation** (Section 7.1.6): on the locked set the base model has the highest AP50, 0.120 above the main model (interval −0.191 to −0.020 for the difference E2c − E1, significant). Following the procedure set in advance, configurations and labels were checked first. The configurations were correct (the same 1280 input, threshold 0.001 and conventions as on the other sets). The labels contained one error: frame `thainguyen_003120` shows a crowd on a flooded street with many clearly visible people, but has no labels at all. The fine-tuned models report 135–167 boxes with confidence ≥ 0.25 on this frame alone (the base model 14), all counted as false alarms; for the main model this is 152 of the 432 boxes on the whole set. Under the locking rule the labels are not changed; the main numbers remain those of Table 7.3, and a sensitivity analysis repeats the same evaluation without this one frame (the reason for excluding it can be checked from the image and labels alone and does not depend on which model does better).
 
-**Table 7.4.** Overall AP50 without the unlabelled frame (187 frames; recall is unchanged because the frame has no labels).
+**Table 7.4.** Overall AP50 without the unlabelled frame. 187 frames; recall is unchanged because the frame has no labels.
 
 | Model | AP50, locked set | AP50, without unlabelled frame | Precision, locked set | Precision, without frame |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ The three fine-tuning runs use the same YOLO26s architecture and the same 1280 i
 
 **Urban UAV images help small people strongly** (Table 7.5). On VisDrone val, AP50 for people below 8 px rises from 0.167 to 0.554, and the gain holds on test-dev, which was not used to select weights. The gain shrinks with person size: the base model was already good with large people.
 
-**Table 7.5.** Base model (E1) and fine-tuned on VisDrone (E2), IoU 0.5, paired bootstrap (`visdrone_E2.md`).
+**Table 7.5.** Base model (E1) and fine-tuned on VisDrone (E2). IoU 0.5, paired bootstrap (`visdrone_E2.md`).
 
 | Set | Size group | Base model | Fine-tuned on VisDrone | Difference (95% CI) |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ Adding AFO to the training data (E2c) recovers people in water: on AFO test the 
 
 **Adding disaster images with large people is a negative result** (Table 7.7). C2A was added to fix E2c's weakness with large people (Table 7.2). The prediction was that large people would improve while small people stayed the same. The opposite happened: small people became clearly worse on both VisDrone sets, while on SeaDronesSee, where most people are large, the gain is not significant.
 
-**Table 7.7.** Main model (E2c) and adding C2A (E2e), AP50 at IoU 0.5, paired bootstrap (`E2e.md`).
+**Table 7.7.** Main model (E2c) and adding C2A (E2e). AP50 at IoU 0.5, paired bootstrap (`E2e.md`).
 
 | Set | Size group | Main model | Adding C2A | Difference (95% CI) | Significant |
 |---|---|---|---|---|---|
@@ -168,7 +168,7 @@ This table also shows why the paired bootstrap is needed: the two individual AP5
 
 **P2 head.** Adding a detection level at stride 4 (E3), with the same data and epochs as the main model, gives a significant but very small gain for people below 8 px, at the cost of worse results for large people (Table 7.9).
 
-**Table 7.9.** P2 head (E3) versus the main model (E2c), AP50 at IoU 0.5, paired bootstrap (`E3.md`).
+**Table 7.9.** P2 head (E3) versus the main model (E2c). AP50 at IoU 0.5, paired bootstrap (`E3.md`).
 
 | Set | Size group | Main model | P2 head | Difference (95% CI) | Significant |
 |---|---|---|---|---|---|
@@ -189,7 +189,7 @@ Table 7.2 shows that the main model is strongest for people of about 10–30 px 
 
 The thesis proposes **altitude-based frame downscaling** (Section 4.4): from altitude and focal length, estimate how many pixels a 0.5 m person will cover, then downscale the frame before tiling so that people come close to a target size; never upscale. Table 7.10 tests this on 4K SeaDronesSee, the only set with both person labels and real flight altitude.
 
-**Table 7.10.** Altitude-based downscaling, main model and base model, 4K SeaDronesSee, IoU 0.5, bootstrap by video (`scale_by_altitude.md`; base model with tiling: `scale_base_model.md`). **Preliminary.**
+**Table 7.10.** Altitude-based downscaling on 4K SeaDronesSee. Main model and base model, IoU 0.5, bootstrap by video (`scale_by_altitude.md`, `scale_base_model.md`). **Preliminary.**
 
 | Setting | AP50 | 95% CI | Operating recall | Operating precision |
 |---|---|---|---|---|
@@ -212,7 +212,7 @@ Limitations: one set, 11 videos, mostly large people; the target sizes 10 and 20
 
 ### 7.1.5 Flood-Specific Nuisances (RQ1e)
 
-**Table 7.11.** Operating recall and false alarms per frame of the main model by image tag and person attribute, locked flood test set, IoU 0.5 (`flood.md`).
+**Table 7.11.** Operating recall and false alarms of the main model by image tag and person attribute. False alarms are per frame; locked flood test set, IoU 0.5 (`flood.md`).
 
 | Subset | People | Recall | Frames | False alarms per frame |
 |---|---|---|---|---|
@@ -286,7 +286,7 @@ The AP50 difference below 8 px is −0.018 (95% CI −0.041 to −0.015), while 
 
 **Frame resizing on the GPU (preliminary, measured on the development machine, relative only).** The resizing stage is slow because the Ultralytics library forces OpenCV to run single-threaded when it is loaded. Resizing with torch on the GPU reduces the frame preparation stage on SeaDronesSee val from 21.34 ms to 5.39 ms (median) and the total per image from 50.60 ms to 43.55 ms, with no significant difference in AP50 or recall (AP50 −0.021, 95% CI −0.038 to +0.017; `gpu_resize.md`). It has not been measured on the T4, so the tables above still use CPU resizing.
 
-**Table 7.15.** Pareto front of operating recall versus speed, SeaDronesSee val (`rq2_t4.md`); plotted in Figure 7.2.
+**Table 7.15.** Pareto front of operating recall versus speed. SeaDronesSee val (`rq2_t4.md`); plotted in Figure 7.2.
 
 | Configuration | Frames per second at p95 | Operating recall | AP50 | On the front |
 |---|---|---|---|---|
@@ -308,7 +308,7 @@ The AP50 difference below 8 px is −0.018 (95% CI −0.041 to −0.015), while 
 
 Without a Jetson, this question is answered with the **device timing simulation** (Section 4.8.3): the pipeline runs on the development machine but is "busy" according to another device's profile, and frames arriving while it is busy are dropped. The profiles are calibrated from the T4 measurements in Section 7.2.1; for Jetson devices they also multiply by the published ratio of inference times (Jetson versus T4), so **every number in this section is an estimate** and is not placed next to measured numbers. When the T4 measurements showed that frame downscaling is costly, the profile was extended with a downscaling time per megapixel; otherwise the simulation would ignore exactly the heaviest part of the selected configuration.
 
-**Table 7.16.** Can a weak device keep up: the same flight as Table 7.18, downscaling to 10 px, the pipeline requesting 8 frames per second (`rq2_t4.md`). **Simulation; Jetson profiles are estimates.**
+**Table 7.16.** Weak devices on the same flight as Table 7.18. Downscaling to 10 px, the pipeline requesting 8 frames per second (`rq2_t4.md`). **Simulation; Jetson profiles are estimates.**
 
 | Altitude | Device | Latency per frame, median (ms) | Frames processed in 60 s | Miss rate |
 |---|---|---|---|---|

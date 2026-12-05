@@ -36,6 +36,8 @@ In addition: a complete system from video to map, simulators for flight, network
 - **The simulation can ignore exactly the phenomenon that decides the result.** An example is in Section 7.3.5: counting people by group is better in simulation but worse on real video, because the simulation does not split one person into several clusters when GPS drifts.
 - **One seed** for most training experiments; no comparison across model generations (the YOLO11 experiment was cut).
 - **Geometric assumptions:** the camera looks straight down, the water surface is flat and the lens is undistorted; projection with the gimbal angle exists but is not yet more stable on real video.
+- **No evaluation with users.** The dispatch screen and the rescue-team tools were not tested with rescue workers or other stakeholders; their usability and the value of the priority rules remain unmeasured.
+- **No security or data protection.** The link between the UAV and the ground station is neither authenticated nor encrypted, and the ground station has no access control or retention limit for the crops of detected people (Section 6.6).
 - **Data licences:** the flood videos are copyrighted, so only labels and sources are published; the AFO licence must be checked again before a model is released.
 
 ## 8.4 Future Work
