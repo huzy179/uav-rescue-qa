@@ -5,9 +5,11 @@ tiếng Anh. Script không tính số mới: chỉ đọc CSV và vẽ.
 
 - Hình 7.1 `fig7_1_recall_by_pixels.png`: recall vận hành theo cạnh ngắn người trên SeaDronesSee thu nhỏ
   (`runs/e6_sds/eval/recall_by_pixels.csv`, `eval/recall_by_pixels.py`; cùng cách đặt điểm trên trục log).
-- Hình 7.2 `fig7_2_pareto.png`: recall vận hành theo tốc độ trên T4, SeaDronesSee val, biên Pareto
+- Hình 7.2 `fig7_2_flood_recall.png`: recall vận hành theo nhóm cỡ người trên tập test lũ đã khoá, năm mô hình, khoảng
+  tin cậy 95% bootstrap theo nguồn (`runs/flood/eval_<mã>_iou0.5/eval_by_size.csv`, `eval/eval_by_size.py`).
+- Hình 7.3 `fig7_3_pareto.png`: recall vận hành theo tốc độ trên T4, SeaDronesSee val, biên Pareto
   (`runs/rq2/report/pareto.csv`, `scripts/after_rq2.py`).
-- Hình 3.1, 3.2 (sơ đồ): vẽ tay bằng SVG trong `docs/thesis/figures/src/`; `--diagrams` dựng PNG bằng Chrome không giao
+- Các sơ đồ (Hình 2.1, 3.1, 3.2, 4.1–4.3, 6.1, 6.2): vẽ tay bằng SVG trong `docs/thesis/figures/src/`; `--diagrams` dựng PNG bằng Chrome không giao
   diện (bản cài kèm Playwright, hoặc `--chrome`). PNG được commit nên dựng file Word không cần Chrome.
 
 Ví dụ:
@@ -45,6 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--recall-by-pixels", type=Path, default=Path("runs/e6_sds/eval/recall_by_pixels.csv"))
     parser.add_argument("--pareto", type=Path, default=Path("runs/rq2/report/pareto.csv"))
     parser.add_argument("--pareto-dataset", default="sds_det")
+    parser.add_argument("--flood", type=Path, default=Path("runs/flood"), help="Thư mục kết quả tập test lũ")
     parser.add_argument("--output", type=Path, default=Path("docs/thesis/figures"))
     parser.add_argument("--diagrams", action="store_true", help="Chỉ dựng PNG cho các sơ đồ SVG trong <output>/src")
     parser.add_argument("--chrome", default=None, help="Chrome không giao diện (mặc định tìm bản của Playwright)")
@@ -144,6 +147,50 @@ def plot_pareto(table: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+# Năm mô hình của Bảng 7.3, đúng thứ tự bảng; màu và ký hiệu cố định theo mô hình
+FLOOD_MODELS = [("E1", "Base model", "#257de0", "o"), ("E2", "Fine-tuned on VisDrone", "#f47230", "s"),
+                ("E2c", "Main model", "#00b894", "D"), ("E3", "Main model with P2 head", "#6a4ce2", "^"),
+                ("E4tiled", "Main model with tiling", "#f2a600", "v")]
+SIZE_BINS = [("all", "All"), ("<8", "< 8 px"), ("8-16", "8–16 px"), ("16-32", "16–32 px"), (">32", "> 32 px")]
+
+
+def flood_recall_table(flood_dir: Path) -> pd.DataFrame:
+    """Recall vận hành và khoảng tin cậy theo nhóm cỡ của từng mô hình, đọc từ eval_by_size.csv ở IoU 0,5."""
+    rows = []
+    for code, _, _, _ in FLOOD_MODELS:
+        table = pd.read_csv(flood_dir / f"eval_{code}_iou0.5" / "eval_by_size.csv")
+        if table["config"].nunique() != 1:
+            raise ValueError(f"{code}: eval_by_size.csv có nhiều cấu hình, không biết chọn cấu hình nào")
+        for size_bin, _ in SIZE_BINS:
+            row = table[table["size_bin"] == size_bin]
+            if len(row) != 1:
+                raise ValueError(f"{code}: thiếu nhóm cỡ {size_bin}")
+            rows.append({"model": code, "size_bin": size_bin, **row[["recall", "recall_lo", "recall_hi", "n_gt"]].iloc[0]})
+    return pd.DataFrame(rows)
+
+
+def plot_flood_recall(table: pd.DataFrame, path: Path) -> None:
+    fig, ax = plt.subplots(figsize=(6.3, 3.6))
+    width = 0.15
+    for k, (code, name, color, marker) in enumerate(FLOOD_MODELS):
+        rows = table[table["model"] == code].set_index("size_bin").loc[[b for b, _ in SIZE_BINS]]
+        x = np.arange(len(SIZE_BINS)) + (k - 2) * width
+        ax.errorbar(x, rows["recall"], yerr=[rows["recall"] - rows["recall_lo"], rows["recall_hi"] - rows["recall"]],
+                    fmt=marker, color=color, markersize=6, markeredgecolor="black", markeredgewidth=0.6,
+                    elinewidth=1.2, capsize=0, label=name, zorder=3)
+    people = table[table["model"] == FLOOD_MODELS[0][0]].set_index("size_bin")["n_gt"]
+    ax.set_xticks(np.arange(len(SIZE_BINS)), labels=[f"{label}\n({int(people[b])} people)" for b, label in SIZE_BINS])
+    ax.set_ylim(0, 1)
+    ax.set_ylabel("Operating recall (conf. 0.25, IoU 0.5)")
+    ax.set_xlabel("Short side of the person")
+    style(ax)
+    ax.grid(axis="x", visible=False)
+    ax.legend(frameon=False, fontsize=7.5, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
 def main() -> int:
     args = parse_args_with_config(build_parser())
     args.output.mkdir(parents=True, exist_ok=True)
@@ -157,7 +204,8 @@ def main() -> int:
     pareto = pareto[pareto["dataset"] == args.pareto_dataset]
     if pareto.empty:
         raise SystemExit(f"Không có dòng nào của tập {args.pareto_dataset} trong {args.pareto}")
-    plot_pareto(pareto, args.output / "fig7_2_pareto.png")
+    plot_pareto(pareto, args.output / "fig7_3_pareto.png")
+    plot_flood_recall(flood_recall_table(args.flood), args.output / "fig7_2_flood_recall.png")
     print(f"Đã vẽ hình vào {args.output}")
     return 0
 

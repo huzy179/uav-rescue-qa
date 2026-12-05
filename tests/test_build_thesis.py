@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tools.build_thesis import (APPENDICES, BREAK_MARK, add_page_references, appendix_list, captions_to_pandoc, enable_update_fields, split_figure_captions, patch_styles,
+from tools.build_thesis import (APPENDICES, BREAK_MARK, add_page_references, appendix_list, captions_to_pandoc, enable_update_fields, two_line_chapter_headings, split_figure_captions, patch_styles,
                                 restyle_list_items, sections, split_sections, strip_draft_notes,
                                 strip_file_refs)
 
@@ -131,3 +131,13 @@ def test_split_figure_captions_keeps_first_sentence_as_title() -> None:
     short = "![**Figure 3.1.** Two-sided architecture.](f.png)\n"
     assert split_figure_captions(short) == short
     assert split_figure_captions("Text. More text.\n") == "Text. More text.\n"
+
+
+def test_de_muc_chuong_hai_dong() -> None:
+    h1 = '<w:p><w:pPr><w:pStyle w:val="Heading1" /></w:pPr><w:r><w:t xml:space="preserve">Chapter 7. Results</w:t></w:r></w:p>'
+    assert two_line_chapter_headings(h1) == ('<w:p><w:pPr><w:pStyle w:val="Heading1" /></w:pPr><w:r><w:t xml:space="preserve">'
+                                             'Chapter 7</w:t><w:br/><w:t xml:space="preserve">Results</w:t></w:r></w:p>')
+    other = h1.replace("Chapter 7. Results", "Appendix B. Reproducing")
+    assert two_line_chapter_headings(other) == other
+    body = h1.replace("Heading1", "BodyText")
+    assert two_line_chapter_headings(body) == body

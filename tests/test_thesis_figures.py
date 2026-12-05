@@ -8,7 +8,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from tools.thesis_figures import group_centres, plot_pareto, plot_recall_by_pixels, setting_of, svg_size
+from tools.thesis_figures import (FLOOD_MODELS, SIZE_BINS, flood_recall_table, group_centres, plot_flood_recall, plot_pareto,
+                                  plot_recall_by_pixels, setting_of, svg_size)
 
 
 def test_doc_co_svg(tmp_path: Path) -> None:
@@ -44,3 +45,25 @@ def test_ve_ra_file(tmp_path: Path) -> None:
                            "recall": [0.47, 0.37, 0.58], "on_front": [True, False, True]})
     plot_pareto(pareto, tmp_path / "b.png")
     assert (tmp_path / "a.png").stat().st_size > 0 and (tmp_path / "b.png").stat().st_size > 0
+
+
+def _flood_dir(tmp_path: Path, configs: int = 1) -> Path:
+    for code, *_ in FLOOD_MODELS:
+        d = tmp_path / f"eval_{code}_iou0.5"
+        d.mkdir(parents=True)
+        rows = [{"config": f"c{k}", "size_bin": b, "n_gt": 10, "recall": 0.5, "recall_lo": 0.4, "recall_hi": 0.6}
+                for k in range(configs) for b, _ in SIZE_BINS]
+        pd.DataFrame(rows).to_csv(d / "eval_by_size.csv", index=False)
+    return tmp_path
+
+
+def test_bang_recall_tap_lu_doc_dung_moi_mo_hinh_va_nhom(tmp_path: Path) -> None:
+    table = flood_recall_table(_flood_dir(tmp_path))
+    assert len(table) == len(FLOOD_MODELS) * len(SIZE_BINS)
+    plot_flood_recall(table, tmp_path / "f.png")
+    assert (tmp_path / "f.png").stat().st_size > 0
+
+
+def test_bang_recall_tap_lu_tu_choi_nhieu_cau_hinh(tmp_path: Path) -> None:
+    with pytest.raises(ValueError):
+        flood_recall_table(_flood_dir(tmp_path, configs=2))

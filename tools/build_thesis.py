@@ -16,7 +16,8 @@ Các bước:
    thích bảng, hình và đề mục được gắn bookmark; lần nhắc đầu tiên trong mỗi đoạn tới "Table 7.10", "Figure 7.1",
    "Section 7.1.4" được thêm "(p. N)" bằng trường PAGEREF. Tham chiếu vào phụ lục (Appendix B, Section A.5) không thêm,
    vì phụ lục đánh số trang lại từ 1 nên "p. 3" dễ đọc nhầm thành trang của chương. Bật cập nhật trường khi mở để Word điền
-   mục lục, các danh mục và số trang (Word hỏi một lần khi mở file).
+   mục lục, các danh mục và số trang (Word hỏi một lần khi mở file). Đề mục chương hai dòng như mẫu ("Chapter 1", xuống
+   dòng, tên chương).
 
 Tên file kết quả nội bộ (`flood.md`…) trong ngoặc ở các chương bị bỏ khi dựng: người đọc quyển không có các file
 này; nguồn của từng bảng nằm ở phụ lục B. Bản Markdown trong `docs/thesis/` vẫn giữ để kiểm số.
@@ -259,7 +260,9 @@ STYLE_PATCHES = {
     # Khối mã căn trái: căn đều làm giãn từng dòng kết thúc bằng ngắt dòng
     "SourceCode": ('<w:spacing w:before="120" w:after="120" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', ""),
     "VerbatimChar": ("", '<w:sz w:val="20"/><w:szCs w:val="20"/>'),
-    "Heading1": ('<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="240"/><w:outlineLvl w:val="0"/>',
+    # Căn trái: đề mục chương có ngắt dòng ("Chapter 1" / tên chương), căn đều sẽ giãn dòng đầu ra hai mép
+    "Heading1": ('<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="240"/><w:jc w:val="left"/>'
+                 '<w:outlineLvl w:val="0"/>',
                  '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'
                  '<w:b/><w:color w:val="000000"/><w:sz w:val="32"/><w:szCs w:val="32"/>'),
     "Heading2": ('<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="1"/>',
@@ -510,12 +513,21 @@ def enable_update_fields(settings: str) -> str:
     return settings.replace("</w:settings>", tag + "</w:settings>")
 
 
+CHAPTER_HEADING = re.compile(r'(<w:pStyle w:val="Heading1" ?/>(?:(?!</w:p>).)*?<w:t xml:space="preserve">)Chapter (\d+)\. ', re.DOTALL)
+
+
+def two_line_chapter_headings(document: str) -> str:
+    """Đề mục chương theo mẫu: "Chapter 1" một dòng, tên chương dòng dưới (ngắt dòng trong cùng đoạn Heading 1)."""
+    return CHAPTER_HEADING.sub(r'\1Chapter \2</w:t><w:br/><w:t xml:space="preserve">', document)
+
+
 def postprocess(docx: Path) -> None:
     tmp = docx.with_suffix(".tmp.docx")
     with zipfile.ZipFile(docx) as z:
         document = z.read("word/document.xml").decode("utf-8")
         settings = z.read("word/settings.xml").decode("utf-8")
     document, added, missing = add_page_references(restyle_list_items(split_sections(document)))
+    document = two_line_chapter_headings(document)
     print(f"Tham chiếu chéo: thêm số trang ở {added} chỗ, {missing} chỗ không thấy đích")
     rewrite_zip(docx, tmp, {"word/document.xml": document,
                             "word/settings.xml": enable_update_fields(settings)})

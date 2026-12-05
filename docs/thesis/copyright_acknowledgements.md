@@ -1,10 +1,10 @@
 # Copyright Acknowledgements
 
-> **Draft note (remove in the final document).** Written 4/12/2026, following the template's optional "Copyright Acknowledgements" section after the appendices. Licences were read on 4/12/2026 from the source of each item: the Kaggle pages of the datasets, the SeaDronesSee README, the VisDrone README (no licence stated), the Esri map services (`copyrightText`), the installed Ultralytics package metadata and the bundled Leaflet `LICENSE`. The AFO licence is recorded as in `docs/results/afo_E1_E2.md` and must still be checked against the original publisher **[LICENCE TO VERIFY]**. If Figure 7.3 (flood frames, decision #12) is added, its sources must be listed here.
+> **Draft note (remove in the final document).** Written 4/12/2026, following the template's optional "Copyright Acknowledgements" section after the appendices. Licences were read on 4/12/2026 from the source of each item: the Kaggle pages of the datasets, the SeaDronesSee README, the VisDrone README (no licence stated), the Esri map services (`copyrightText`), the installed Ultralytics package metadata and the bundled Leaflet `LICENSE`. The AFO licence is recorded as in `docs/results/afo_E1_E2.md` and must still be checked against the original publisher **[LICENCE TO VERIFY]**. If Figure 7.4 (flood frames, decision #12) is added, its sources must be listed here.
 
 **Flood test set.** The 188 frames of the flood test set (Chapter 6, Section 6.2.2) were extracted from videos published online (YouTube and online news). The copyright of these videos remains with their owners. The frames were used only to evaluate the models in this research and are not redistributed; only the labels and the list of sources are released. No flood frame is reproduced in this document.
 
-**Map imagery in screenshots.** Figures 5.1, 7.4 and 7.5 are screenshots of the ground station developed in this thesis. The satellite map layer shown in them comes from the Esri World Imagery service. Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community.
+**Map imagery in screenshots.** Figures 5.1, 7.5 and 7.6 are screenshots of the ground station developed in this thesis. The satellite map layer shown in them comes from the Esri World Imagery service. Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community.
 
 **Datasets.** The following datasets were used for training or evaluation under the terms published by their providers. No image from them is reproduced in this document.
 

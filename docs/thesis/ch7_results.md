@@ -1,6 +1,6 @@
 # Chapter 7. Results and Discussion
 
-> **Draft note (remove in the final document).** English version of `docs/luan_van/chuong5.md` (24/11/2026), after the flood test set was locked and evaluated (`docs/results/flood.md`). Every number is copied from `docs/results/` (each table names its source file), which in turn copies from CSV files in `runs/`. Results labelled **Preliminary** or **Simulation** keep that label. Tables are numbered consecutively in this chapter (the Vietnamese draft used provisional numbers). Figures marked **[FIGURE]** are inserted when the document is laid out.
+> **Draft note (remove in the final document).** English version of `docs/luan_van/chuong5.md` (24/11/2026), after the flood test set was locked and evaluated (`docs/results/flood.md`). Every number is copied from `docs/results/` (each table names its source file), which in turn copies from CSV files in `runs/`. Results labelled **Preliminary** or **Simulation** keep that label. Tables are numbered consecutively in this chapter (the Vietnamese draft used provisional numbers). Figures 7.1, 7.3, 7.5 and 7.6 were inserted on 26/11/2026 and Figure 7.2 on 5/12/2026 (drawn by the thesis figure tool from the flood evaluation CSV files); Figure 7.4 (flood frames) waits for decision #12.
 
 This chapter reports the results for the three research questions. Each sub-question (Table 1.2) has its own subsection: the table, what it shows, and its limitations. Data, metrics and experiment codes were defined in Chapter 6 and are repeated here only where needed to read a table correctly.
 
@@ -57,7 +57,7 @@ Below 4 px neither model detects anyone, and at 4–6 px the base model detects 
 
 Limitations: 1,055 people appear at five downscaling levels, so the size groups are not independent; there are only 11 videos, so the intervals are very wide (the full table with intervals is in the result files listed in Appendix B; `e6_sds_pilot.md`); downscaling does not reproduce the sensor noise and blur of a real camera.
 
-**On the flood test set.** Table 7.3 is the main result of research question 1 on the target data: five models fixed in advance, each run once after the set was locked (188 frames, 509 people, Section 6.2.2), with bootstrap over the 9 sources (`flood.md`).
+**On the flood test set.** Table 7.3 is the main result of research question 1 on the target data: five models fixed in advance, each run once after the set was locked (188 frames, 509 people, Section 6.2.2), with bootstrap over the 9 sources (`flood.md`); Figure 7.2 shows the operating recall from the same table.
 
 **Table 7.3.** AP50 and operating recall on the flood test set. Confidence 0.25, IoU 0.5; the last column is AP50 for people below 8 px at IoU 0.3. In brackets: 95% CI.
 
@@ -74,6 +74,8 @@ Limitations: 1,055 people appear at five downscaling levels, so the size groups 
 | Main model + tiling (E4tiled) | AP50 | 0.161 (0.058–0.315) | 0.048 (0.015–0.302) | 0.098 (0.066–0.239) | 0.251 (0.049–0.449) | 0.376 (0.218–0.620) | 0.237 (0.080–0.521) |
 | | Recall | 0.295 (0.227–0.445) | 0.171 (0.056–0.706) | 0.263 (0.145–0.491) | 0.404 (0.200–0.583) | 0.325 (0.175–0.611) | |
 | | People | 509 | 88 | 205 | 136 | 80 | 88 |
+
+![**Figure 7.2.** Operating recall by person size on the locked flood test set. Confidence 0.25, IoU 0.5; bars are 95% confidence intervals from the bootstrap by source (`flood.md`). The numbers are those of Table 7.3.](figures/fig7_2_flood_recall.png){width=90%}
 
 The result **contradicts the prediction recorded before evaluation** (Section 7.1.6): on the locked set the base model has the highest AP50, 0.120 above the main model (interval −0.191 to −0.020 for the difference E2c − E1, significant). Following the procedure set in advance, configurations and labels were checked first. The configurations were correct (the same 1280 input, threshold 0.001 and conventions as on the other sets). The labels contained one error: frame `thainguyen_003120` shows a crowd on a flooded street with many clearly visible people, but has no labels at all. The fine-tuned models report 135–167 boxes with confidence ≥ 0.25 on this frame alone (the base model 14), all counted as false alarms; for the main model this is 152 of the 432 boxes on the whole set. Under the locking rule the labels are not changed; the main numbers remain those of Table 7.3, and a sensitivity analysis repeats the same evaluation without this one frame (the reason for excluding it can be checked from the image and labels alone and does not depend on which model does better).
 
@@ -286,7 +288,7 @@ The AP50 difference below 8 px is −0.018 (95% CI −0.041 to −0.015), while 
 
 **Frame resizing on the GPU (preliminary, measured on the development machine, relative only).** The resizing stage is slow because the Ultralytics library forces OpenCV to run single-threaded when it is loaded. Resizing with torch on the GPU reduces the frame preparation stage on SeaDronesSee val from 21.34 ms to 5.39 ms (median) and the total per image from 50.60 ms to 43.55 ms, with no significant difference in AP50 or recall (AP50 −0.021, 95% CI −0.038 to +0.017; `gpu_resize.md`). It has not been measured on the T4, so the tables above still use CPU resizing.
 
-**Table 7.15.** Pareto front of operating recall versus speed. SeaDronesSee val (`rq2_t4.md`); plotted in Figure 7.2.
+**Table 7.15.** Pareto front of operating recall versus speed. SeaDronesSee val (`rq2_t4.md`); plotted in Figure 7.3.
 
 | Configuration | Frames per second at p95 | Operating recall | AP50 | On the front |
 |---|---|---|---|---|
@@ -300,7 +302,7 @@ The AP50 difference below 8 px is −0.018 (95% CI −0.041 to −0.015), while 
 | PyTorch, downscaled to 10 px | 6.32 | 0.579 | 0.531 | |
 | PyTorch, tiling at original resolution | 2.48 | 0.374 | 0.234 | |
 
-![**Figure 7.2.** Operating recall versus whole-pipeline speed on the T4. Measured on SeaDronesSee val (`rq2_t4.md`). Shape: inference engine; colour: frame preparation; outlined points form the Pareto front. Speeds are for relative comparison only.](figures/fig7_2_pareto.png){width=90%}
+![**Figure 7.3.** Operating recall versus whole-pipeline speed on the T4. Measured on SeaDronesSee val (`rq2_t4.md`). Shape: inference engine; colour: frame preparation; outlined points form the Pareto front. Speeds are for relative comparison only.](figures/fig7_3_pareto.png){width=90%}
 
 **Answer to RQ2a and RQ2b.** On the T4, FP16 is the compression level to use: 1.833–3.028 times faster than PyTorch with accuracy almost unchanged. INT8 adds little speed and, with the current threshold, loses half of the operating recall for people below 8 px because confidence is compressed; using it would require a new threshold chosen on a validation set. The Pareto front has two groups: full image (39.90–44.58 frames per second at p95, operating recall 0.443–0.468) and altitude-based downscaling (11.58–11.98 frames per second, recall 0.554–0.580). Since the rate ceiling needed in Section 7.3.1 is 8 frames per second, the selected configuration is **FP16 with altitude-based downscaling**: the highest recall on the front, and still above the required rate on the T4. The 10 px target was chosen on this same set (Section 7.1.4), so the recall of the selected configuration is optimistic. Whether a weaker device keeps up is the question of Section 7.2.2.
 
@@ -500,7 +502,7 @@ The other side of the argument must also be stated: the system depends on the qu
 
 The illustrative frames are chosen by three rules fixed before the lock (`tools/demo_panels.py`; Section 5.6), comparing the base model with the main model: the frame with the most small people (`thainguyen_002160`, 69 people all below 16 px: the base model finds 11, the main model 27 but adds 42 false alarms versus 7), a typical frame (`nidarx_000300`) and the frame with the most errors (`nidarx_000600`, 67 people: the base model finds 7, the main model 19) (`runs/demo/flood_panels/picks.csv`).
 
-**Figure 7.3.** [FIGURE: PENDING DECISION #12, flood frames are copyrighted] The three frames chosen by the fixed rules, base model and main model side by side.
+**Figure 7.4.** [FIGURE: PENDING DECISION #12, flood frames are copyrighted] The three frames chosen by the fixed rules, base model and main model side by side.
 
 The largest single source of false alarms found so far is not the model but the labels: the clearly visible crowd in frame `thainguyen_003120` was not labelled (Section 7.1.1). According to the labelling guide, a crowd in which individuals cannot be separated should be covered by an ignore region; this frame was left empty. Another frame from the same video (`thainguyen_000144`) also has no labels and 17 boxes with confidence ≥ 0.25 from the main model; this frame has not been reviewed. The 480p Thai Nguyen video, where all labelled people are below 16 px, also receives the most boxes from the main model; a crop-by-crop error analysis has not been done.
 
@@ -515,9 +517,9 @@ This section measures nothing new; it shows the components running together as o
 - **Two UAVs** reporting to one station (`multi_uav_demo.md`, **illustration**): 37 alerts per UAV merge into 20 incidents, 18 of which are seen by both UAVs; both UAVs replay the same video with different GPS, so this checks the data flow, not merging accuracy.
 - **Sandbox** in the experiment console: change altitude, speed, GPS, network and device, re-run the flight and compare runs side by side.
 
-![**Figure 7.4.** Dispatch screen during a scan. It shows the scanned area, camera footprint, incidents with their 95% search areas, and the incident list ranked by priority with the reason for each score. Captured from the defence demonstration script (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig7_4_dispatch_scan.png){width=100%}
+![**Figure 7.5.** Dispatch screen during a scan. It shows the scanned area, camera footprint, incidents with their 95% search areas, and the incident list ranked by priority with the reason for each score. Captured from the defence demonstration script (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig7_5_dispatch_scan.png){width=100%}
 
-![**Figure 7.5.** Map after the flight with the ground-truth overlay. The overlay is switched on for illustration only; the official metrics are those of Section 7.3.](figures/fig7_5_dispatch_truth.png){width=100%}
+![**Figure 7.6.** Map after the flight with the ground-truth overlay. The overlay is switched on for illustration only; the official metrics are those of Section 7.3.](figures/fig7_6_dispatch_truth.png){width=100%}
 
 ## 7.7 Comparison with Prior Work
 
