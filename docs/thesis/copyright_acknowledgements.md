@@ -1,6 +1,6 @@
 # Copyright Acknowledgements
 
-> **Draft note (remove in the final document).** Written 4/12/2026, following the template's optional "Copyright Acknowledgements" section after the appendices. Licences were read on 4/12/2026 from the source of each item: the Kaggle pages of the datasets, the SeaDronesSee README, the VisDrone README (no licence stated), the Esri map services (`copyrightText`), the installed Ultralytics package metadata and the bundled Leaflet `LICENSE`. The AFO licence is recorded as in `docs/results/afo_E1_E2.md` and must still be checked against the original publisher **[LICENCE TO VERIFY]**. If Figure 7.4 (flood frames, decision #12) is added, its sources must be listed here.
+> **Draft note (remove in the final document).** Written 4/12/2026, following the template's optional "Copyright Acknowledgements" section after the appendices. Licences were read on 4/12/2026 from the source of each item: the Kaggle pages of the datasets, the SeaDronesSee README, the VisDrone README (no licence stated), the Esri map services (`copyrightText`), the installed Ultralytics package metadata and the bundled Leaflet `LICENSE`. The AFO licence was checked on 6/12/2026 on the three pages of the dataset author (Kaggle, Hugging Face and the AFO benchmark repository on GitHub): all state CC BY-NC-SA 3.0; the Kaggle metadata field alone says the IGO variant, with the same terms. If Figure 7.4 (flood frames, decision #12) is added, its sources must be listed here.
 
 **Flood test set.** The 188 frames of the flood test set (Chapter 6, Section 6.2.2) were extracted from videos published online (YouTube and online news). The copyright of these videos remains with their owners. The frames were used only to evaluate the models in this research and are not redistributed; only the labels and the list of sources are released. No flood frame is reproduced in this document.
 
@@ -11,7 +11,7 @@
 | Dataset | Use in this thesis | Terms as published |
 |---|---|---|
 | VisDrone2019-DET [@zhu2022visdrone] | Training, evaluation | No licence stated in the official repository, which invites researchers to use the data in publications; used for research only and cited |
-| AFO [@gasienica2021afo] | Training, evaluation | Creative Commons CC BY-NC-SA 3.0 (non-commercial, attribution, share alike) [LICENCE TO VERIFY] |
+| AFO [@gasienica2021afo] | Training, evaluation | Creative Commons CC BY-NC-SA 3.0 (non-commercial, attribution, share alike); commercial use requires the authors' permission, and the authors state that models trained on AFO inherit the non-commercial restriction |
 | SeaDronesSee [@varga2022seadronessee] | Evaluation | Dataset: Creative Commons CC0 1.0; code: MIT |
 | SeaDronesSee-MOT, sampled version [@akther2025sdsmot] | Evaluation on video | Apache 2.0 (Kaggle) |
 | C2A [@nihal2024c2a] | Training (experiment E2e) | No licence stated in the GitHub repository; the Kaggle version states MIT |

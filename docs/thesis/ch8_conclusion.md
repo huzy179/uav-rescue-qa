@@ -38,7 +38,7 @@ In addition: a complete system from video to map, simulators for flight, network
 - **Geometric assumptions:** the camera looks straight down, the water surface is flat and the lens is undistorted; projection with the gimbal angle exists but is not yet more stable on real video.
 - **No evaluation with users.** The dispatch screen and the rescue-team tools were not tested with rescue workers or other stakeholders; their usability and the value of the priority rules remain unmeasured.
 - **No security or data protection.** The link between the UAV and the ground station is neither authenticated nor encrypted, and the ground station has no access control or retention limit for the crops of detected people (Section 6.6).
-- **Data licences:** the flood videos are copyrighted, so only labels and sources are published; the AFO licence must be checked again before a model is released.
+- **Data licences:** the flood videos are copyrighted, so only labels and sources are published; AFO is licensed for non-commercial use only, and its authors state that models trained on it inherit this restriction, so the main model may be shared only for non-commercial use unless the authors give permission.
 
 ## 8.4 Future Work
 
