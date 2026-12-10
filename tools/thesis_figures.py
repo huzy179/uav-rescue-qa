@@ -9,6 +9,13 @@ tiếng Anh. Script không tính số mới: chỉ đọc CSV và vẽ.
   tin cậy 95% bootstrap theo nguồn (`runs/flood/eval_<mã>_iou0.5/eval_by_size.csv`, `eval/eval_by_size.py`).
 - Hình 7.3 `fig7_3_pareto.png`: recall vận hành theo tốc độ trên T4, SeaDronesSee val, biên Pareto
   (`runs/rq2/report/pareto.csv`, `scripts/after_rq2.py`).
+- Hình 7.4 `fig7_4_altitude.png`: tỉ lệ bỏ sót theo độ cao, mô phỏng (`runs/rq3/altitude/summary.csv`, Bảng 7.17).
+- Hình 7.5 `fig7_5_confirmation.png`: cảnh báo đúng, trùng, nhầm trên chuỗi SeaDronesSee v21, gom theo mặt đất và
+  ByteTrack ở 2 và 10 khung/giây (`runs/sds/val-m100-DJI_0001-v21/*/track_eval.json`, Bảng 7.19).
+- Hình 7.6 `fig7_6_alerts.png`: 12 cảnh báo đầu tiên theo thời gian của lần gom theo mặt đất trên chuỗi v21, ảnh cắt
+  từ video SeaDronesSee-MOT (Apache 2.0), viền màu theo loại đúng, trùng, nhầm; không chọn tay.
+- Hình 7.7 `fig7_7_latency.png`: độ trễ lớn nhất của cảnh báo, có và không thăm dò, mô phỏng
+  (`runs/rq3/network/summary.csv`, Bảng 7.22).
 - Các sơ đồ (Hình 2.1, 3.1, 3.2, 4.1–4.3, 6.1, 6.2): vẽ tay bằng SVG trong `docs/thesis/figures/src/`; `--diagrams` dựng PNG bằng Chrome không giao
   diện (bản cài kèm Playwright, hoặc `--chrome`). PNG được commit nên dựng file Word không cần Chrome.
 
@@ -48,6 +55,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--pareto", type=Path, default=Path("runs/rq2/report/pareto.csv"))
     parser.add_argument("--pareto-dataset", default="sds_det")
     parser.add_argument("--flood", type=Path, default=Path("runs/flood"), help="Thư mục kết quả tập test lũ")
+    parser.add_argument("--altitude", type=Path, default=Path("runs/rq3/altitude/summary.csv"), help="Hình 7.4")
+    parser.add_argument("--confirm-runs", type=Path, default=Path("runs/sds/val-m100-DJI_0001-v21"), help="Hình 7.5, 7.6")
+    parser.add_argument("--gallery-video", type=Path, default=Path("data/processed/sds_mot/val-m100-DJI_0001-v21"),
+                        help="Khung ảnh và truth.json của chuỗi v21 (Hình 7.6)")
+    parser.add_argument("--network", type=Path, default=Path("runs/rq3/network/summary.csv"), help="Hình 7.7")
     parser.add_argument("--output", type=Path, default=Path("docs/thesis/figures"))
     parser.add_argument("--diagrams", action="store_true", help="Chỉ dựng PNG cho các sơ đồ SVG trong <output>/src")
     parser.add_argument("--chrome", default=None, help="Chrome không giao diện (mặc định tìm bản của Playwright)")
@@ -191,6 +203,186 @@ def plot_flood_recall(table: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+SIM_NOTE = "Simulation"
+
+
+def plot_altitude(table: pd.DataFrame, path: Path) -> None:
+    """Hình 7.4: tỉ lệ bỏ sót theo độ cao, mô phỏng, 2 khung/giây, thanh sai số ±1 độ lệch chuẩn giữa các seed (Bảng 7.17)."""
+    if table["pipeline.confirm"].nunique() != 1 or table["n_seeds"].nunique() != 1:
+        raise ValueError("summary.csv có nhiều cách xác nhận hoặc số seed khác nhau, không biết vẽ dòng nào")
+    seeds = int(table["n_seeds"].iloc[0])
+    fig, ax = plt.subplots(figsize=(6.3, 3.6))
+    for code, name, color, marker, line in (("E1", "Base model", "#257de0", "o", "--"),
+                                            ("E2c", "Main model (fine-tuned)", "#00b894", "D", "-")):
+        rows = table[table["scenario.recall_model"] == code].sort_values("scenario.alt_m")
+        mean, sd = rows["missed_rate_mean"], rows["missed_rate_std"]
+        # Tỉ lệ nằm trong [0, 1]: cắt thanh ±1 SD ở hai biên cho khỏi vẽ tỉ lệ âm
+        err = [mean - (mean - sd).clip(lower=0), (mean + sd).clip(upper=1) - mean]
+        ax.errorbar(rows["scenario.alt_m"], mean, yerr=err, color=color,
+                    linestyle=line, linewidth=2, marker=marker, markersize=6, markeredgecolor="black",
+                    markeredgewidth=0.6, capsize=3, label=name, zorder=3)
+    ax.set_xticks(sorted(table["scenario.alt_m"].unique()))
+    ax.set_ylim(-0.03, 1.08)
+    ax.set_xlabel("Flight altitude (m)")
+    ax.set_ylabel("Miss rate (people never alerted)")
+    ax.text(0.01, 0.99, f"{SIM_NOTE}: 2 frames/s, {seeds} seeds; bars ±1 SD, cut at 0 and 1", transform=ax.transAxes,
+            va="top", fontsize=7.5, color="#555")
+    style(ax)
+    ax.legend(frameon=False, fontsize=8, loc="center right")
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+# Hình 7.5: bốn lần chạy trên chuỗi v21 của Bảng 7.19 và đoạn 10 khung/giây ngay dưới bảng
+CONFIRM_RUNS = [("geo", "Ground grouping", "2 frames/s"), ("bytetrack_t01", "ByteTrack", "2 frames/s"),
+                ("geo_10fps", "Ground grouping", "10 frames/s"), ("bytetrack_t01_10fps", "ByteTrack", "10 frames/s")]
+
+
+def confirm_table(root: Path) -> pd.DataFrame:
+    """Số người được báo, cảnh báo trùng và nhầm của từng lần chạy, đọc nguyên từ track_eval.json."""
+    import json
+
+    rows = []
+    for run, method, rate in CONFIRM_RUNS:
+        j = json.loads((root / run / "track_eval.json").read_text(encoding="utf-8"))
+        if j["people_alerted"] + j["duplicate_alerts"] + j["false_alerts"] != j["alerts"]:
+            raise ValueError(f"{run}: người được báo + trùng + nhầm khác tổng số cảnh báo")
+        rows.append({"run": run, "method": method, "rate": rate, **{k: j[k] for k in (
+            "people_eligible", "people_alerted", "alerts", "false_alerts", "duplicate_alerts")}})
+    return pd.DataFrame(rows)
+
+
+def plot_confirmation(table: pd.DataFrame, path: Path) -> None:
+    fig, ax = plt.subplots(figsize=(6.3, 3.3))
+    labels = [f"{r.method}\n{r.rate}" for r in table.itertuples()]
+    y = np.arange(len(table))[::-1].astype(float)
+    y[2:] -= 0.5  # tách hai nhóm nhịp khung
+    left = np.zeros(len(table))
+    for col, name, color, hatch in (("people_alerted", "first alert of a person", "#00b894", ""),
+                                    ("duplicate_alerts", "duplicate alert", "#f2a600", "//"),
+                                    ("false_alerts", "false alert", "#d4572a", "xx")):
+        ax.barh(y, table[col], left=left, height=0.62, color=color, hatch=hatch, edgecolor="black", linewidth=0.6,
+                label=name, zorder=3)
+        left += table[col].to_numpy()
+    for yy, r in zip(y, table.itertuples()):
+        ax.text(r.alerts + 1, yy, f"{r.alerts} alerts; {r.people_alerted} of {r.people_eligible} people",
+                va="center", fontsize=8)
+    ax.set_yticks(y, labels=labels, fontsize=8.5)
+    ax.set_xlim(0, table["alerts"].max() * 1.55)
+    ax.set_xlabel("Alerts on sequence v21 (main model, N = 3)")
+    style(ax)
+    ax.grid(axis="y", visible=False)
+    ax.legend(frameon=False, fontsize=7.5, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+def outage_label(value: object) -> str:
+    """"[[20, 35]]" → "outage 20–35 s"; trống → "no outage"."""
+    if not isinstance(value, str) or not value.strip():
+        return "no outage"
+    start, end = (int(v) for v in re.findall(r"\d+", value)[:2])
+    return f"outage {start}–{end} s"
+
+
+def plot_latency(table: pd.DataFrame, path: Path) -> None:
+    """Hình 7.7: độ trễ lớn nhất tới trạm, có và không thăm dò đường truyền (Bảng 7.22, đủ ba mức mất gói)."""
+    if table["n_seeds"].nunique() != 1:
+        raise ValueError("summary.csv có số seed khác nhau giữa các dòng")
+    seeds = int(table["n_seeds"].iloc[0])
+    table = table.assign(outage=table["pipeline.net_outage"].map(outage_label),
+                         probe=table["pipeline.link_probe_s"].notna())
+    order = [(loss, out) for loss in sorted(table["pipeline.net_loss"].unique())
+             for out in ("no outage", "outage 20–35 s", "outage 15–45 s")]
+    fig, ax = plt.subplots(figsize=(6.3, 3.7))
+    x = np.arange(len(order), dtype=float)
+    x += np.repeat(np.arange(len(order) // 3), 3) * 0.6  # khoảng trống giữa các mức mất gói
+    width = 0.38
+    for k, (probe, name, color, hatch) in enumerate(((False, "without probing", "#888888", "//"),
+                                                     (True, "with probing every 2 s", "#1f6fb2", ""))):
+        rows = [table[(table["pipeline.net_loss"] == loss) & (table["outage"] == out) & (table["probe"] == probe)]
+                for loss, out in order]
+        if any(len(r) != 1 for r in rows):
+            raise ValueError("summary.csv thiếu hoặc thừa dòng cho một tổ hợp mất gói, mất sóng, thăm dò")
+        mean = [float(r["delivery_delay_s_max_mean"].iloc[0]) for r in rows]
+        sd = [float(r["delivery_delay_s_max_std"].iloc[0]) for r in rows]
+        low = [min(m, d) for m, d in zip(mean, sd)]  # độ trễ không âm: cắt thanh ±1 SD ở 0
+        ax.bar(x + (k - 0.5) * width, mean, width, yerr=[low, sd], capsize=2, color=color, hatch=hatch, edgecolor="black",
+               linewidth=0.6, error_kw={"elinewidth": 0.8}, label=name, zorder=3)
+    ax.set_xticks(x, labels=[out.replace("outage ", "").replace("no outage", "none") for _, out in order], fontsize=7.5)
+    for g, loss in enumerate(sorted(table["pipeline.net_loss"].unique())):
+        ax.text(x[3 * g + 1], -0.13, f"packet loss {loss:g}", transform=ax.get_xaxis_transform(), ha="center",
+                fontsize=8.5, fontweight="bold")
+    ax.set_ylabel("Maximum alert latency (s)")
+    ax.text(0.01, 0.99, f"{SIM_NOTE}: 60 s flight, {seeds} seeds; bars ±1 SD, cut at 0. Ticks: link outage",
+            transform=ax.transAxes, va="top", fontsize=7.5, color="#555")
+    ax.set_ylim(0, max(table["delivery_delay_s_max_mean"] + table["delivery_delay_s_max_std"]) * 1.12)
+    style(ax)
+    ax.grid(axis="x", visible=False)
+    ax.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0.0, 0.93))
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+KIND_STYLE = {"dung": ("first alert of a person", "#00a383"), "lap": ("duplicate of an earlier alert", "#e09a00"),
+              "nham": ("false alert", "#d4572a")}
+
+
+def plot_alert_gallery(run: Path, video: Path, path: Path, n: int = 12) -> None:
+    """Hình 7.6: n cảnh báo đầu tiên theo thời gian trên video thật (SeaDronesSee-MOT v21, Apache 2.0), không chọn tay.
+
+    Ảnh cắt và cách phân loại (đúng, lặp, nhầm) dùng lại showcase.build: cùng luật với eval/track_confirm_eval.score,
+    nên tổng trên mọi cảnh báo khớp Bảng 7.19 (kiểm ở dưới, lệch thì dừng).
+    """
+    import json
+
+    import cv2
+
+    # Chạy dạng `python tools/thesis_figures.py` thì tools/ đứng đầu sys.path; gói showcase nằm ở gốc dự án.
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from eval.track_confirm_eval import read_jsonl
+    from showcase.build import classify_tracks, square_crop
+
+    truth = {int(k): v for k, v in json.loads((video / "truth.json").read_text(encoding="utf-8")).items()}
+    eval_json = json.loads((run / "track_eval.json").read_text(encoding="utf-8"))
+    conf = sorted(read_jsonl(run / "confirmations.jsonl"), key=lambda c: c["t"])
+    kinds = classify_tracks(conf, truth)
+    counts = {k: sum(1 for x, _ in kinds if x == k) for k in KIND_STYLE}
+    if (counts["dung"], counts["lap"], counts["nham"]) != (eval_json["people_alerted"], eval_json["duplicate_alerts"],
+                                                           eval_json["false_alerts"]):
+        raise ValueError(f"Phân loại {counts} khác track_eval.json")
+    frames = sorted((video / "frames").glob("*.jpg"))
+    first: dict[int, int] = {}
+    fig, axes = plt.subplots(2, n // 2, figsize=(6.3, 3.05))
+    for i, (ax, c, (kind, person)) in enumerate(zip(axes.flat, conf, kinds), start=1):
+        img = cv2.imread(str(frames[c["frame_id"]]))
+        x1, y1, x2, y2 = (int(v) for v in c["box_px"])
+        cv2.rectangle(img, (x1 - 6, y1 - 6), (x2 + 6, y2 + 6), (71, 194, 255), 2)
+        crop = cv2.cvtColor(square_crop(img, [x1, y1, x2, y2]), cv2.COLOR_BGR2RGB)
+        name, color = KIND_STYLE[kind]
+        ax.imshow(crop)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_edgecolor(color)
+            spine.set_linewidth(3)
+        if person is not None and kind == "dung":
+            first[person] = i
+        label = {"dung": "first", "lap": f"dup. of {first.get(person, '?')}", "nham": "false"}[kind]
+        ax.set_title(f"{i} · {c['t']:.1f} s", fontsize=7, pad=2)
+        ax.set_xlabel(label, fontsize=7, color=color, fontweight="bold", labelpad=2)
+    handles = [plt.Line2D([], [], color=color, linewidth=4, label=name) for name, color in KIND_STYLE.values()]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, -0.01))
+    fig.tight_layout(rect=(0, 0.07, 1, 1), w_pad=0.4, h_pad=1.4)
+    fig.savefig(path, dpi=250)
+    plt.close(fig)
+
+
 def main() -> int:
     args = parse_args_with_config(build_parser())
     args.output.mkdir(parents=True, exist_ok=True)
@@ -206,6 +398,10 @@ def main() -> int:
         raise SystemExit(f"Không có dòng nào của tập {args.pareto_dataset} trong {args.pareto}")
     plot_pareto(pareto, args.output / "fig7_3_pareto.png")
     plot_flood_recall(flood_recall_table(args.flood), args.output / "fig7_2_flood_recall.png")
+    plot_altitude(pd.read_csv(args.altitude), args.output / "fig7_4_altitude.png")
+    plot_confirmation(confirm_table(args.confirm_runs), args.output / "fig7_5_confirmation.png")
+    plot_alert_gallery(args.confirm_runs / "geo", args.gallery_video, args.output / "fig7_6_alerts.png")
+    plot_latency(pd.read_csv(args.network), args.output / "fig7_7_latency.png")
     print(f"Đã vẽ hình vào {args.output}")
     return 0
 

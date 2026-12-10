@@ -113,6 +113,7 @@ Cập nhật 7/11/2026.
 | Người đi cứu không biết đi đâu trước | Vị trí thuyền, khoảng cách, hướng, thứ tự đi cứu, GPX (TECHNICAL 12.7) | Thứ tự đi cứu tính theo đường thẳng; nếu có bản đồ đường thuỷ hay vật cản thì tính đường đi thật |
 | Khó trả lời "nếu… thì sao" tại buổi bảo vệ | Sân thử mô phỏng trong console (TECHNICAL 11.4) | Cho sân thử chạy nhiều seed và vẽ khoảng tin cậy khi có thời gian |
 | Đoạn video thật có drone gần như đứng yên | Chuyến quét mô phỏng có ảnh tổng hợp (`hotay_quet`) | Đoạn SDS di chuyển thật khi `--use-pitch` đủ tin cậy (mục 3.6) |
+| Sự cố đã đóng vẫn nhận cảnh báo mới (phát hiện 11/12 khi viết thiết kế chi tiết của quyển, mã đã khoá): `choose_incident` chỉ xét khoảng cách và thời gian, không xét trạng thái; cảnh báo mới trong 5 m, 300 s của sự cố đã đóng gắn vào sự cố đó, sự cố vẫn đóng, người vận hành không được nhắc | Ghi thành giới hạn (quyển mục 3.5.3, 8.3); sửa câu "còn mở" ở quyển mục 4.7.3 và TECHNICAL | Sau bảo vệ: chỉ gộp vào sự cố đang mở, hoặc mở lại sự cố khi có cảnh báo mới; chấm lại bằng `eval/incident_merge_eval.py` |
 | Ô bản đồ chỉ có cho vùng đã xem | Giữ ô đã xem trên đĩa (TECHNICAL 12.5) | Nguồn ô có giấy phép dùng ngoại tuyến cho triển khai thật |
 
 ## 5. Quy trình đo

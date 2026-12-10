@@ -1,12 +1,12 @@
 # Copyright Acknowledgements
 
-> **Draft note (remove in the final document).** Written 4/12/2026, following the template's optional "Copyright Acknowledgements" section after the appendices. Licences were read on 4/12/2026 from the source of each item: the Kaggle pages of the datasets, the SeaDronesSee README, the VisDrone README (no licence stated), the Esri map services (`copyrightText`), the installed Ultralytics package metadata and the bundled Leaflet `LICENSE`. The AFO licence was checked on 6/12/2026 on the three pages of the dataset author (Kaggle, Hugging Face and the AFO benchmark repository on GitHub): all state CC BY-NC-SA 3.0; the Kaggle metadata field alone says the IGO variant, with the same terms. If Figure 7.4 (flood frames, decision #12) is added, its sources must be listed here.
+> **Draft note (remove in the final document).** Written 4/12/2026, following the template's optional "Copyright Acknowledgements" section after the appendices. Licences were read on 4/12/2026 from the source of each item: the Kaggle pages of the datasets, the SeaDronesSee README, the VisDrone README (no licence stated), the Esri map services (`copyrightText`), the installed Ultralytics package metadata and the bundled Leaflet `LICENSE`. The AFO licence was checked on 6/12/2026 on the three pages of the dataset author (Kaggle, Hugging Face and the AFO benchmark repository on GitHub): all state CC BY-NC-SA 3.0; the Kaggle metadata field alone says the IGO variant, with the same terms. The figure with flood frames was dropped on 11/12/2026 (decision #12); if it is ever added, its sources must be listed here.
 
 **Flood test set.** The 188 frames of the flood test set (Chapter 6, Section 6.2.2) were extracted from videos published online (YouTube and online news). The copyright of these videos remains with their owners. The frames were used only to evaluate the models in this research and are not redistributed; only the labels and the list of sources are released. No flood frame is reproduced in this document.
 
-**Map imagery in screenshots.** Figures 5.1, 7.5 and 7.6 are screenshots of the ground station developed in this thesis. The satellite map layer shown in them comes from the Esri World Imagery service. Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community.
+**Map imagery in screenshots.** Figures 5.1, 7.8 and 7.9 are screenshots of the ground station developed in this thesis. The satellite map layer shown in them comes from the Esri World Imagery service. Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community.
 
-**Datasets.** The following datasets were used for training or evaluation under the terms published by their providers. No image from them is reproduced in this document.
+**Datasets.** The following datasets were used for training or evaluation under the terms published by their providers. The only images reproduced from them are the crops of Figure 7.6, taken from frames of SeaDronesSee-MOT (sampled version) under its Apache 2.0 licence; no image from the other datasets is reproduced in this document.
 
 | Dataset | Use in this thesis | Terms as published |
 |---|---|---|

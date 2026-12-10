@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="700" viewBox="0 0 1400 700" font-family="Arial, Helvetica, sans-serif">
+  <!-- Hình 3.6: sơ đồ triển khai (chương 3, mục 3.5). Theo docker/ground.Dockerfile, compose.yaml, configs/edge.yaml, pyproject.toml. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <style>
+      .node { fill: #f4f6f8; stroke: #333; stroke-width: 1.8; }
+      .nodex { fill: #fdeee8; stroke: #c4471c; stroke-width: 2; }
+      .art { fill: #fff; stroke: #222; stroke-width: 1.4; }
+      .k { font-size: 13px; fill: #555; }
+      .h { font-size: 18px; font-weight: bold; fill: #111; }
+      .b { font-size: 14.5px; font-weight: bold; fill: #111; }
+      .t { font-size: 13.5px; fill: #333; }
+      .link { stroke: #222; stroke-width: 2; fill: none; marker-end: url(#a); }
+      .weak { stroke: #c4471c; stroke-width: 2.4; fill: none; stroke-dasharray: 10 6; marker-end: url(#a); }
+      .ll { font-size: 14px; fill: #c4471c; font-weight: bold; }
+      .lt { font-size: 13px; fill: #333; }
+      .warn { font-size: 13px; fill: #c4471c; font-style: italic; }
+    </style>
+  </defs>
+  <rect width="1400" height="700" fill="#fff"/>
+
+  <!-- UAV -->
+  <rect class="nodex" x="20" y="20" width="520" height="420" rx="6"/>
+  <text class="k" x="38" y="46">«device»</text>
+  <text class="h" x="38" y="70">UAV: NVIDIA Jetson (target)</text>
+  <text class="warn" x="38" y="92">not run on a real device in this work; timing estimated</text>
+
+  <rect class="art" x="40" y="108" width="480" height="140" rx="4"/>
+  <text class="k" x="54" y="130">«execution environment» Python, install group edge</text>
+  <text class="b" x="54" y="154">edge/main.py (sampling → detection → geolocation</text>
+  <text class="b" x="54" y="174">→ confirmation → delivery)</text>
+  <text class="t" x="54" y="198">configs/edge.yaml: tiles 640 px, 20% overlap, 2 frames/s,</text>
+  <text class="t" x="54" y="216">ground-plane confirmation, GPU resizing, link probing 2 s</text>
+  <text class="t" x="54" y="236">PyTorch: vendor build for Jetson, installed first</text>
+
+  <rect class="art" x="40" y="262" width="230" height="78" rx="4"/>
+  <text class="k" x="52" y="282">«artifact»</text>
+  <text class="b" x="52" y="304">TensorRT FP16 engine</text>
+  <text class="t" x="52" y="324">built on the device itself</text>
+  <rect class="art" x="290" y="262" width="230" height="78" rx="4"/>
+  <text class="k" x="302" y="282">«artifact»</text>
+  <text class="b" x="302" y="304">outbox (SQLite)</text>
+  <text class="t" x="302" y="324">alerts kept until acked</text>
+  <rect class="art" x="40" y="352" width="480" height="70" rx="4"/>
+  <text class="k" x="52" y="372">«artifact»</text>
+  <text class="b" x="52" y="392">JSONL logs per stage, run provenance file</text>
+  <text class="t" x="52" y="411">metrics are computed from these afterwards</text>
+
+  <!-- Camera -->
+  <rect class="node" x="20" y="480" width="520" height="90" rx="6"/>
+  <text class="k" x="38" y="504">«device»</text>
+  <text class="h" x="38" y="528">Camera and flight controller</text>
+  <text class="t" x="38" y="552">4K video; telemetry as CSV or DJI .SRT (GPS, altitude, heading, gimbal)</text>
+  <line class="link" x1="280" y1="480" x2="280" y2="444"/>
+
+  <!-- Ground station -->
+  <rect class="node" x="760" y="20" width="620" height="420" rx="6"/>
+  <text class="k" x="778" y="46">«device»</text>
+  <text class="h" x="778" y="70">Ground station: laptop, no internet needed</text>
+
+  <rect class="art" x="780" y="88" width="580" height="210" rx="4"/>
+  <text class="k" x="794" y="110">«container» Docker image floodeye-ground (python:3.13-slim)</text>
+  <text class="t" x="794" y="130">install group ground: no PyTorch, no OpenCV</text>
+  <rect class="art" x="794" y="142" width="260" height="70" rx="4"/>
+  <text class="b" x="806" y="166">uvicorn + FastAPI</text>
+  <text class="t" x="806" y="186">ground/app.py, port 8000</text>
+  <text class="t" x="806" y="204">incidents.py, priority.py</text>
+  <rect class="art" x="1070" y="142" width="276" height="70" rx="4"/>
+  <text class="b" x="1082" y="166">ground.sqlite</text>
+  <text class="t" x="1082" y="186">alerts, incidents, crops</text>
+  <text class="t" x="1082" y="204">volume runs/ground → /data</text>
+  <rect class="art" x="794" y="222" width="552" height="62" rx="4"/>
+  <text class="b" x="806" y="246">Map tile cache and bundled map library</text>
+  <text class="t" x="806" y="268">tiles viewed once are kept on disk; the page loads nothing from the internet</text>
+
+  <rect class="art" x="780" y="312" width="580" height="110" rx="4"/>
+  <text class="k" x="794" y="334">«execution environment» web browser</text>
+  <text class="b" x="794" y="358">Dispatch screen (ground/map.html)</text>
+  <text class="t" x="794" y="380">map, UAV cards, incident list with crops and reasons;</text>
+  <text class="t" x="794" y="400">updates pushed by Server-Sent Events (/api/stream)</text>
+  <line class="link" x1="1070" y1="312" x2="1070" y2="302"/>
+
+  <!-- Đường truyền -->
+  <path class="weak" d="M540,200 L756,200"/>
+  <text class="ll" x="560" y="160">unreliable radio link</text>
+  <text class="lt" x="560" y="182">HTTP POST, JSON</text>
+  <text class="lt" x="560" y="224">/api/alerts</text>
+  <text class="lt" x="560" y="242">/api/alerts/{id}/crop</text>
+  <text class="lt" x="560" y="260">/api/uav/state</text>
+  <text class="lt" x="560" y="284">reply: 200 {ack: msg_id}</text>
+
+  <!-- Đội cứu hộ -->
+  <rect class="node" x="760" y="480" width="300" height="190" rx="6"/>
+  <text class="k" x="778" y="504">«device»</text>
+  <text class="h" x="778" y="528">Rescue team</text>
+  <text class="t" x="778" y="554">handheld GPS: GPX file of</text>
+  <text class="t" x="778" y="572">open incidents</text>
+  <text class="t" x="778" y="598">phone: coordinates copied</text>
+  <text class="t" x="778" y="616">by the operator</text>
+  <line class="link" x1="910" y1="440" x2="910" y2="476"/>
+  <text class="lt" x="920" y="465">/api/incidents.gpx</text>
+
+  <!-- Nghiên cứu -->
+  <rect class="node" x="1080" y="480" width="300" height="190" rx="6"/>
+  <text class="k" x="1098" y="504">«device»</text>
+  <text class="h" x="1098" y="528">Research environment</text>
+  <text class="t" x="1098" y="554">Kaggle T4: fine-tuning and</text>
+  <text class="t" x="1098" y="572">speed measurement at a fixed</text>
+  <text class="t" x="1098" y="590">commit; workstation: replay,</text>
+  <text class="t" x="1098" y="608">simulators, evaluation; Docker</text>
+  <text class="t" x="1098" y="626">image dev (CPU)</text>
+</svg>

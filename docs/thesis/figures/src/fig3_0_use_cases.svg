@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" font-family="Arial, Helvetica, sans-serif">
+  <!-- Hình 3.1: sơ đồ use case (chương 3, mục 3.1). Dựng PNG: tools/thesis_figures.py (sơ đồ) -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c4471c"/>
+    </marker>
+    <style>
+      .sys { fill: #f4f6f8; stroke: #555; stroke-width: 1.5; }
+      .uc { fill: #fff; stroke: #222; stroke-width: 1.6; }
+      .ucx { fill: #fdeee8; stroke: #c4471c; stroke-width: 1.8; }
+      .title { font-size: 22px; font-weight: bold; fill: #111; }
+      .t { font-size: 15px; fill: #222; text-anchor: middle; }
+      .id { font-size: 13px; font-weight: bold; fill: #c4471c; text-anchor: middle; }
+      .actor { font-size: 16px; font-weight: bold; fill: #111; text-anchor: middle; }
+      .sub { font-size: 13px; fill: #555; text-anchor: middle; }
+      .ln { stroke: #222; stroke-width: 1.4; fill: none; }
+      .inc { stroke: #c4471c; stroke-width: 1.8; fill: none; stroke-dasharray: 8 5; marker-end: url(#a); }
+      .lbl { font-size: 13px; fill: #c4471c; font-style: italic; }
+      .fig { stroke: #222; stroke-width: 2; fill: none; }
+    </style>
+    <g id="stick">
+      <circle class="fig" cx="0" cy="-48" r="13"/>
+      <line class="fig" x1="0" y1="-35" x2="0" y2="5"/>
+      <line class="fig" x1="-22" y1="-22" x2="22" y2="-22"/>
+      <line class="fig" x1="0" y1="5" x2="-17" y2="36"/>
+      <line class="fig" x1="0" y1="5" x2="17" y2="36"/>
+    </g>
+  </defs>
+  <rect width="1400" height="760" fill="#fff"/>
+
+  <rect class="sys" x="250" y="20" width="900" height="720" rx="12"/>
+  <text class="title" x="1130" y="722" text-anchor="end">FloodEye</text>
+
+  <!-- Tác nhân -->
+  <g>
+    <rect x="45" y="150" width="150" height="80" rx="8" fill="#fff" stroke="#222" stroke-width="2"/>
+    <text class="sub" x="120" y="178">«system»</text>
+    <text class="actor" x="120" y="202">UAV</text>
+    <text class="sub" x="120" y="221">on-board software</text>
+  </g>
+  <use href="#stick" x="120" y="590"/>
+  <text class="actor" x="120" y="655">Researcher</text>
+  <use href="#stick" x="1275" y="190"/>
+  <text class="actor" x="1275" y="118">Ground operator</text>
+  <use href="#stick" x="1275" y="560"/>
+  <text class="actor" x="1275" y="625">Rescue team</text>
+
+  <!-- Use case -->
+  <ellipse class="ucx" cx="470" cy="115" rx="175" ry="44"/>
+  <text class="id" x="470" y="102">UC1</text>
+  <text class="t" x="470" y="122">Detect, geolocate and</text>
+  <text class="t" x="470" y="140">confirm people</text>
+
+  <ellipse class="ucx" cx="470" cy="245" rx="175" ry="44"/>
+  <text class="id" x="470" y="232">UC1</text>
+  <text class="t" x="470" y="252">Send one alert per person</text>
+  <text class="t" x="470" y="270">(coordinates, then crop)</text>
+
+  <ellipse class="uc" cx="470" cy="385" rx="175" ry="44"/>
+  <text class="t" x="470" y="380">Store and forward</text>
+  <text class="t" x="470" y="398">during link outages</text>
+
+  <ellipse class="uc" cx="930" cy="115" rx="190" ry="44"/>
+  <text class="id" x="930" y="102">UC4</text>
+  <text class="t" x="930" y="122">Merge alerts from one or</text>
+  <text class="t" x="930" y="140">several UAVs into incidents</text>
+
+  <ellipse class="ucx" cx="930" cy="245" rx="190" ry="44"/>
+  <text class="id" x="930" y="232">UC2</text>
+  <text class="t" x="930" y="252">Monitor incidents on the map</text>
+  <text class="t" x="930" y="270">(crop, search area, priority)</text>
+
+  <ellipse class="uc" cx="930" cy="385" rx="190" ry="44"/>
+  <text class="id" x="930" y="372">UC2</text>
+  <text class="t" x="930" y="392">Tag, close and reopen</text>
+  <text class="t" x="930" y="410">an incident</text>
+
+  <ellipse class="uc" cx="930" cy="540" rx="190" ry="44"/>
+  <text class="id" x="930" y="527">UC3</text>
+  <text class="t" x="930" y="547">Plan the visiting order,</text>
+  <text class="t" x="930" y="565">export open incidents (GPX)</text>
+
+  <ellipse class="uc" cx="470" cy="560" rx="175" ry="44"/>
+  <text class="id" x="470" y="547">UC5</text>
+  <text class="t" x="470" y="567">Replay a flight (saved detections,</text>
+  <text class="t" x="470" y="585">simulated flight, network, device)</text>
+
+  <ellipse class="uc" cx="470" cy="680" rx="175" ry="40"/>
+  <text class="id" x="470" y="670">UC5</text>
+  <text class="t" x="470" y="690">Compute metrics from the logs</text>
+
+  <!-- Liên kết tác nhân -->
+  <line class="ln" x1="195" y1="180" x2="298" y2="125"/>
+  <line class="ln" x1="195" y1="200" x2="298" y2="240"/>
+  <path class="ln" d="M150,150 C200,10 640,20 750,100"/>
+  <line class="ln" x1="145" y1="570" x2="296" y2="560"/>
+  <line class="ln" x1="140" y1="600" x2="310" y2="672"/>
+  <line class="ln" x1="1250" y1="160" x2="1118" y2="125"/>
+  <line class="ln" x1="1250" y1="175" x2="1120" y2="240"/>
+  <line class="ln" x1="1250" y1="190" x2="1110" y2="375"/>
+  <line class="ln" x1="1250" y1="200" x2="1100" y2="525"/>
+  <line class="ln" x1="1250" y1="540" x2="1120" y2="545"/>
+
+  <!-- include -->
+  <line class="inc" x1="470" y1="289" x2="470" y2="339"/>
+  <text class="lbl" x="482" y="320">«include»</text>
+</svg>

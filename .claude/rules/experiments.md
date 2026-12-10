@@ -9,7 +9,7 @@ paths:
 
 # Thí nghiệm và đánh giá
 
-Kế hoạch thí nghiệm ở mục 4 của `docs/ROADMAP.md`; cách đo ở mục 5 của `docs/TECHNICAL.md`.
+Kế hoạch thí nghiệm ở mục 4 của `docs/ROADMAP.md`; cách đo ở mục 5 của `docs/TECHNICAL.md`. Mọi thí nghiệm E0–E6 và tập lũ đã chấm xong, mã đã khoá từ 29/11 (`.claude/rules/pipeline.md`): chỉ thêm cấu hình mới, không sửa script trong `scripts/`, `eval/`, `training/`.
 
 ## Quy ước đo (mục 8.5 của đề cương)
 
@@ -34,7 +34,7 @@ Kế hoạch thí nghiệm ở mục 4 của `docs/ROADMAP.md`; cách đo ở m�
 
 - Chỉ chạy mô hình sau khi khoá (`docs/LABELING.md` mục 8), qua `scripts/eval_flood.sh`; script dừng nếu nhãn khác `MANIFEST.sha256`.
 - Mỗi cấu hình cuối chạy một lần. Mọi tham số (conf, `--target-person-px`, N, bán kính) chọn trên tập khác rồi mới đưa vào cấu hình `*_flood.yaml`.
-- Ảnh trình bày (slide, demo) lấy bằng `tools/demo_panels.py` theo ba quy tắc `nho_nhat`, `tieu_bieu`, `loi`, ghi trước khi khoá (`docs/DEMO_BAO_VE.md`). Không đổi quy tắc sau khi đã xem kết quả; khung chỉ định thêm (`--image`) phải ghi lý do trong tài liệu.
+- Ảnh và video trình bày (slide, demo) chọn theo quy tắc cố định: chi tiết ở `.claude/rules/demo.md`.
 
 ## Đo thời gian
 
@@ -53,7 +53,7 @@ Kế hoạch thí nghiệm ở mục 4 của `docs/ROADMAP.md`; cách đo ở m�
 - Số trong bảng chép từ CSV trong `runs/` (`eval_by_size.csv`, `compare.csv`, `recall_by_pixels.csv`…), ba chữ số thập phân, dấu phẩy. Hiệu số và tỉ lệ cũng đọc từ CSV, không tự tính rồi làm tròn.
 - Khi một kết quả mới làm đổi kết luận của file cũ, thêm một dòng trỏ sang file mới trong file cũ thay vì sửa số cũ.
 - Ghi rõ file cấu hình nào sinh ra bảng nào.
-- Quyển luận văn tiếng Anh (`docs/thesis/`) chép số từ `docs/results/` với dấu chấm thập phân, không làm tròn lại; chạy `tools/check_thesis_numbers.py` sau mỗi lần sửa chương. Kết quả mới thì cập nhật cả nháp tiếng Việt (`docs/luan_van/`) lẫn chương tiếng Anh tương ứng (chương 7 cho kết quả, `KE_HOACH_QUYEN.md` mục 1 cho ánh xạ).
+- Số đưa vào quyển luận văn tiếng Anh theo `.claude/rules/thesis.md`.
 
 ## Huấn luyện
 

@@ -33,6 +33,7 @@ Every number in Chapters 6 and 7 is read from a file under `runs/`, written by o
 | 7.22 | `rq3_network.md` | B.7 |
 | 7.23 | `rq3_burst.md` | B.7 |
 | 7.24 | `alert_memory.md` | B.8 |
+| 7.25, 7.26 | — (summary of Chapters 5 and 7, no new measurement) | — |
 
 ## B.2 Person Size by Altitude
 

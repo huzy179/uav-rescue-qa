@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="690" viewBox="0 0 1400 690" font-family="Arial, Helvetica, sans-serif">
-  <!-- Hình 3.1: kiến trúc hai phía (chương 3, mục 3.4). Dựng PNG: tools/thesis_figures.py (sơ đồ) -->
+  <!-- Hình 3.2: kiến trúc hai phía (chương 3, mục 3.4). Dựng PNG: tools/thesis_figures.py (sơ đồ) -->
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#222"/>

@@ -1,6 +1,6 @@
 # Chapter 7. Results and Discussion
 
-> **Draft note (remove in the final document).** English version of `docs/luan_van/chuong5.md` (24/11/2026), after the flood test set was locked and evaluated (`docs/results/flood.md`). Every number is copied from `docs/results/` (each table names its source file), which in turn copies from CSV files in `runs/`. Results labelled **Preliminary** or **Simulation** keep that label. Tables are numbered consecutively in this chapter (the Vietnamese draft used provisional numbers). Figures 7.1, 7.3, 7.5 and 7.6 were inserted on 26/11/2026 and Figure 7.2 on 5/12/2026 (drawn by the thesis figure tool from the flood evaluation CSV files); Figure 7.4 (flood frames) waits for decision #12.
+> **Draft note (remove in the final document).** English version of `docs/luan_van/chuong5.md` (24/11/2026), after the flood test set was locked and evaluated (`docs/results/flood.md`). Every number is copied from `docs/results/` (each table names its source file), which in turn copies from CSV files in `runs/`. Results labelled **Preliminary** or **Simulation** keep that label. Tables are numbered consecutively in this chapter (the Vietnamese draft used provisional numbers). Figures 7.1 and 7.3 and the two dispatch screenshots were inserted on 26/11/2026, Figure 7.2 on 5/12/2026 (drawn by the thesis figure tool from the flood evaluation CSV files). Figures 7.4–7.7 (altitude, confirmation, alert gallery, latency) were added on 11/12/2026, drawn by the same tool from `runs/rq3/altitude/summary.csv`, the `track_eval.json` files of sequence v21, `runs/sds/val-m100-DJI_0001-v21/geo/confirmations.jsonl` with the sequence frames, and `runs/rq3/network/summary.csv`. The flood-frames figure was dropped on 11/12/2026 for the submitted version (decision #12: flood frames are copyrighted; they are shown only at the defence); the dispatch screenshots are Figures 7.8 and 7.9.
 
 This chapter reports the results for the three research questions. Each sub-question (Table 1.2) has its own subsection: the table, what it shows, and its limitations. Data, metrics and experiment codes were defined in Chapter 6 and are repeated here only where needed to read a table correctly.
 
@@ -333,7 +333,7 @@ One shared assumption must be kept in mind when reading this section: in the sim
 
 ### 7.3.1 How Many Frames per Second Are Enough (RQ3a)
 
-**Altitude and person size.** Flying higher makes people smaller and harder to see in each frame, but keeps them in view longer, so they are seen more often. Table 7.17 shows that with the main model the second effect wins.
+**Altitude and person size.** Flying higher makes people smaller and harder to see in each frame, but keeps them in view longer, so they are seen more often. Table 7.17 and Figure 7.4 show that with the main model the second effect wins.
 
 **Table 7.17.** Miss rate by altitude, 2 frames per second, recall by person size (`rq3_altitude.md`). **Simulation.**
 
@@ -347,6 +347,8 @@ One shared assumption must be kept in mind when reading this section: in the sim
 | 200 m | 0.900 | 0.000 |
 
 This does not contradict the per-frame limit of Section 7.1.4: a person missed in most frames can still be confirmed when seen in many. The zeros at 160–200 m rest on frames being independent and on a recall curve measured on SeaDronesSee, so they are not evidence that such altitudes are safe. The base model is unusable at high altitude (miss rate 0.900 or more from 160 m). The main model misses no one from 80 m to 200 m, but **does badly when flying low**: at 30 m a person stays in only a few frames yet must still be seen 3 times.
+
+![**Figure 7.4.** Miss rate by altitude in simulation. Share of people who never receive an alert, at 2 processed frames per second with the detector's recall taken from the person-size curves of the base and main models (Table 7.17); points are means over 3 seeds and bars ±1 standard deviation, cut at 0 and 1. The main model misses no one from 80 m upwards; flying low is its weak point.](figures/fig7_4_altitude.png){width=100%}
 
 **Altitude-dependent rate.** Instead of a fixed 2 frames per second, the rate is computed so that each person is seen a set number of times (`min_views`): the rate equals the number of views times the speed divided by the footprint length, clamped to a ceiling. Table 7.18 compares this with fixed rates. Its flights are generated at 8 frames per second instead of 2, so the random draws differ from those of Table 7.17 and the fixed-rate values are not identical (50 m: 0.067 versus 0.033).
 
@@ -383,9 +385,13 @@ Confirmation sends an alert only after a person has been seen N = 3 times. Two w
 
 (ByteTrack with track creation threshold 0.1; threshold 0.25 gives the same number of people alerted.)
 
-On the most crowded sequence (v21), grouping on ground coordinates confirms 12 of 19 people, ByteTrack only 2. **The low frame rate explains most of this**: at 2 frames per second, the IoU between the true boxes of the same person in two consecutive processed frames has a median of 0.46 (v21), 0.53 (v5) and only 0.05 (v13), versus 0.93, 0.94 and 0.84 at 30 frames per second. UAV drift, slight rotation, moving swimmers and small boxes keep overlap low even when the UAV is almost hovering; together with low per-frame recall, ByteTrack creates a new track in almost every frame (v21: 314 matches, 299 distinct IDs). Re-run at 10 frames per second, ByteTrack works again: it alerts 12 of 26 people and geo 13 of 26, but geo raises 44 false alerts out of 78 and ByteTrack only 2 out of 39. At the higher rate, with N and the window unchanged, ByteTrack is therefore clearly preferable on this sequence; the advantage of geo is specific to low rates. On v5 the two methods alert the same people at 2 frames per second.
+On the most crowded sequence (v21), grouping on ground coordinates confirms 12 of 19 people, ByteTrack only 2. **The low frame rate explains most of this**: at 2 frames per second, the IoU between the true boxes of the same person in two consecutive processed frames has a median of 0.46 (v21), 0.53 (v5) and only 0.05 (v13), versus 0.93, 0.94 and 0.84 at 30 frames per second. UAV drift, slight rotation, moving swimmers and small boxes keep overlap low even when the UAV is almost hovering; together with low per-frame recall, ByteTrack creates a new track in almost every frame (v21: 314 matches, 299 distinct IDs). Re-run at 10 frames per second, ByteTrack works again: it alerts 12 of 26 people and geo 13 of 26, but geo raises 44 false alerts out of 78 and ByteTrack only 2 out of 39 (Figure 7.5). At the higher rate, with N and the window unchanged, ByteTrack is therefore clearly preferable on this sequence; the advantage of geo is specific to low rates. On v5 the two methods alert the same people at 2 frames per second.
 
-The price of geo is **duplicate and false alerts**: one person is split into several clusters when real GPS drifts, and fixed objects detected repeatedly become alerts. Section 7.3.5 deals with duplicates.
+![**Figure 7.5.** Alerts on the real sequence v21, by kind. Each bar splits the alerts of one run into the first alert of each eligible person, duplicate alerts for a person already alerted, and false alerts that match no labelled person (IoU 0.3 or centre inside the box). A person is eligible when labelled in at least 3 processed frames, so the number of eligible people rises from 19 to 26 at 10 frames per second. Main model, N = 3, ByteTrack with track creation threshold 0.1 (Table 7.19).](figures/fig7_5_confirmation.png){width=100%}
+
+The price of geo is **duplicate and false alerts**: one person is split into several clusters when real GPS drifts, and fixed objects detected repeatedly become alerts. Section 7.3.5 deals with duplicates. Figure 7.6 shows what an operator would receive: the first 12 alerts of the geo run at 2 frames per second, in time order, without selection.
+
+![**Figure 7.6.** The first 12 alerts on the real sequence v21, in time order. Grouping on ground coordinates, main model, 2 frames per second, N = 3. Each tile is a square crop around the confirmed box (yellow) in the frame where the alert was raised; the title gives the alert number and its time from the start of the sequence. The border shows the kind under the rule of Figure 7.5: first alert of a labelled person, duplicate of an earlier alert for the same person, or false alert matching no labelled person. In this window every false alert is a box on a boat. Frames from SeaDronesSee-MOT (Apache 2.0).](figures/fig7_6_alerts.png){width=100%}
 
 **Why telemetry-based motion compensation is not enough.** One might expect that shifting the previous frame's boxes by the motion computed from telemetry would save ByteTrack. The simulation in Table 7.20 shows that this breaks under GPS noise, and shows the mechanism: the error of the shift equals **the difference in GPS noise between two frames**, so the faster GPS jumps (small correlation time τ), the more people are missed.
 
@@ -429,7 +435,7 @@ Limitations: people are stationary, the camera looks straight down, and the simu
 
 ### 7.3.4 Link Outages and Alert Latency (RQ3d)
 
-Alerts are written to disk before being sent and resent with a waiting time that doubles after each failure, up to 30 s (Section 4.7.1). The thesis adds **link probing**: when packets are waiting and nothing has been sent for 2 s, the oldest pending position packet is tried; if it goes through, all pending packets are sent at once. Table 7.22 compares with and without probing.
+Alerts are written to disk before being sent and resent with a waiting time that doubles after each failure, up to 30 s (Section 4.7.1). The thesis adds **link probing**: when packets are waiting and nothing has been sent for 2 s, the oldest pending position packet is tried; if it goes through, all pending packets are sent at once. Table 7.22 and Figure 7.7 compare with and without probing.
 
 **Table 7.22.** Alert latency to the ground station (`rq3_network.md`). **Simulation.**
 
@@ -446,6 +452,8 @@ Alerts are written to disk before being sent and resent with a waiting time that
 | 0.5 | 15–45 s | yes | 9.000 | 29.167 | 0.000 |
 
 **With probing no alert is lost**, even with half the packets lost plus a 30 s outage; without probing one cell loses 0.033 (one alert in three scenarios did not reach the station within 60 s of resending). **Without a long outage the median latency is small and the maximum is the problem**; with a 30 s outage the median itself is 5.917–10.583 s. With a doubling waiting time, a packet that fails just before the link returns can wait almost 30 s more. Probing removes that unnecessary wait (packet loss 0.5: maximum latency 41.167 s down to 8.333 s) at almost no extra data (2.647 versus 2.629 KB per alert with a 20–35 s outage), because each probe is a single position packet. Probing does not lower every figure: with packet loss 0.5 the median rises from 0.250 to 1.167 s without an outage and from 3.000 to 3.417 s with the 20–35 s outage. The remaining delay with probing is mainly the outage itself: an alert created during an outage cannot reach the station before the link returns.
+
+![**Figure 7.7.** Maximum alert latency with and without link probing in simulation. Latency is the time from creating an alert to the station's acknowledgement of its coordinates; each bar is the mean over 3 seeds of the largest latency in a 60 s flight, with ±1 standard deviation cut at 0. The figure includes the packet-loss level 0.2 that Table 7.22 leaves out. Probing never makes the maximum worse, and helps most when packets are lost often.](figures/fig7_7_latency.png){width=100%}
 
 **Burst loss.** Table 7.22 assumes each send fails independently. Real weak links usually last, so burst loss was also simulated with the Gilbert–Elliott model [@gilbert1960burst; @elliott1963burst] (the link switches between a good and a bad state, losing every packet in the bad state) and compared with scattered loss at **the same average loss rate** (Table 7.23; 120 s flights and 5 seeds, so not directly comparable with Table 7.22).
 
@@ -466,7 +474,7 @@ Limitations: no real network measurements were available to choose burst lengths
 Geo produces duplicate alerts (Table 7.19). Two ways of reducing duplicates were compared on the three real sequences:
 
 - **Dropping on the edge device**: a new alert within 3 m of an alert sent in the last 60 s is not sent. This reduces duplicates (v21: 12 to 7) but **loses people**: v21 has 10 instead of 12 people alerted, because swimmers close together are treated as one (`alert_memory.md`).
-- **Merging at the ground station**: every alert is still sent, and the station attaches each alert to the nearest open incident. No alert is dropped; an operator opening an incident still sees each alert and its crop.
+- **Merging at the ground station**: every alert is still sent, and the station attaches each alert to the nearest incident within reach. No alert is dropped; an operator opening an incident still sees each alert and its crop.
 
 **Table 7.24.** Merging geo alerts into incidents at the ground station, by merging radius (`alert_memory.md`).
 
@@ -502,7 +510,7 @@ The other side of the argument must also be stated: the system depends on the qu
 
 The illustrative frames are chosen by three rules fixed before the lock (`tools/demo_panels.py`; Section 5.6), comparing the base model with the main model: the frame with the most small people (`thainguyen_002160`, 69 people all below 16 px: the base model finds 11, the main model 27 but adds 42 false alarms versus 7), a typical frame (`nidarx_000300`) and the frame with the most errors (`nidarx_000600`, 67 people: the base model finds 7, the main model 19) (`runs/demo/flood_panels/picks.csv`).
 
-**Figure 7.4.** [FIGURE: PENDING DECISION #12, flood frames are copyrighted] The three frames chosen by the fixed rules, base model and main model side by side.
+The three frames are not reproduced in this document, because the flood videos remain the copyright of their owners (Copyright Acknowledgements); they are shown, with the boxes of both models, only during the defence.
 
 The largest single source of false alarms found so far is not the model but the labels: the clearly visible crowd in frame `thainguyen_003120` was not labelled (Section 7.1.1). According to the labelling guide, a crowd in which individuals cannot be separated should be covered by an ignore region; this frame was left empty. Another frame from the same video (`thainguyen_000144`) also has no labels and 17 boxes with confidence ≥ 0.25 from the main model; this frame has not been reviewed. The 480p Thai Nguyen video, where all labelled people are below 16 px, also receives the most boxes from the main model; a crop-by-crop error analysis has not been done.
 
@@ -517,9 +525,9 @@ This section measures nothing new; it shows the components running together as o
 - **Two UAVs** reporting to one station (`multi_uav_demo.md`, **illustration**): 37 alerts per UAV merge into 20 incidents, 18 of which are seen by both UAVs; both UAVs replay the same video with different GPS, so this checks the data flow, not merging accuracy.
 - **Sandbox** in the experiment console: change altitude, speed, GPS, network and device, re-run the flight and compare runs side by side.
 
-![**Figure 7.5.** Dispatch screen during a scan. It shows the scanned area, camera footprint, incidents with their 95% search areas, and the incident list ranked by priority with the reason for each score. Captured from the defence demonstration script (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig7_5_dispatch_scan.png){width=100%}
+![**Figure 7.8.** Dispatch screen during a scan. It shows the scanned area, camera footprint, incidents with their 95% search areas, and the incident list ranked by priority with the reason for each score. Captured from the defence demonstration script (simulated flight over a synthetic flood scene, outage from 60 s to 90 s of flight time); the interface is in Vietnamese for local operators.](figures/fig7_8_dispatch_scan.png){width=100%}
 
-![**Figure 7.6.** Map after the flight with the ground-truth overlay. The overlay is switched on for illustration only; the official metrics are those of Section 7.3.](figures/fig7_6_dispatch_truth.png){width=100%}
+![**Figure 7.9.** Map after the flight with the ground-truth overlay. The overlay is switched on for illustration only; the official metrics are those of Section 7.3.](figures/fig7_9_dispatch_truth.png){width=100%}
 
 ## 7.7 Comparison with Prior Work
 
@@ -531,8 +539,48 @@ The numbers of this chapter cannot be set side by side with published numbers: d
 - **Disaster training data.** @nihal2024c2a report that training with C2A helps on disaster scenes (summary of the paper only). In this thesis, adding C2A made small people clearly worse (Table 7.7). The settings differ: the thesis measures small people on VisDrone and SeaDronesSee rather than the C2A test images, and adds C2A to data that is mostly small people. The result is a warning about mixing data of a different size range, not a contradiction of their benchmark.
 - **The difficulty itself.** Surveys of aerial search and rescue name the small size of people as a main difficulty [@zhang_sarsurvey; @martinez2025maritime]. The thesis puts a number on it for its models: below about 6–8 px no model detects people reliably (Section 7.1.1).
 
+## 7.8 Requirements Verification
+
+This section closes the loop with Chapter 3: for every functional and non-functional requirement it states whether the requirement is met and where the evidence is. It introduces no new measurements. Four statuses are used: **met** (verified by tests or by the results of this chapter), **met in simulation** (verified only in the simulators of Chapter 4, Section 4.8), **implemented, not evaluated with users** (the function exists and is tested, but its value for rescue workers was not measured), and **partly met** or **not verified** where the evidence falls short.
+
+**Table 7.25.** Verification of the functional requirements (Table 3.2).
+
+| ID | Short name | Status | Evidence |
+|--------|------------------|--------------|------------------------------------------|
+| FR1 | Video and telemetry input | Met | Telemetry interpolation, DJI `.SRT` parsing and frame timing tests (Chapter 5, Section 5.5); real telemetry of three SeaDronesSee sequences (Section 7.3.2). No DJI flight log of this thesis was available |
+| FR2 | Person detection, tiling, altitude-based downscaling | Met | Section 7.1; tiling and box-mapping tests (Section 5.5) |
+| FR3 | Pixel-to-GPS mapping and position error | Met, with a limit | Round-trip tests (Section 5.5); the 95% search area contains the real person when GPS is no worse than assumed (Section 7.3.3, simulation). Projection with the gimbal angle is not yet more stable on real video |
+| FR4 | Confirmation and alternative tracking | Met | Section 7.3.2, three real sequences and simulation |
+| FR5 | Outbox, ordering, retry, link probing | Met | Fault-injection tests (Section 5.5); no alert lost in any outage scenario (Section 7.3.4, simulation) |
+| FR6 | Periodic status and trail resend | Met | Status tests (Section 5.5); dispatch screen (Section 7.6) |
+| FR7 | Alert intake with acknowledgement and de-duplication | Met | Ground-station API tests (Section 5.5) |
+| FR8 | Merging alerts into incidents | Met | Section 7.3.5: duplicates reduced without dropping alerts |
+| FR9 | Explainable priority | Implemented, not evaluated with users | Priority tests (Section 5.5); reasons shown on the dispatch screen (Section 5.8) |
+| FR10 | Dispatch screen | Met | Section 7.6, Figures 5.1, 7.8 and 7.9 |
+| FR11 | Tag, close and reopen incidents | Met | Ground-station API tests (Section 5.5) |
+| FR12 | Rescue-team tools | Implemented, not evaluated with users | GPX export test (Section 5.5); Section 5.8 |
+| FR13 | Replay and simulators with a fixed seed | Met | Determinism tests (Section 5.5); Chapter 4, Section 4.8 |
+| FR14 | Metrics computed from logs | Met | Hand-computed metric examples (Section 5.5); Chapter 6, Section 6.3 |
+
+**Table 7.26.** Verification of the non-functional requirements (Table 3.3).
+
+| ID | Quality | Status | Evidence |
+|--------|------------------|--------------|------------------------------------------|
+| NFR1 | Accuracy on small people | Partly met | Results are reported by person size throughout Section 7.1, but below about 6–8 px no model detects people reliably, and on the flood test set fine-tuning raised small-person recall without raising AP50 (Section 7.1.1) |
+| NFR2 | Throughput on the edge device | Not verified on the target device | On the T4 the selected configuration is above the 8 frames per second ceiling of research question 3 (Table 7.15). Weak Jetson devices reach the 2 frames per second of the proposal only by estimate, and fall short of the higher rate needed when flying low (Table 7.16) |
+| NFR3 | Robustness to the network | Met in simulation | Fault-injection tests (Section 5.5); no alert lost and no duplicate shown (Section 7.3.4) |
+| NFR4 | Bandwidth | Met | Only coordinates and small crops are sent, never video (Chapter 4, Section 4.7) |
+| NFR5 | Offline operation | Met | Test that the dispatch page loads nothing from the internet (Section 5.5) |
+| NFR6 | Portability | Partly met | The ground station installs and runs without PyTorch (Docker image, Section 5.7); installation on a Jetson was not possible in this work |
+| NFR7 | Reproducible results | Met | Provenance file per run, pinned dependencies, hash-locked test set (Sections 5.4 and 5.6); every table of this chapter names its source (Appendix B) |
+| NFR8 | Testability | Met | The whole test suite runs without a model, GPU or dataset (Section 5.5) |
+| NFR9 | Explainability for operators | Implemented, not evaluated with users | Priority reasons, crops and search areas on the dispatch screen (Section 5.8) |
+
+Of the 23 requirements, 17 are met (NFR3 only in simulation, FR3 with the limit noted), three are implemented but not evaluated with rescue workers, two are partly met and one, throughput on the target device, could not be verified without a Jetson. The unmet parts are the same ones the thesis lists as limitations (Chapter 8, Section 8.3): no edge device, no evaluation with users, and the lower size limit of detection.
+
 ## Chapter Summary
 
 - **Research question 1.** Training data matter most for small people; architecture (P2) and tiling on medium-resolution images help very little. Fine-tuned models are weak with large people; altitude-based downscaling compensates on SeaDronesSee. Adding disaster images with large people by simple mixing costs small people. On the flood test set, fine-tuning raises recall for small people but not AP50: the base model is more conservative and keeps the highest AP50, even when one unlabelled frame is excluded; as on SeaDronesSee and unlike VisDrone, the base model is first; no separate effect of glare, blur or floating debris could be measured.
 - **Research question 2.** On the T4, TensorRT FP16 is 1.833–3.028 times faster than PyTorch with almost no loss in accuracy; INT8 adds little speed and compresses confidence, losing half of the operating recall for people below 8 px at the current threshold. The selected configuration is FP16 with altitude-based downscaling, on the Pareto front with the highest recall. Its most time-consuming stage is downscaling the 4K frame, not inference; by estimate, weak devices fall short exactly when flying low.
 - **Research question 3.** At 2 frames per second, grouping on ground coordinates misses fewer people than image tracking in simulation and on the crowded real sequence, with more false alerts; at 10 frames per second ByteTrack alerts nearly as many people (12 versus 13 of 26) with far fewer; an altitude-dependent rate reduces misses when flying low and computation when flying high; the 95% search area contains the real person when GPS is no worse than assumed; link probing loses no alert and cuts maximum latency; merging at the station reduces duplicates without dropping alerts.
+- **Requirements.** 17 of the 23 requirements of Chapter 3 are met; the rest are the edge-device throughput (not verifiable without a Jetson), portability to a Jetson and accuracy on the smallest people (partly met), and three operator functions that were not evaluated with rescue workers (Section 7.8).

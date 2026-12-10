@@ -1,6 +1,6 @@
 # Front Matter
 
-> **Draft note (remove in the final document).** Written 25/11/2026. The cover pages follow the school template and are filled in when the Word file is built. The abstract (at most 150 words, FSB guidelines) introduces no new numbers: each number is copied from Chapter 7 (Tables 7.3, 7.13, Section 7.1.4) or Chapter 6 (Table 6.4). The acknowledgments are left to the author **[AUTHOR TO WRITE]**. The list of abbreviations follows the "English" column of `docs/THUAT_NGU.md`. Table of contents, list of tables, list of figures and list of appendices are generated when the Word file is built.
+> **Draft note (remove in the final document).** Written 25/11/2026. The cover pages follow the school template and are filled in when the Word file is built. The abstract (at most 150 words, FSB guidelines) introduces no new numbers: each number is copied from Chapter 7 (Tables 7.3, 7.13, Section 7.1.4) or Chapter 6 (Table 6.4). The acknowledgments were drafted on 11/12/2026 for the submitted version, without names; the author may personalise them. The list of abbreviations follows the "English" column of `docs/THUAT_NGU.md`. Table of contents, list of tables, list of figures and list of appendices are generated when the Word file is built.
 
 ## Abstract
 
@@ -10,7 +10,7 @@ Flood victims must be found quickly, but in UAV video from a safe altitude a per
 
 ## Acknowledgments
 
-[AUTHOR TO WRITE]
+I would like to thank my supervisor for the guidance and advice given throughout this thesis, and the lecturers of the Master of Software Engineering programme at FPT University for the knowledge on which this work is built. I thank the authors of the public datasets used here, in particular SeaDronesSee, SeaDronesSee-MOT, VisDrone and AFO, for making their data available to other researchers. Finally, I thank my family for their patience and support during the long weeks of this work.
 
 ## List of Abbreviations
 

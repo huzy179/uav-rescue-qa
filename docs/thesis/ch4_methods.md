@@ -6,7 +6,7 @@ This chapter describes how the system detects and geolocates people in flooded a
 
 ## 4.1 Overview and Design Principles
 
-The five on-board stages and the ground station were introduced in Chapter 3 (Figure 3.1). One idea runs through this chapter: **the flight data the UAV already has (altitude, GPS, heading) is fed into detection, computation and confirmation**, instead of fixed assumptions.
+The five on-board stages and the ground station were introduced in Chapter 3 (Figure 3.2). One idea runs through this chapter: **the flight data the UAV already has (altitude, GPS, heading) is fed into detection, computation and confirmation**, instead of fixed assumptions.
 
 Three design principles matter for the evaluation in Chapter 6:
 
@@ -145,7 +145,7 @@ Altitude-based downscaling has two effects, matching two research questions:
 
 ### 4.4.4 Relation to Prior Work
 
-Resizing images by capture altitude is not a new idea: @messmer2022adaptive resize UAV images by altitude before detection (Adaptive Resizing), and @ahmed2025altitude combine altitude-based downscaling with a dynamic number of tiles, evaluated on SeaDronesSee itself; the idea of matching object scale during training goes back to TinyPerson [@yu2020scalematch]. Compared with @ahmed2025altitude, the idea and even the target size are nearly the same (about 9 px there, 10 px here), so this is **not a new method** [PENDING #19]. What the thesis adds lies in how the step is used and measured:
+Resizing images by capture altitude is not a new idea: @messmer2022adaptive resize UAV images by altitude before detection (Adaptive Resizing), and @ahmed2025altitude combine altitude-based downscaling with a dynamic number of tiles, evaluated on SeaDronesSee itself; the idea of matching object scale during training goes back to TinyPerson [@yu2020scalematch]. Compared with @ahmed2025altitude, the idea and even the target size are nearly the same (about 9 px there, 10 px here), so this is **not a new method**. What the thesis adds lies in how the step is used and measured:
 
 - the scale factor is continuous and recomputed for every frame from telemetry, not rounded to a few levels;
 - evaluation uses the original SeaDronesSee validation split with real altitude from metadata (Messmer et al. had to infer altitude from labels for VisDrone and UAVDT), by person size and with a paired bootstrap over videos, whereas both papers report a single run without confidence intervals;
@@ -247,7 +247,7 @@ This mechanism delivers each message **at least once**: if the ground station's 
 
 ### 4.7.3 Merging Alerts into Incidents
 
-The station attaches each new alert to the nearest open **incident** within 5 m and 300 s (flight clock), or opens a new incident; an incident's position is the mean of its alerts. Alerts from two different UAVs use a wider radius, the root sum of squares of the two alerts' position errors, because the GPS receivers of two UAVs are independent. The map shows incidents instead of individual alerts; no alert is discarded, so a wrong merge only makes the map less clear and never loses a person. The 5 m radius was chosen on three SeaDronesSee sequences (Chapter 7, Table 7.24). The merging rule is a pure function and runs inside one SQLite transaction.
+The station attaches each new alert to the nearest **incident** within 5 m and 300 s (flight clock), whatever its status, or opens a new incident; an incident's position is the mean of its alerts. Alerts from two different UAVs use a wider radius, the root sum of squares of the two alerts' position errors, because the GPS receivers of two UAVs are independent. The map shows incidents instead of individual alerts; no alert is discarded, so a wrong merge only makes the map less clear and never loses a person. The 5 m radius was chosen on three SeaDronesSee sequences (Chapter 7, Table 7.24). The merging rule is a pure function and runs inside one SQLite transaction.
 
 ### 4.7.4 Priority and Rescue-Team Tools
 

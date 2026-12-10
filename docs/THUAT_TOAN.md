@@ -241,7 +241,7 @@ Lặp: lấy thông điệp chưa gửi được, đến hạn thử, ưu tiên 
 
 **Trạm mặt đất** bỏ qua thông điệp có mã đã nhận. Gửi lại bao nhiêu lần cũng không sinh cảnh báo trùng.
 
-**Gộp thành sự cố ở trạm** (`ground/incidents.py`). Trên video thật, `geo` đôi khi cảnh báo một người hai lần khi GPS trôi làm người đó rơi ra khỏi cụm cũ. Trạm gắn mỗi cảnh báo mới vào **sự cố** còn mở gần nhất trong 5 m và 300 giây (theo đồng hồ chuyến bay); không có thì mở sự cố mới. Vị trí sự cố là trung bình các cảnh báo; bản đồ hiện sự cố thay cho từng cảnh báo. Không cảnh báo nào bị bỏ, nên gộp nhầm chỉ làm bản đồ kém rõ chứ không làm mất người. Cách chặn ngay trên UAV (không cảnh báo lại trong bán kính quanh chỗ đã cảnh báo, `--suppress-s`) đã thử và tắt, vì nó chặn luôn người thật thứ hai đứng gần (`docs/results/alert_memory.md`).
+**Gộp thành sự cố ở trạm** (`ground/incidents.py`). Trên video thật, `geo` đôi khi cảnh báo một người hai lần khi GPS trôi làm người đó rơi ra khỏi cụm cũ. Trạm gắn mỗi cảnh báo mới vào **sự cố** gần nhất trong 5 m và 300 giây (theo đồng hồ chuyến bay), bất kể sự cố đã đóng hay chưa; không có thì mở sự cố mới. Vị trí sự cố là trung bình các cảnh báo; bản đồ hiện sự cố thay cho từng cảnh báo. Không cảnh báo nào bị bỏ, nên gộp nhầm chỉ làm bản đồ kém rõ chứ không làm mất người. Cách chặn ngay trên UAV (không cảnh báo lại trong bán kính quanh chỗ đã cảnh báo, `--suppress-s`) đã thử và tắt, vì nó chặn luôn người thật thứ hai đứng gần (`docs/results/alert_memory.md`).
 
 *Vì sao.* Ghi trước khi gửi để mất điện, mất mạng không làm mất cảnh báo. Toạ độ gửi trước vì quan trọng nhất và nhỏ nhất. Thời gian chờ tăng dần để không dội liên tục khi mất sóng; phần ngẫu nhiên để nhiều UAV không cùng gửi lại một lúc khi sóng có lại.
 

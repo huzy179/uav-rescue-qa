@@ -37,7 +37,7 @@ DOC = ('<w:document><w:body><w:p><w:r><w:t>cover</w:t></w:r></w:p>'
        f'<w:p><w:r><w:t>{BREAK_MARK.format("cover")}</w:t></w:r></w:p><w:p><w:r><w:t>abstract</w:t></w:r></w:p>'
        f'<w:p><w:r><w:t>{BREAK_MARK.format("front")}</w:t></w:r></w:p><w:p><w:r><w:t>chapter</w:t></w:r></w:p>'
        f'<w:p><w:r><w:t>{BREAK_MARK.format("body")}</w:t></w:r></w:p><w:p><w:r><w:t>references</w:t></w:r></w:p>'
-       '<w:sectPr><w:footerReference r:id="rId9" w:type="default"/><w:pgSz w:w="11906" w:h="16838"/>'
+       '<w:sectPr><w:headerReference r:id="rId9" w:type="default"/><w:pgSz w:w="11906" w:h="16838"/>'
        '<w:pgMar w:top="1440"/><w:pgNumType w:fmt="decimal" w:start="1"/></w:sectPr></w:body></w:document>')
 
 
@@ -45,8 +45,8 @@ def test_chia_bon_phan_trang_tai_lieu_tham_khao_danh_lai_tu_1() -> None:
     out = split_sections(DOC)
     assert "FLOODEYE" not in out
     cover, front, body, back = out.split("<w:sectPr>")[1:]
-    assert "footerReference" not in cover and "<w:titlePg/>" in cover and "pgSz" in cover
-    assert 'w:fmt="lowerRoman"' in front and "footerReference" in front
+    assert "headerReference" not in cover and "<w:titlePg/>" in cover and "pgSz" in cover
+    assert 'w:fmt="lowerRoman"' in front and "headerReference" in front
     assert 'w:fmt="decimal" w:start="1"' in body and 'w:fmt="decimal" w:start="1"' in back
     assert out.index("abstract") < out.index('w:fmt="lowerRoman"') < out.index("chapter") < out.index("references")
     assert out.index("chapter") < out.rindex('w:fmt="decimal"', 0, out.index("references")) < out.index("references")

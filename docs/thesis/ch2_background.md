@@ -103,8 +103,6 @@ Two differences matter for floods. First, SARUAV analyses photos after they have
 
 ## 2.7 Research Gap
 
-\[PENDING #19: written according to the current proposal. Messmer et al. (2022) and Ahmed & Pizarro (2025) read in full on 10/11; Wang et al. (2025): method, dataset and results sections read on 26/11.\]
-
 The sections above leave three gaps that this thesis addresses:
 
 1. **No size-aware evaluation of person detection in UAV flood imagery.** Existing rescue datasets show urban scenes, open sea, or disasters with pasted people; there is no labelled set of real flood images, and results are usually reported as overall AP rather than by person size, although misses concentrate on people of a few pixels.

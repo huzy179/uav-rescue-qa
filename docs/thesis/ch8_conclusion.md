@@ -2,6 +2,8 @@
 
 > **Draft note (remove in the final document).** English version of `docs/luan_van/chuong6.md` (24/11/2026). This chapter introduces **no new numbers**: each answer summarises Chapter 7, and any number is copied from a Chapter 7 table, cited by table number. **[PENDING DECISION #19]** marks the contributions paragraph, to be finalised in the form the advisor approves.
 
+This chapter closes the thesis. Section 8.1 answers the three research questions from the results of Chapter 7, Section 8.2 states the contributions, Section 8.3 the limitations, and Section 8.4 the directions for future work. No new results are introduced.
+
 ## 8.1 Answers to the Research Questions
 
 **Research question 1: how accurately can small people be detected in UAV images of flood areas, and how much does each technique help?**
@@ -20,8 +22,6 @@ When only a few frames per second are processed, grouping detections on ground c
 
 ## 8.2 Contributions
 
-[PENDING DECISION #19: to be written in the form the advisor approves; the current version follows Chapter 1, Section 1.4.]
-
 1. A self-labelled UAV flood evaluation set and an evaluation by person size with confidence intervals by video: 188 frames from 9 sources, 509 people (88 below 8 px, 205 between 8 and 16 px), locked with a hash before any model was run.
 2. Altitude-based frame downscaling in the edge pipeline, measuring accuracy by person size and computational cost together (a direction with prior work, Chapter 2, Section 2.2).
 3. An analysis and measurement of ground-plane confirmation versus image-space tracking when few frames are processed, for search and rescue.
@@ -36,6 +36,7 @@ In addition: a complete system from video to map, simulators for flight, network
 - **The simulation can ignore exactly the phenomenon that decides the result.** An example is in Section 7.3.5: counting people by group is better in simulation but worse on real video, because the simulation does not split one person into several clusters when GPS drifts.
 - **One seed** for most training experiments; no comparison across model generations (the YOLO11 experiment was cut).
 - **Geometric assumptions:** the camera looks straight down, the water surface is flat and the lens is undistorted; projection with the gimbal angle exists but is not yet more stable on real video.
+- **A closed incident absorbs new alerts.** The merging rule looks only at distance and time (Chapter 3, Section 3.5.3): a new alert within 5 m and 300 s of an incident already closed joins that incident, which stays closed, so a second person found there is not brought back to the operator's attention by itself. The alert is stored and visible in the incident, but the rule should reopen the incident or open a new one.
 - **No evaluation with users.** The dispatch screen and the rescue-team tools were not tested with rescue workers or other stakeholders; their usability and the value of the priority rules remain unmeasured.
 - **No security or data protection.** The link between the UAV and the ground station is neither authenticated nor encrypted, and the ground station has no access control or retention limit for the crops of detected people (Section 6.6).
 - **Data licences:** the flood videos are copyrighted, so only labels and sources are published; AFO is licensed for non-commercial use only, and its authors state that models trained on it inherit this restriction, so the main model may be shared only for non-commercial use unless the authors give permission.

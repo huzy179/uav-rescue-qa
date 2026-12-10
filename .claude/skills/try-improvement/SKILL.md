@@ -1,6 +1,6 @@
 ---
 name: try-improvement
-description: Thử một cải tiến trong docs/CAI_TIEN.md của FloodEye từ đầu tới cuối - cài thành tuỳ chọn mặc định tắt, viết test, đo (mô phỏng và/hoặc dữ liệu có nhãn, không dùng tập lũ), ghi docs/results, cập nhật CAI_TIEN, TECHNICAL, TONG_QUAN, ROADMAP, chương 5, và đề xuất bật hay bỏ. Dùng khi người dùng nói "làm mục 3.4 của CAI_TIEN", "thử ngưỡng theo cỡ", "code tính năng tiếp theo", "cải thiện điểm yếu X".
+description: Thử một cải tiến trong docs/CAI_TIEN.md của FloodEye từ đầu tới cuối - cài thành tuỳ chọn mặc định tắt (sau khoá mã chỉ bằng gói hoặc công cụ mới), viết test, đo (mô phỏng và/hoặc dữ liệu có nhãn, không dùng tập lũ), ghi docs/results, cập nhật CAI_TIEN, TECHNICAL, TONG_QUAN, ROADMAP, chương 7 quyển tiếng Anh, và đề xuất bật hay bỏ. Dùng khi người dùng nói "làm mục 3.4 của CAI_TIEN", "thử ngưỡng theo cỡ", "code tính năng tiếp theo", "cải thiện điểm yếu X".
 argument-hint: <mục hoặc tên cải tiến trong CAI_TIEN.md>
 ---
 
@@ -9,6 +9,16 @@ argument-hint: <mục hoặc tên cải tiến trong CAI_TIEN.md>
 Tham số: `$ARGUMENTS`. Không có thì đọc `docs/CAI_TIEN.md`, đề xuất một mục còn "Đề xuất" (ưu tiên không cần GPU, liên quan câu hỏi hội đồng dễ hỏi) và chờ người dùng đồng ý.
 
 Quy ước đo ở `.claude/rules/experiments.md`, ràng buộc kiến trúc ở `.claude/rules/pipeline.md`. Không bao giờ dùng tập test lũ để thử hay chọn tham số.
+
+## 0. Khoá mã (từ 29/11, tại `6cb6b0e`)
+
+Chương 5 của quyển báo số test và dòng mã tại commit khoá, nên mã đã khoá (`edge/`, `ground/`, `shared/`, `sim/`, `eval/`, `scripts/`, `training/`) không sửa. Trước bảo vệ 15/12, mỗi yêu cầu cải tiến rơi vào một trong ba đường, nói rõ với người dùng đi đường nào trước khi làm:
+
+1. **Gói hoặc công cụ mới không chạm mã đã khoá** (như `showcase/`, `tools/flood_reel.py`): làm được, kèm test, ghi một dòng "ngoại lệ khoá mã" trong nhật ký ROADMAP.
+2. **Cần sửa mã đã khoá**: không làm; ghi vào `docs/CAI_TIEN.md` là "Đề xuất" kèm bằng chứng và cách đo, và đưa vào mục hướng phát triển (Future Work) của chương 8 nếu đáng kể.
+3. **Người dùng vẫn muốn sửa mã đã khoá**: nhắc rằng số test, dòng mã ở chương 5 và phụ lục C sẽ phải cập nhật (`tools/qa_snapshot.py`), hỏi lại một lần rồi mới làm.
+
+Các bước dưới đây áp dụng cho đường 1, và cho đường 3 khi người dùng đã xác nhận.
 
 ## 1. Đặt câu hỏi và cách đo trước khi viết mã
 
@@ -36,10 +46,10 @@ Quy ước đo ở `.claude/rules/experiments.md`, ràng buộc kiến trúc ở
 - Cập nhật cùng lúc:
   - `docs/CAI_TIEN.md`: mục đó thành "Đã làm, tuỳ chọn", "Đã làm" hoặc "Đã thử, bỏ", kèm số chính và file; thêm dòng "Đề xuất" tiếp theo nếu có.
   - `docs/TECHNICAL.md`: đoạn **[Đã có]** hoặc **[Đã có, tuỳ chọn]** ở mục liên quan, bảng file nếu có script mới.
-  - `docs/TONG_QUAN.md` mục 8, `docs/ROADMAP.md` (một dòng trong "Nhật ký <ngày>" ở mục 1.1, và bảng trạng thái nếu đổi), `docs/DAN_Y_LUAN_VAN.md` (cột kết quả), `docs/luan_van/chuong5.md` (một đoạn ở câu hỏi con tương ứng, giữ nhãn mô phỏng) và đoạn tiếng Anh tương ứng trong `docs/thesis/ch7_results.md` (dấu chấm thập phân), rồi chạy `tools/check_thesis_numbers.py`.
+  - `docs/TONG_QUAN.md` mục 8, `docs/ROADMAP.md` (một dòng trong "Nhật ký <ngày>" ở mục 1.1, và bảng trạng thái nếu đổi), `docs/DAN_Y_LUAN_VAN.md` (cột kết quả), và đoạn tiếng Anh ở câu hỏi con tương ứng trong `docs/thesis/ch7_results.md` (giữ nhãn mô phỏng; từ 4/12 đây là bản chính, `docs/luan_van/chuong5.md` sửa theo nếu còn dùng), theo `.claude/rules/thesis.md`: chạy `tools/check_thesis_numbers.py`, dựng lại Word.
   - Thuật ngữ mới thì thêm vào `docs/THUAT_NGU.md`.
   - File kết quả cũ mà kết luận đổi thì thêm một dòng trỏ sang file mới, không sửa số cũ.
-- Tính năng nhìn thấy được trong demo thì thêm vào sân thử (`console/sandbox.py`, `sandbox.js`, câu hỏi dựng sẵn) và sửa số câu hỏi dựng sẵn ở README, TECHNICAL 11.4. Đổi cấu hình demo (`configs/demo/`) hay số thiết bị giả lập thì sửa `docs/DEMO_BAO_VE.md`, dựng lại video liên quan và chạy `scripts/demo_bao_ve.sh kiem-tra`.
+- Tính năng nhìn thấy được trong demo thì thêm vào sân thử (`console/sandbox.py`, `sandbox.js`, câu hỏi dựng sẵn) và sửa số câu hỏi dựng sẵn ở README, TECHNICAL 11.4. Đổi cấu hình demo (`configs/demo/`) hay số thiết bị giả lập thì sửa `docs/DEMO_BAO_VE.md`, dựng lại video liên quan và chạy `./run.sh kiem-tra` (`.claude/rules/demo.md`).
 
 ## 5. Đề xuất bật hay bỏ
 

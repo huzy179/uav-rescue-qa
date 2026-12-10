@@ -206,14 +206,31 @@ def appendix_list(thesis_dir: Path) -> str:
     return "".join(rows)
 
 
+def xml_escape(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def cover_line(text: str, before: int = 0, style: str = "Cover", bold: bool = False) -> str:
+    """Một dòng trang bìa (XML thô, nên "1. …" không bị pandoc biến thành danh sách); `before` là khoảng cách phía trên
+    (twip), để các khối trải đều trang như mẫu."""
+    rpr = "<w:rPr><w:b/></w:rPr>" if bold else ""
+    return (f'<w:p><w:pPr><w:pStyle w:val="{style.replace(" ", "")}"/><w:spacing w:before="{before}"/></w:pPr>'
+            f'<w:r>{rpr}<w:t xml:space="preserve">{xml_escape(text)}</w:t></w:r></w:p>')
+
+
 def cover(args: argparse.Namespace, with_supervisor: bool) -> str:
-    lines = ["MINISTRY OF EDUCATION AND TRAINING", "FPT UNIVERSITY", "", "", args.title, "", "by", "", args.author, "", "",
-             "A thesis submitted in conformity with the requirements", f"for the degree of {args.degree}"]
+    """Trang bìa theo mẫu Thesis_Template_MSE và đồ án mẫu: hai dòng bộ và trường in đậm, các khối còn lại chữ thường,
+    trải từ đầu tới cuối trang (tên đề tài khoảng 1/4 trang, bản quyền ở đáy). Trang thứ hai thêm người hướng dẫn nên
+    khoảng cách nhỏ hơn để vẫn vừa một trang."""
+    gap = [1400, 1400, 1300, 1100, 900, 1500] if with_supervisor else [2000, 1700, 1500, 1500, 0, 1900]
+    lines = [cover_line("MINISTRY OF EDUCATION AND TRAINING", bold=True), cover_line("FPT UNIVERSITY", bold=True),
+             cover_line(args.title, gap[0], "Cover Title"), cover_line("by", gap[1]), cover_line(args.author, gap[2]),
+             cover_line("A thesis submitted in conformity with the requirements", gap[3]),
+             cover_line(f"for the degree of {args.degree}")]
     if with_supervisor:
-        lines += ["", "Supervisor:", f"1. {args.supervisor}"]
-    lines += ["", "", f"© Copyright by {args.author} {args.year}"]
-    paragraphs = [styled("Cover Title" if text == args.title else "Cover", text if text else " ") for text in lines]
-    return "".join(paragraphs)
+        lines += [cover_line("Supervisor:", gap[4]), cover_line(f"1. {args.supervisor}")]
+    lines.append(cover_line(f"© Copyright by {args.author} {args.year}", gap[5]))
+    return raw("".join(lines))
 
 
 def assemble(args: argparse.Namespace, thesis_dir: Path = THESIS) -> str:
@@ -260,8 +277,8 @@ STYLE_PATCHES = {
     # Khối mã căn trái: căn đều làm giãn từng dòng kết thúc bằng ngắt dòng
     "SourceCode": ('<w:spacing w:before="120" w:after="120" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', ""),
     "VerbatimChar": ("", '<w:sz w:val="20"/><w:szCs w:val="20"/>'),
-    # Căn trái: đề mục chương có ngắt dòng ("Chapter 1" / tên chương), căn đều sẽ giãn dòng đầu ra hai mép
-    "Heading1": ('<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="240"/><w:jc w:val="left"/>'
+    # Căn giữa như mẫu và đồ án mẫu ("Chapter 1" / tên chương); không căn đều vì ngắt dòng làm giãn dòng đầu
+    "Heading1": ('<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="240"/><w:jc w:val="center"/>'
                  '<w:outlineLvl w:val="0"/>',
                  '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'
                  '<w:b/><w:color w:val="000000"/><w:sz w:val="32"/><w:szCs w:val="32"/>'),
@@ -283,9 +300,9 @@ STYLE_PATCHES = {
 NEW_STYLES = [
     # (styleId, tên, pPr, rPr)
     ("Cover", "Cover", '<w:spacing w:before="0" w:after="0" w:line="360" w:lineRule="auto"/><w:jc w:val="center"/>',
-     '<w:b/><w:sz w:val="26"/><w:szCs w:val="26"/>'),
+     '<w:sz w:val="26"/><w:szCs w:val="26"/>'),
     ("CoverTitle", "Cover Title", '<w:spacing w:before="240" w:after="240"/><w:jc w:val="center"/>',
-     '<w:b/><w:sz w:val="36"/><w:szCs w:val="36"/>'),
+     '<w:sz w:val="36"/><w:szCs w:val="36"/>'),
     ("FrontHeading", "Front Heading", '<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="240"/>'
      '<w:jc w:val="center"/>', '<w:b/><w:sz w:val="32"/><w:szCs w:val="32"/>'),
     # Tiêu đề của chính mục lục: như "Front Heading" nhưng không vào mục lục
@@ -328,16 +345,17 @@ def patch_styles(xml: str) -> str:
     return xml
 
 
-FOOTER = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-          '<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+# Số trang ở đầu trang, bên phải, như mẫu Word và đồ án mẫu (hướng dẫn trình bày chỉ ghi "bên phải của trang")
+HEADER = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
           '<w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r>'
           '<w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>'
-          '<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>')
-FOOTER_REL = ('<Relationship Id="rIdFloodEyeFooter" '
-              'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>')
-FOOTER_TYPE = ('<Override PartName="/word/footer1.xml" '
-               'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>')
-BODY_SECT = (f'<w:sectPr><w:footerReference w:type="default" r:id="rIdFloodEyeFooter"/>{PAGE}'
+          '<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:hdr>')
+HEADER_REL = ('<Relationship Id="rIdFloodEyeHeader" '
+              'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>')
+HEADER_TYPE = ('<Override PartName="/word/header1.xml" '
+               'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>')
+BODY_SECT = (f'<w:sectPr><w:headerReference w:type="default" r:id="rIdFloodEyeHeader"/>{PAGE}'
              '<w:pgNumType w:fmt="decimal" w:start="1"/><w:cols w:space="720"/></w:sectPr>')
 
 
@@ -366,9 +384,9 @@ def make_reference(pandoc: str, dst: Path) -> None:
     rewrite_zip(default, dst, {
         "word/styles.xml": patch_styles(styles),
         "word/document.xml": document,
-        "word/footer1.xml": FOOTER,
-        "word/_rels/document.xml.rels": rels.replace("</Relationships>", FOOTER_REL + "</Relationships>"),
-        "[Content_Types].xml": types.replace("</Types>", FOOTER_TYPE + "</Types>"),
+        "word/header1.xml": HEADER,
+        "word/_rels/document.xml.rels": rels.replace("</Relationships>", HEADER_REL + "</Relationships>"),
+        "[Content_Types].xml": types.replace("</Types>", HEADER_TYPE + "</Types>"),
     })
     default.unlink()
 

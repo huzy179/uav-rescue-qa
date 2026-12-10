@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" font-family="Arial, Helvetica, sans-serif">
-  <!-- Hình 3.2: các gói và quan hệ import thật (đo bằng grep các dòng import, 26/11/2026). Dựng PNG: tools/thesis_figures.py -->
+  <!-- Hình 3.3: các gói và quan hệ import thật (đo bằng grep các dòng import, 26/11/2026). Dựng PNG: tools/thesis_figures.py -->
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#222"/>

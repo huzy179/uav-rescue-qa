@@ -8,7 +8,11 @@ paths:
 
 # Pipeline UAV và trạm mặt đất
 
-Thiết kế chi tiết ở mục 3 của `docs/ROADMAP.md` và mục 7 trở đi của `docs/TECHNICAL.md`. Các ràng buộc dưới đây không được phá:
+Thiết kế chi tiết ở mục 3 của `docs/ROADMAP.md` và mục 7 trở đi của `docs/TECHNICAL.md`.
+
+**Mã đã khoá từ 29/11 tại `6cb6b0e`** (chương 5 và phụ lục C của quyển báo số test, dòng mã tại commit này). Không sửa các thư mục ở đây trước bảo vệ 15/12; lỗi tìm thấy thì ghi vào `docs/CAI_TIEN.md` hoặc phần giới hạn của quyển, và hỏi người dùng nếu lỗi làm sai một con số đã báo. Tính năng mới cho demo đi bằng gói hoặc công cụ riêng (`showcase/`, `tools/`), import từ đây chứ không sửa ở đây (`/try-improvement` mục 0).
+
+Các ràng buộc dưới đây không được phá:
 
 - **Ultralytics chỉ được import trong `edge/detector.py`.** Mọi khối khác nhận `Detection` từ `shared/schema.py`, nhờ đó test chạy bằng `FakeDetector` mà không cần mô hình.
 - **Không gọi `time.time()` hay `datetime.now()` trong pipeline.** Thời gian lấy từ dấu thời gian của khung hình (`frame_time`); bộ giả lập mạng cũng chạy theo đồng hồ này với seed cố định, để một lần chạy RQ3 cho cùng kết quả khi chạy lại. Thời gian xử lý thật đo riêng bằng `perf_counter` và chỉ ghi vào log.

@@ -10,6 +10,8 @@ Tham số: `$ARGUMENTS` (mã thí nghiệm và tên tập dữ liệu). Thiếu 
 
 Mọi lệnh chạy từ thư mục gốc dự án bằng `.venv/bin/python`. Quy ước đo nằm trong `.claude/rules/experiments.md`; không đổi chúng ở đây.
 
+**Giai đoạn hiện tại (từ 29/11):** mã đã khoá tại `6cb6b0e`, mọi thí nghiệm E0–E6 và tập lũ đã chấm xong. Chỉ chạy lại khi quyển hoặc câu hỏi hội đồng cần một con số chưa có; không sửa mã trong `edge/`, `eval/`, `scripts/`, `sim/` để chạy (cần biến thể thì chỉ thêm file cấu hình mới). Trước khi chạy, nói với người dùng con số mới sẽ vào bảng nào của chương 7.
+
 ## 1. Cấu hình
 
 Tìm `configs/experiments/<Mã>_<tập>.yaml`.
@@ -21,7 +23,7 @@ Tìm `configs/experiments/<Mã>_<tập>.yaml`.
 
 - `data/processed/<tập>/images/<split>` và `labels/<split>` phải tồn tại. Thiếu thì dừng và đưa lệnh chuẩn bị dữ liệu trong `README.md`; không tự tải dữ liệu.
 - File trọng số trong cấu hình phải tồn tại. Thí nghiệm cần fine-tune (E2 trở đi) dùng trọng số tải về từ Kaggle; thiếu thì dừng và nói rõ, không huấn luyện trên máy cá nhân.
-- Tập `flood`: không làm theo skill này. Tập chưa khoá (`data/processed/flood/MANIFEST.sha256` chưa có) thì dừng; đã khoá thì dùng `scripts/eval_flood.sh <thư mục file xuất CVAT> <Mã>`, rồi làm tiếp từ bước 5. Lần chấm đầu có E1 và E2c thì dựng luôn ảnh so sánh cho slide bằng `tools/demo_panels.py` (lệnh ở `docs/LABELING.md` mục 8, bước 5); không chọn tay khung khác.
+- Tập `flood`: không làm theo skill này. Tập đã khoá 24/11 và mỗi cấu hình cuối chỉ chạy một lần (`.claude/rules/experiments.md`); E1 và E2c đã chấm. Chỉ khi có cấu hình cuối chưa chấm mới dùng `scripts/eval_flood.sh <thư mục file xuất CVAT> <Mã>`, rồi làm tiếp từ bước 5. Ảnh và video cho slide, demo theo `.claude/rules/demo.md`; không chọn tay khung khác.
 
 ## 3. Dự đoán
 
@@ -63,7 +65,7 @@ Cập nhật file của tập trong `docs/results/` (tạo mới theo bố cục
 - thêm lệnh vừa chạy vào mục "Tái lập";
 - chép `eval_by_size.png` sang `docs/results/` nếu bảng có thay đổi.
 
-Không sửa số của thí nghiệm không được chạy lại. Số mới đưa vào luận văn thì cập nhật cả `docs/luan_van/chuong5.md` lẫn `docs/thesis/ch7_results.md` (tiếng Anh, dấu chấm), rồi chạy `tools/check_thesis_numbers.py`. Thí nghiệm đổi trạng thái thì cập nhật cùng lúc bảng trạng thái ở TONG_QUAN mục 8 và ROADMAP mục 4.
+Không sửa số của thí nghiệm không được chạy lại. Số mới đưa vào luận văn thì sửa `docs/thesis/ch7_results.md` (tiếng Anh, dấu chấm; từ 4/12 đây là bản chính, nháp tiếng Việt `docs/luan_van/chuong5.md` sửa theo nếu còn dùng), theo `.claude/rules/thesis.md`: chạy `tools/check_thesis_numbers.py`, dựng lại Word bằng `tools/build_thesis.py`. Thí nghiệm đổi trạng thái thì cập nhật cùng lúc bảng trạng thái ở TONG_QUAN mục 8 và ROADMAP mục 4.
 
 ## 6. Báo lại
 
