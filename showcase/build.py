@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +41,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--flood", type=Path, default=Path("data/processed/flood"))
     p.add_argument("--video-fps", type=float, default=5.0, help="Số khung mỗi giây của video nền")
     p.add_argument("--video-width", type=int, default=1280)
+    p.add_argument("--flood-show", type=Path, default=Path("runs/demo/flood_show/nidarx-flood-1.json"),
+                   help="Video xếp chồng của màn Lũ thật (tools/flood_show.py)")
+    p.add_argument("--flood-total", type=Path, default=Path("runs/demo/flood_full/tong.csv"),
+                   help="Số trên màn kết video trọn vẹn (tools/flood_full.py), để đối chiếu")
     return p
 
 
@@ -107,6 +112,43 @@ def flood_frames(args: argparse.Namespace) -> list[dict[str, Any]]:
         cv2.imwrite(str(args.output / f"lu_{row['rule']}.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 93])
         frames.append(out)
     return frames
+
+
+def check_flood_show(show: dict[str, Any], totals: list[dict[str, str]], picks: list[dict[str, str]]) -> None:
+    """Số của màn Lũ thật phải khớp màn kết video trọn vẹn (tong.csv) và khung của quy tắc (picks.csv); lệch thì dừng."""
+    frames = show["frames"]
+    got = tuple(sum(f[k] for f in frames) for k in ("gt", "tp", "fp"))
+    if got != tuple(show["total"][k] for k in ("gt", "tp", "fp")):
+        raise SystemExit(f"{show['video']}: cộng các khung ra {got}, khác tổng trong file {show['total']}")
+    row = next((r for r in totals if r["video"] == show["video"]), None)
+    if row is None or got != tuple(int(row[k]) for k in ("gt", "tp", "fp")):
+        raise SystemExit(f"{show['video']}: tính ra {got}, tong.csv ghi {row}")
+    by_rule = {f["rule"]: f for f in frames if f["rule"]}
+    for r in picks:
+        if r["image"].rsplit("_", 1)[0] != show["video"]:
+            continue
+        f = by_rule.get(r["rule"])
+        want = tuple(int(r[f"b_{k}"]) for k in ("tp", "fn", "fp"))
+        if f is None or (f["tp"], f["fn"], f["fp"]) != want:
+            raise SystemExit(f"{show['video']} khung {r['rule']}: {f}, picks.csv ghi {want}")
+
+
+def flood_show(args: argparse.Namespace) -> dict[str, Any] | None:
+    """Màn Lũ thật: đối chiếu số rồi chép video vào thư mục trình chiếu. Chưa dựng thì bỏ màn (trang báo cách dựng)."""
+    video = args.flood_show.with_suffix(".mp4")
+    if not (args.flood_show.exists() and video.exists()):
+        print(f"[chưa có] {video}: ./run.sh lam-lu-that (cần GPU); màn Lũ thật sẽ trống")
+        return None
+    show = json.loads(args.flood_show.read_text(encoding="utf-8"))
+    with args.flood_total.open(encoding="utf-8") as f:
+        totals = list(csv.DictReader(f))
+    with open("runs/demo/flood_panels/picks.csv", encoding="utf-8") as f:
+        picks = list(csv.DictReader(f))
+    check_flood_show(show, totals, picks)
+    target = args.output / "lu_that.mp4"
+    if not target.exists() or target.stat().st_mtime < video.stat().st_mtime:
+        shutil.copyfile(video, target)
+    return show
 
 
 def ground_track(telemetry: Path, w: int, h: int) -> list[dict[str, Any]]:
@@ -178,11 +220,11 @@ def sea_runs(args: argparse.Namespace) -> dict[str, Any]:
 def main() -> None:
     args = parse_args_with_config(build_parser())
     args.output.mkdir(parents=True, exist_ok=True)
-    data = {"flood": flood_frames(args), "sea": sea_runs(args), "blink": blink_frames(args)}
+    data = {"flood": flood_frames(args), "sea": sea_runs(args), "blink": blink_frames(args), "real": flood_show(args)}
     first = data["flood"][0]
     data["hero"] = median_person(first["gts"])
     (args.output / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    print(f"Xong: {len(data['flood'])} khung lũ, {data['sea']['n']} khung video, {len(data['sea']['mission'])} cảnh báo; mọi số khớp nguồn")
+    print(f"Xong: {len(data['flood'])} khung lũ, màn Lũ thật {'có' if data['real'] else 'chưa có'}, {data['sea']['n']} khung video, {len(data['sea']['mission'])} cảnh báo; mọi số khớp nguồn")
 
 
 if __name__ == "__main__":

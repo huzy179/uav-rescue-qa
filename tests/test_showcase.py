@@ -59,3 +59,20 @@ def test_anh_cat_sat_mep_van_vuong() -> None:
     img = np.zeros((400, 600, 3), np.uint8)
     for box in ([0, 0, 10, 10], [590, 390, 600, 400], [300, 200, 310, 210]):
         assert square_crop(img, box).shape == (180, 180, 3)
+
+
+def test_man_lu_that_lech_so_thi_dung() -> None:
+    import pytest
+
+    from showcase.build import check_flood_show
+
+    show = {"video": "v", "total": {"gt": 5, "tp": 3, "fp": 1},
+            "frames": [{"i": 0, "rule": "tieu_bieu", "gt": 3, "tp": 1, "fn": 2, "fp": 1}, {"i": 60, "rule": None, "gt": 2, "tp": 2, "fn": 0, "fp": 0}]}
+    totals = [{"video": "v", "gt": "5", "tp": "3", "fp": "1"}]
+    picks = [{"rule": "tieu_bieu", "image": "v_000000.jpg", "b_tp": "1", "b_fn": "2", "b_fp": "1"},
+             {"rule": "nho_nhat", "image": "khac_000060.jpg", "b_tp": "9", "b_fn": "9", "b_fp": "9"}]
+    check_flood_show(show, totals, picks)  # khớp: không dừng
+    with pytest.raises(SystemExit):
+        check_flood_show(show, [{"video": "v", "gt": "5", "tp": "4", "fp": "1"}], picks)
+    with pytest.raises(SystemExit):
+        check_flood_show(show, totals, [{**picks[0], "b_tp": "2"}])

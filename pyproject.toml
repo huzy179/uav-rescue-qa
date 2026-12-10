@@ -31,6 +31,7 @@ dev = [
     "matplotlib==3.11.2",
     "httpx==0.28.1",
     "pytest==9.1.1",
+    "imageio-ffmpeg==0.8.2",  # ffmpeg đóng gói sẵn: mã H.264 cho video demo (tools/flood_reel.py, flood_full.py)
 ]
 
 [tool.setuptools.packages.find]

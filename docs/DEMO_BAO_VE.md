@@ -26,28 +26,71 @@ Demo đi theo đúng thứ tự ba câu hỏi nghiên cứu, mỗi câu một m�
 
 Sợi chỉ nối ba màn hình là **dữ liệu bay** (độ cao, GPS). Nó quyết định thu nhỏ khung bao nhiêu, xử lý bao nhiêu khung mỗi giây, và đặt người lên bản đồ ở đâu.
 
+## Kế hoạch cải thiện demo (10/12, học viên đã duyệt; việc 1 và 2 xong cùng ngày)
+
+**Vấn đề của mạch chín màn hiện tại.** Dài 6:35 (mục tiêu 6 phút), và ba màn giữa (2 so mô hình, 3 nhịp khung, 4 hai cách xác nhận) là **kết quả**, tức là số liệu, chứ không phải trải nghiệm: hội đồng nhìn số trên màn hình như nhìn slide. Cảm giác "wow" của một demo đến từ bốn thứ, mạch hiện tại có đủ nhưng bị pha loãng: (1) hội đồng tự làm và thua máy hoặc ngang máy; (2) khoảnh khắc lật mở, thấy điều mắt thường không thấy; (3) dữ liệu thật, không phải mô phỏng; (4) cố ý làm hỏng hệ thống ngay trước mặt mà hệ thống vẫn đúng.
+
+**Nguyên tắc chia việc:** slide mang **số liệu** (ba câu hỏi nghiên cứu, bảng, khoảng tin cậy); demo mang **trải nghiệm** (năm khoảnh khắc dưới đây). Màn nào chỉ để đọc số thì chuyển sang slide.
+
+**Mạch đề xuất, khoảng 5:30:**
+
+| # | Khoảnh khắc | Thời gian | Hội đồng thấy gì | Nguồn (đã có) |
+|---|---|---|---|---|
+| 1 | **Đây là một người** (màn 0, giữ nguyên) | 0:35 | Một chấm vài pixel, máy quay lùi ra cả vùng lũ | Người có diện tích nhãn trung vị, không chọn tay |
+| 2 | **Thầy cô tìm thử** (màn 1, giữ nguyên) | 1:00 | Một thầy cô bấm chuột 20 giây trên khung `nho_nhat` (69 người), rồi so với mô hình gốc và mô hình tinh chỉnh | Quy tắc chọn khung ghi trước khi khoá |
+| 3 | **Lũ thật, từ đầu tới cuối** (màn mới) | 1:00 | Video nidarx-flood-1 1080p chạy mộc; phím cách lật lớp mô hình lên (box, vòng xanh, đỏ, vàng ở khung đã gán nhãn); dừng ở khung `tieu_bieu` | `runs/demo/flood_full/nidarx-flood-1.mp4`; video chứa hai khung của quy tắc |
+| 4 | **Cắt sóng** (màn 6, đưa lên trước) | 1:15 | Một thầy cô bấm cắt sóng; cảnh báo kẹt trên drone; nối lại thì bay lên bản đồ, không mất cái nào | Hàng đợi gửi thật của drone, telemetry thật SeaDronesSee v21 |
+| 5 | **Thầy cô là chỉ huy** (màn 5) | 0:50 | 12 cảnh báo đầu kèm ảnh cắt: chọn cái nào cử thuyền; đáp án cho thấy 4 báo nhầm, vì sao cần người duyệt | 12 cảnh báo đầu theo thời gian, không chọn |
+| 6 | **Giới hạn và người còn lại** (gộp màn 7, 8) | 0:50 | Ba giới hạn chính, rồi quay lại người mở màn | Màn 7, 8 |
+
+Ba màn 2, 3, 4 hiện tại không xoá: vẫn nhảy tới bằng phím số khi hội đồng hỏi, và số của chúng đưa vào slide câu hỏi 1 và câu hỏi 3.
+
+**Chọn video (theo quy tắc, không chọn tay):**
+
+| Video | Dùng ở đâu | Vì sao |
+|---|---|---|
+| nidarx-flood-1 (1080p, 21 giây) | Mạch chính, khoảnh khắc 3 | Chứa khung `tieu_bieu` và `loi` (cả hai khung trong mạch đều do quy tắc chọn); 1080p; có cả người được thấy lẫn bỏ sót nên trung thực |
+| thainguyen (480p, 161 giây gốc) | Chỉ khi hỏi về báo nhầm | Chứa khung `nho_nhat`; báo nhầm nhiều nhất, đúng điểm yếu đã báo ở `flood.md` |
+| Phim tóm tắt 10 video | Khi hỏi "còn các trận lũ khác?" | Đủ 10 video, khung nhỏ nên không hợp mạch chính |
+| SeaDronesSee v21 (telemetry thật) | Khoảnh khắc 4, 5 | Video duy nhất có cả telemetry thật lẫn đáp án |
+| Hồ Tây mô phỏng, drone di chuyển v9 | Khi hỏi về quét vùng, drone bay | Mô phỏng: nói rõ |
+
+**Việc cần làm:**
+
+1. ~~Màn mới "Lũ thật"~~ (xong 10/12): màn 9 của trình chiếu. Một video xếp chồng (nửa trên mộc, nửa dưới có lớp mô hình) do `tools/flood_show.py` dựng (`./run.sh lam-lu-that`), trang trộn hai nửa trên canvas nên lớp mô hình luôn đúng khung. Số trên màn đọc từ `runs/demo/flood_show/nidarx-flood-1.json`; `showcase.build` đối chiếu với `runs/demo/flood_full/tong.csv` và `picks.csv`, lệch thì dừng.
+2. ~~Đổi thứ tự màn~~ (xong 10/12): phím mũi tên đi theo mạch 0 → 1 → 9 → 6 → 5 → 7 → 8; màn 2, 3, 4 mở bằng phím số, nhấn mũi tên thì quay về màn đang chiếu dở. Màn 7 và 8 giữ riêng (mỗi màn 0:30), nên mạch khoảng 5:40 chứ không phải 5:30.
+3. Diễn tập có bấm giờ hai lần (học viên), kể cả trường hợp không thầy cô nào lên bấm: tự bấm và nói tiếp.
+4. Quay màn hình một lượt mạch mới làm video dự phòng (học viên, Win+Alt+R trên Windows), nhúng vào slide.
+5. Thử máy chiếu hôm trước: chữ trên video 1080p đọc được từ cuối phòng, âm thanh.
+
+**Cần chốt trước khi làm:** (a) ngôn ngữ trình bày (chữ trên video, màn trình chiếu đang tiếng Việt); (b) tổng thời gian bảo vệ và phần dành cho demo, để biết giữ 5:30 hay rút còn 3–4 phút (khi đó bỏ khoảnh khắc 5 trước, rồi khoảnh khắc 2).
+
 ## Chế độ trình chiếu (30/11, mạch chính; kịch bản bên dưới là dự phòng)
+
+Mọi lệnh dưới đây gom trong `./run.sh` ở gốc dự án (`./run.sh` không tham số in danh sách): `kiem-tra`, `trinh-chieu`, `phim-lu`, `dung`, và các lệnh dự phòng.
 
 ```bash
 .venv/bin/python -m showcase.build   # một lần; tính lại mọi số từ log, lệch picks.csv hay sds_mot_confirm.md thì dừng
 .venv/bin/python -m showcase         # http://127.0.0.1:8600; không cần mạng, không cần GPU
 ```
 
-Phím: → tiếp, ← lùi, 0–8 nhảy màn, **phím cách** là hành động chính của màn, F toàn màn hình, M tắt tiếng. Bút trình chiếu dùng được (PageUp, PageDown). Có loa thì hay hơn, không có mạch vẫn đủ. Mở trang khoảng một phút trước khi bắt đầu để video tải hết.
+Phím: → tiếp, ← lùi (theo mạch dưới đây), 0–9 nhảy thẳng tới màn theo số, **phím cách** là hành động chính của màn, F toàn màn hình, M tắt tiếng. Bút trình chiếu dùng được (PageUp, PageDown). Có loa thì hay hơn, không có mạch vẫn đủ. Mở trang khoảng một phút trước khi bắt đầu để video tải hết.
 
 | Màn | Thời gian | Làm gì | Nói gì |
 |---|---|---|---|
 | 0. Đây là gì? | 0:35 | Im vài giây. Phím cách: "Đây là một người". Phím cách: máy quay lùi ra | Chỉ 7,9 × 14,1 pixel trên ảnh UAV. Người này có diện tích nhãn trung vị trong khung, không chọn tay |
 | 1. Tìm người | 1:00 | Phím cách, mời một thầy cô bấm chuột 20 giây; rồi bấm Mô hình gốc, Đã tinh chỉnh | 69 người có nhãn. Gốc thấy 11, tinh chỉnh 27 nhưng 42 box không khớp nhãn. Nhãn do một người gán, có người thấy rõ mà không có nhãn |
+| 9. Lũ thật | 1:00 | Phím cách: video chạy mộc. Tự dừng ở khung 300 (`tieu_bieu`): hỏi "thầy cô thấy bao nhiêu người?". Phím cách: lớp mô hình hiện dần. Phím cách: chạy tiếp, tự dừng 2,5 giây ở mỗi khung đã gán nhãn, dừng hẳn ở khung 600 (`loi`). Phím cách: màn kết. L bật/tắt lớp, R từ đầu | Trọn 21 giây, không cắt ghép, không có telemetry. Khung 300: 21 người, máy thấy 5. Khung 600: 67 người, thấy 19, bỏ sót 48 (48 trong 67 người của khung này dưới 16 px, theo `picks.csv`). Cả video: 48/241, báo nhầm 19, ở ngưỡng vận hành, không phải AP50 |
+| 6. Cắt sóng | 1:15 | Phím cách cắt sóng khi bản đồ đã có vài điểm, để kẹt vài cảnh báo, phím cách nối lại | Không cảnh báo nào mất. Điểm vàng trên bản đồ là gửi bù. 37 cảnh báo không phải 37 người: 12 người, 13 nhầm, 12 lặp. Đường truyền là công tắc giả, hàng đợi là mã thật trên drone |
+| 5. Chỉ huy cứu hộ | 0:50 | Phím cách, mời một thầy cô khác bấm vào ảnh cần cử thuyền, 20 giây. Phím cách để chốt sớm | 12 cảnh báo đầu theo thời gian (không chọn): 7 người, 1 báo lại, 4 báo nhầm. Đây là lý do mỗi cảnh báo kèm ảnh cắt. Luận văn không đo người loại đúng được bao nhiêu |
+| 7. Giới hạn | 0:30 | Đọc từng dòng | Chủ động nói giới hạn |
+| 8. Còn người này? | 0:30 | Để chạy 12 giây, im lặng ở câu cuối | Mô hình gốc bỏ sót người mở màn, sau tinh chỉnh thấy. Nhưng 42 người trong ảnh vẫn chưa được thấy: đó là việc tiếp theo |
+| *Ngoài mạch, mở bằng phím số khi được hỏi* | | | |
 | 2. So mô hình | 0:30, bỏ được | Kéo thanh; đổi sang khung bỏ sót nhiều nhất | Khung bình thường hai mô hình gần ngang (6 và 5 trên 21) |
 | 3. Nhịp khung | 0:25 | Để chạy 8 giây | Cùng 8 giây: mức cần nhìn 64 khung, Nano Super 21 (nhịp ước lượng 2,52). Chưa cấu hình nào đạt 8 |
 | 4. Hai cách xác nhận | 1:00 | Để hết 2 khung/giây (26 giây), phím cách sang 10 | 12/19 so với 2/19. **Tự nói trước khi bị hỏi:** ở 10 khung/giây ByteTrack ngang (12 và 13 trên 26) mà báo nhầm 2 so với 44 |
-| 5. Chỉ huy cứu hộ | 0:50 | Phím cách, mời một thầy cô khác bấm vào ảnh cần cử thuyền, 20 giây. Phím cách để chốt sớm | 12 cảnh báo đầu theo thời gian (không chọn): 7 người, 1 báo lại, 4 báo nhầm. Đây là lý do mỗi cảnh báo kèm ảnh cắt. Luận văn không đo người loại đúng được bao nhiêu |
-| 6. Cắt sóng | 1:15 | Phím cách cắt sóng khi bản đồ đã có vài điểm, để kẹt vài cảnh báo, phím cách nối lại | Không cảnh báo nào mất. Điểm vàng trên bản đồ là gửi bù. 37 cảnh báo không phải 37 người: 12 người, 13 nhầm, 12 lặp. Đường truyền là công tắc giả, hàng đợi là mã thật trên drone |
-| 7. Giới hạn | 0:30 | Đọc từng dòng | Chủ động nói giới hạn |
-| 8. Còn người này? | 0:30 | Để chạy 12 giây, im lặng ở câu cuối | Mô hình gốc bỏ sót người mở màn, sau tinh chỉnh thấy. Nhưng 42 người trong ảnh vẫn chưa được thấy: đó là việc tiếp theo |
 
-Thiếu giờ thì bỏ màn 2, rồi màn 3. Không nói màn 3–6 là ảnh lũ (SeaDronesSee). Không nói "AI hơn người" dù màn 1 ra số nào: người chỉ có 20 giây và cách chấm khác (bấm trong vòng 6 px quanh nhãn, mô hình chấm IoU 0,5). Không dùng người mở màn làm bằng chứng tinh chỉnh tốt hơn: đó là một người, và AP50 trên tập lũ ngược lại. Màn 5 khớp nhãn theo luật của `track_confirm_eval` (IoU từ 0,3 hoặc tâm nằm trong box); ảnh cắt lấy từ khung 4K để chiếu, không phải ảnh cắt nén gửi qua mạng. Vài ô đen trong video có sẵn trong ảnh của bộ dữ liệu.
+Mạch khoảng 5:40. Thiếu giờ thì bỏ màn 5 trước, rồi màn 1. Không nói màn 3–6 là ảnh lũ (SeaDronesSee). Không nói "AI hơn người" dù màn 1 ra số nào: người chỉ có 20 giây và cách chấm khác (bấm trong vòng 6 px quanh nhãn, mô hình chấm IoU 0,5). Không dùng người mở màn làm bằng chứng tinh chỉnh tốt hơn: đó là một người, và AP50 trên tập lũ ngược lại. Màn 5 khớp nhãn theo luật của `track_confirm_eval` (IoU từ 0,3 hoặc tâm nằm trong box); ảnh cắt lấy từ khung 4K để chiếu, không phải ảnh cắt nén gửi qua mạng. Vài ô đen trong video có sẵn trong ảnh của bộ dữ liệu.
 
 ## Kịch bản
 
@@ -84,6 +127,9 @@ Hoà thì lấy tên file nhỏ nhất. Đây là chọn ảnh minh hoạ, khôn
 | Phát hiện cho mọi khung SDS (một lần, cần GPU) | `scripts/demo_bao_ve.sh chuan-bi sds_v21_goc` và `... chuan-bi sds_v21_px10` | Đã có |
 | Đoạn phụ, drone di chuyển (dự phòng khi hội đồng hỏi "drone bay thì sao") | `scripts/demo_bao_ve.sh chuan-bi sds_v9_dichuyen` (cần GPU, khoảng 2 phút), chạy `... chay sds_v9_dichuyen orin_nano_super 10 15`. SeaDronesSee v9, telemetry thật, khoảng 38 m, bay khoảng 60 m trong 25 s; đáp án 7 người nhưng 28 cảnh báo (Orin Nano Super giả lập): một người bị tách thành nhiều cảnh báo khi drone di chuyển, đúng điểm yếu đã đo ở `rq3_group.md`. Nói điều này nếu chiếu | Đã có 24/11 |
 | Video kiểm tra trên 10 video lũ đã gán nhãn | `.venv/bin/python tools/flood_video.py --video all --output runs/demo/flood_video` (cần GPU, khoảng 30 phút): E2c chạy trên trọn mỗi video, box xanh dương; khung đã gán nhãn dừng 2 giây, vòng xanh lá, đỏ, vàng so với nhãn, dự đoán lấy từ lần chấm (`runs/flood/E2c`) nên khớp số đã báo cáo. Dựng **cả 10 video**, không chọn video nào; nếu chỉ chiếu một video trong buổi bảo vệ thì dùng nidarx-flood-1 (video của hai khung `tieu_bieu` và `loi`, theo quy tắc chọn khung). Không có telemetry nên không có bản đồ; bản quyền: chỉ chiếu trong buổi bảo vệ | Có 24/11 |
+| **Video lũ trọn vẹn** (hai video, cỡ gốc, không cắt ghép) | `./run.sh lam-lu-tron` (tools/flood_full.py, cần GPU, khoảng 2 phút), chiếu bằng `./run.sh lu-tron` (nidarx-flood-1) hoặc `./run.sh lu-tron thainguyen-6W-QUHCh4ok`. Hai video là hai video chứa ba khung của quy tắc chọn khung (`runs/demo/flood_panels/picks.csv`: `tieu_bieu`, `loi` ở nidarx-flood-1, `nho_nhat` ở thainguyen), không chọn tay. E2c chạy mọi khung, đúng nhịp gốc; khung đã gán nhãn dừng 2,5 giây với vòng xanh, đỏ, vàng (dự đoán từ lần chấm), khung của quy tắc có ghi tên. nidarx-flood-1: 1920×1080, 55 giây, thấy 48/241, báo nhầm 19. thainguyen: nguồn 854×480 phóng lên 1280×720, 257 giây, thấy 27/98, báo nhầm 221 (nói trước: báo nhầm dồn ở video 480p, như `flood.md`; số in trên màn kết ghi ở `runs/demo/flood_full/tong.csv`). Box trên khung thường làm mượt chỉ để xem. H.264, phát được trong trình duyệt, PowerPoint, Windows; bản quyền: chỉ chiếu trong buổi bảo vệ | Có 10/12 |
+| **Video màn 9 Lũ thật** (nidarx-flood-1, xếp chồng mộc và có lớp) | `./run.sh lam-lu-that` (tools/flood_show.py, cần GPU, khoảng 1 phút; tự dựng lại trình chiếu). Ra `runs/demo/flood_show/nidarx-flood-1.mp4` (1920×2160) và `.json` (8 khung đã gán nhãn, tổng 48/241, báo nhầm 19); `showcase.build` đối chiếu với `tong.csv` và `picks.csv` rồi chép vào `runs/demo/show/lu_that.mp4`. Trang tải cả video vào bộ nhớ (35 MB) để tua được: mở trang trước một phút | Có 10/12 |
+| Phim tóm tắt 10 video lũ (79 giây, khi hội đồng hỏi "còn các trận lũ khác?") | `./run.sh lam-phim-lu` (tools/flood_reel.py, cần GPU), chiếu bằng `./run.sh phim-lu`. Mỗi video một đoạn khoảng 4 giây quanh **khung đã gán nhãn đầu tiên có người** (không có người thì khung đã gán nhãn đầu tiên), đủ 10 video theo tên file; khung đó dừng 2,5 giây với vòng xanh, đỏ, vàng. Dùng mọi khung nguồn, phim 30 khung/giây (video 24–25 khung/giây phát nhanh hơn chút); box trên khung thường được làm mượt chỉ để xem (giữ 4 khung khi mô hình lỡ), khung đã gán nhãn vẽ đúng box của lần chấm; chuyển cảnh mờ dần. Hai chỗ chớp còn lại (logo Tiền Phong, cắt cảnh vn-tuoitre) có sẵn trong video gốc. Quy tắc này đặt 10/12, sau khi đã có kết quả tập lũ, nhưng chỉ đọc nhãn, không đọc kết quả mô hình. Màn kết: trong phim thấy 9/30 người có nhãn, báo nhầm 8; trên mọi khung đã gán nhãn thấy 124/509, báo nhầm 308 (E2c, conf 0,25, IoU 0,5; `runs/demo/flood_reel/picks.csv`). Đây là số người được thấy, không phải AP50. Ra `phim_lu.mp4` (H.264, mã bằng ffmpeg của gói `imageio-ffmpeg`, phát được trong trình duyệt, PowerPoint, Windows); khung nhỏ nên khó nhìn người, chỉ chiếu khi được hỏi; bản quyền: chỉ chiếu trong buổi bảo vệ | Có 10/12 |
 | Màn hình điều phối trên video lũ (telemetry giả lập) | `scripts/demo_bao_ve.sh chuan-bi lu_<video>` cho cả 10 video (`configs/demo/lu_*.yaml`, cần GPU, khoảng 25 phút cho cả 10 trên RTX 5060), rồi `scripts/demo_bao_ve.sh chay lu_nidarx-flood-1 orin_nano_super`. Video lũ phát trên màn hình điều phối, sự cố hiện trên bản đồ. Video YouTube không có GPS, độ cao: drone đặt đứng yên ở 50 m tại một điểm cố định (Hà Nội), bản đồ có nhãn vàng "Vị trí giả lập"; xác nhận bằng theo dõi trên ảnh (ByteTrack) vì gom theo toạ độ mặt đất cần GPS thật. Không có nút đối chiếu đáp án (nhãn là khung ảnh, không có toạ độ); đối chiếu với nhãn xem ở video kiểm tra bên trên. Chỉ chiếu một video thì dùng nidarx-flood-1, cùng quy tắc với dòng trên | Có 24/11 |
 | Chuyến quét mô phỏng (không cần GPU, khoảng 20 giây) | `scripts/demo_bao_ve.sh chuan-bi hotay_quet` | Đã có |
 | Video so sánh thiết bị | `scripts/demo_bao_ve.sh so-sanh sds_v21_goc agx_orin_64gb orin_nano_super`; Nano khung gốc và thu nhỏ: lệnh ghép ở mục "Video Nano" dưới | Làm lại 10/11 theo hồ sơ đã hiệu chỉnh 8/11, dựng lại 13/11 với chữ có dấu (số khung/giây không đổi); làm lại nếu hồ sơ đổi |
