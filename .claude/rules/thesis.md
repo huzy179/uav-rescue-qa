@@ -46,5 +46,6 @@ PATH=$HOME/.local/bin:$PATH .venv/bin/python tools/build_thesis.py --config conf
 ```
 
 - Script phải báo "0 chỗ không thấy đích" (bản nộp 11/12 đã bỏ hình khung lũ, #12); số khác thì có tham chiếu hỏng.
+- Bản để đưa lên Google Docs hay gửi người không dùng Word: `~/.local/opt/libreoffice/opt/libreoffice26.8/program/python tools/fill_docx_fields.py` ghi `runs/thesis/FloodEye_thesis_google.docx`, trong đó mục lục, danh mục và "(p. N)" đã điền sẵn (Google Docs không tự cập nhật trường Word nên bản gốc hiện "(p. )" trống và "Right-click and choose Update Field"). Bản gốc giữ trường để Word tự cập nhật; số trang của bản điền sẵn theo cách dàn trang của LibreOffice.
 - Sửa định dạng thì xuất PDF và xem bằng mắt ít nhất trang bìa, trang tóm tắt, trang mở chương, tài liệu tham khảo, phụ lục. Mục lục và danh mục là trường Word: chỉ hiện sau khi mở bằng Word và chọn cập nhật trường; bản PDF của LibreOffice để trống là bình thường.
 - `tools/build_thesis.py` là ngoại lệ được sửa sau khoá mã (không đổi số liệu); ghi một dòng nhật ký ROADMAP khi sửa.

@@ -33,7 +33,9 @@ Every number in Chapters 6 and 7 is read from a file under `runs/`, written by o
 | 7.22 | `rq3_network.md` | B.7 |
 | 7.23 | `rq3_burst.md` | B.7 |
 | 7.24 | `alert_memory.md` | B.8 |
-| 7.25, 7.26 | — (summary of Chapters 5 and 7, no new measurement) | — |
+| 7.25, 7.26 | `flood_by_video.md` (re-reading the stored flood predictions) | B.4 |
+| 7.27 | `flood_by_video.md` | B.4 |
+| 7.28, 7.29 | — (summary of Chapters 5 and 7, no new measurement) | — |
 
 ## B.2 Person Size by Altitude
 
@@ -97,6 +99,15 @@ python tools/relabel_agreement.py --orig exports/04-10_con_lai.zip \
 ```
 
 The sensitivity analysis without the unlabelled frame (Table 7.4) removes that frame from the images and from the stored predictions, then repeats exactly the same evaluation and comparisons into `runs/flood/nhay_bo_003120/`; the full command block is in `docs/results/flood.md`.
+
+The breakdown by video, network pixels, resolution and missed-person attributes (Section 7.5, Tables 7.25–7.26, Figure 7.8) re-reads the stored predictions and the locked labels; the flight rule (Table 7.27) uses the pipeline's camera formula:
+
+```bash
+python tools/flood_by_video.py --models E1 E2 E2c E3 E4tiled --tiled-models E4tiled \
+    --sds-curve runs/e6_sds/eval/recall_by_pixels.csv --output runs/flood/by_video
+python tools/flight_rule.py --output runs/stats/flight_rule
+python tools/thesis_figures.py      # redraws Figure 7.8 with the other result figures
+```
 
 ## B.5 Altitude-Based Downscaling
 

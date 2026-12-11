@@ -5,7 +5,7 @@ Mục tiêu: trong khoảng 6 phút, hội đồng thấy ba điều:
 - hệ thống chạy trọn từ UAV tới đội cứu hộ;
 - mọi thứ trên màn hình đều kiểm chứng được.
 
-Lệnh và cấu hình: README (mục Demo bảo vệ), TECHNICAL mục 14.6.
+Lệnh và cấu hình: README (mục Demo bảo vệ), TECHNICAL mục 14. Lời nói cả buổi (slide và demo): `docs/THUYET_TRINH.md` tiếng Việt, cũng nằm trong ghi chú người nói của `runs/slides/FloodEye_defence.pptx`; bản tiếng Anh dự phòng `docs/THUYET_TRINH_EN.md`.6.
 
 ## Nguyên tắc
 
@@ -74,23 +74,24 @@ Mọi lệnh dưới đây gom trong `./run.sh` ở gốc dự án (`./run.sh` k
 .venv/bin/python -m showcase         # http://127.0.0.1:8600; không cần mạng, không cần GPU
 ```
 
-Phím: → tiếp, ← lùi (theo mạch dưới đây), 0–9 nhảy thẳng tới màn theo số, **phím cách** là hành động chính của màn, F toàn màn hình, M tắt tiếng. Bút trình chiếu dùng được (PageUp, PageDown). Có loa thì hay hơn, không có mạch vẫn đủ. Mở trang khoảng một phút trước khi bắt đầu để video tải hết.
+Phím: → tiếp, ← lùi (theo mạch dưới đây), 0–9 nhảy thẳng tới màn theo số, P tới màn 10 Thước pixel, **phím cách** là hành động chính của màn, F toàn màn hình, M tắt tiếng. Bút trình chiếu dùng được (PageUp, PageDown). Có loa thì hay hơn, không có mạch vẫn đủ. Mở trang khoảng một phút trước khi bắt đầu để video tải hết.
 
 | Màn | Thời gian | Làm gì | Nói gì |
 |---|---|---|---|
 | 0. Đây là gì? | 0:35 | Im vài giây. Phím cách: "Đây là một người". Phím cách: máy quay lùi ra | Chỉ 7,9 × 14,1 pixel trên ảnh UAV. Người này có diện tích nhãn trung vị trong khung, không chọn tay |
 | 1. Tìm người | 1:00 | Phím cách, mời một thầy cô bấm chuột 20 giây; rồi bấm Mô hình gốc, Đã tinh chỉnh | 69 người có nhãn. Gốc thấy 11, tinh chỉnh 27 nhưng 42 box không khớp nhãn. Nhãn do một người gán, có người thấy rõ mà không có nhãn |
 | 9. Lũ thật | 1:00 | Phím cách: video chạy mộc. Tự dừng ở khung 300 (`tieu_bieu`): hỏi "thầy cô thấy bao nhiêu người?". Phím cách: lớp mô hình hiện dần. Phím cách: chạy tiếp, tự dừng 2,5 giây ở mỗi khung đã gán nhãn, dừng hẳn ở khung 600 (`loi`). Phím cách: màn kết. L bật/tắt lớp, R từ đầu | Trọn 21 giây, không cắt ghép, không có telemetry. Khung 300: 21 người, máy thấy 5. Khung 600: 67 người, thấy 19, bỏ sót 48 (48 trong 67 người của khung này dưới 16 px, theo `picks.csv`). Cả video: 48/241, báo nhầm 19, ở ngưỡng vận hành, không phải AP50 |
+| 10. Thước pixel (12/12) | 0:50 | Phím cách: người SeaDronesSee thu nhỏ dần 64 → 4 px, gần 2 giây mỗi mức; phím cách lần nữa để dừng; ↑ ↓ đổi mức, R từ đầu | Cùng một người, chọn theo nhãn (cạnh ngắn gần 64 px nhất), thu nhỏ cả khung như bay cao dần, mô hình chạy thật ở từng mức (tính sẵn bằng `./run.sh lam-thuoc-px`). Mô hình gốc mất người này từ 16 px, mô hình chính vẫn thấy tới 4 px: **chỉ là một người**, nên chỉ vào đường cong bên phải (recall đo trên nhiều người: 4–6 px chỉ khoảng một phần tư trên SeaDronesSee, ảnh lũ còn ít hơn). Kết: dưới 8 px vào mạng thì không dùng được (`flood_by_video.md`). Góc phải ghi hệ số thu nhỏ khung (từ 12/12 không ghi độ cao tương đương: khung này chụp bằng camera nghiêng nên quy đổi chỉ gần đúng, và độ cao ở mức 4 px vượt xa độ cao bay thực tế) |
 | 6. Cắt sóng | 1:15 | Phím cách cắt sóng khi bản đồ đã có vài điểm, để kẹt vài cảnh báo, phím cách nối lại | Không cảnh báo nào mất. Điểm vàng trên bản đồ là gửi bù. 37 cảnh báo không phải 37 người: 12 người, 13 nhầm, 12 lặp. Đường truyền là công tắc giả, hàng đợi là mã thật trên drone |
 | 5. Chỉ huy cứu hộ | 0:50 | Phím cách, mời một thầy cô khác bấm vào ảnh cần cử thuyền, 20 giây. Phím cách để chốt sớm | 12 cảnh báo đầu theo thời gian (không chọn): 7 người, 1 báo lại, 4 báo nhầm. Đây là lý do mỗi cảnh báo kèm ảnh cắt. Luận văn không đo người loại đúng được bao nhiêu |
-| 7. Giới hạn | 0:30 | Đọc từng dòng | Chủ động nói giới hạn |
+| 7. Giới hạn (ngoài mạch từ 12/12, phím 7) | 0:30 | Đọc từng dòng | Slide 18 đã nói giới hạn; chỉ mở khi còn giờ |
 | 8. Còn người này? | 0:30 | Để chạy 12 giây, im lặng ở câu cuối | Mô hình gốc bỏ sót người mở màn, sau tinh chỉnh thấy. Nhưng 42 người trong ảnh vẫn chưa được thấy: đó là việc tiếp theo |
 | *Ngoài mạch, mở bằng phím số khi được hỏi* | | | |
 | 2. So mô hình | 0:30, bỏ được | Kéo thanh; đổi sang khung bỏ sót nhiều nhất | Khung bình thường hai mô hình gần ngang (6 và 5 trên 21) |
 | 3. Nhịp khung | 0:25 | Để chạy 8 giây | Cùng 8 giây: mức cần nhìn 64 khung, Nano Super 21 (nhịp ước lượng 2,52). Chưa cấu hình nào đạt 8 |
 | 4. Hai cách xác nhận | 1:00 | Để hết 2 khung/giây (26 giây), phím cách sang 10 | 12/19 so với 2/19. **Tự nói trước khi bị hỏi:** ở 10 khung/giây ByteTrack ngang (12 và 13 trên 26) mà báo nhầm 2 so với 44 |
 
-Mạch khoảng 5:40. Thiếu giờ thì bỏ màn 5 trước, rồi màn 1. Không nói màn 3–6 là ảnh lũ (SeaDronesSee). Không nói "AI hơn người" dù màn 1 ra số nào: người chỉ có 20 giây và cách chấm khác (bấm trong vòng 6 px quanh nhãn, mô hình chấm IoU 0,5). Không dùng người mở màn làm bằng chứng tinh chỉnh tốt hơn: đó là một người, và AP50 trên tập lũ ngược lại. Màn 5 khớp nhãn theo luật của `track_confirm_eval` (IoU từ 0,3 hoặc tâm nằm trong box); ảnh cắt lấy từ khung 4K để chiếu, không phải ảnh cắt nén gửi qua mạng. Vài ô đen trong video có sẵn trong ảnh của bộ dữ liệu.
+Mạch từ 12/12: 0 → 1 → 9 → 10 → 6 → 5 → 8, khoảng 6:00 (thêm màn 10, màn 7 ra ngoài mạch vì slide đã nói giới hạn). Thiếu giờ thì bỏ màn 5 trước, rồi màn 1. Không nói màn 3–6 là ảnh lũ (SeaDronesSee). Không nói "AI hơn người" dù màn 1 ra số nào: người chỉ có 20 giây và cách chấm khác (bấm trong vòng 6 px quanh nhãn, mô hình chấm IoU 0,5). Không dùng người mở màn làm bằng chứng tinh chỉnh tốt hơn: đó là một người, và AP50 trên tập lũ ngược lại. Màn 5 khớp nhãn theo luật của `track_confirm_eval` (IoU từ 0,3 hoặc tâm nằm trong box); ảnh cắt lấy từ khung 4K để chiếu, không phải ảnh cắt nén gửi qua mạng. Vài ô đen trong video có sẵn trong ảnh của bộ dữ liệu.
 
 ## Kịch bản
 
@@ -116,6 +117,8 @@ Mạch khoảng 5:40. Thiếu giờ thì bỏ màn 5 trước, rồi màn 1. Kh�
 | `loi` | Khung E2c bỏ sót nhiều người nhất | Trường hợp sai |
 
 Hoà thì lấy tên file nhỏ nhất. Đây là chọn ảnh minh hoạ, không phải chọn tham số: không tham số nào của mô hình hay pipeline đổi theo các khung này.
+
+**Màn 10 Thước pixel (quy tắc đặt 12/12/2026, sau khi đã có đường recall của `e6_sds_pilot.md`, trước khi chạy `tools/pixel_ruler.py`).** Người lấy từ tập val SeaDronesSee (`data/processed/sds_det`, Apache 2.0, không phải ảnh lũ): người có cạnh ngắn nhãn gần 64 px nhất, hoà thì tên ảnh rồi thứ tự trong file nhãn; chỉ đọc nhãn. Kết quả: `v09_002970.jpg`, người thứ 5, 64 px, độ cao 37,8 m. Các mức 64, 48, 32, 24, 16, 12, 8, 6, 4 px chọn trước, mỗi mức nằm trong một nhóm của `recall_by_pixels.csv`.
 
 Ảnh tập lũ lấy từ video có bản quyền (YouTube, báo chí): chỉ chiếu trong buổi bảo vệ, không phát hành (quyết định #12).
 

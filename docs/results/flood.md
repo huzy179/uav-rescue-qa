@@ -141,6 +141,8 @@ Thuộc tính trên người khớp: ngập một phần trùng 0,500, bị che 
 - **Cắt ô (E4tiled)** tăng recall vận hành toàn tập (+0,051, có ý nghĩa) nhưng không tăng AP50 và có precision thấp nhất (0,209).
 - **Theo loại nhiễu:** khoảng tin cậy quá rộng để kết luận thẻ nào làm giảm recall; khung loá, nhoè, vật trôi không có recall thấp hơn toàn tập.
 
+**12/12:** phân tích theo từng video, theo px mạng thực sự thấy, theo độ phân giải và theo lý do bỏ sót: `flood_by_video.md` (chỉ đọc lại dự đoán đã lưu, không đổi số nào ở đây).
+
 ## Giới hạn
 
 - Khung 003120 thiếu nhãn (mục trên). Khung `thainguyen-6W-QUHCh4ok_000144` cũng không có nhãn và có 17 dự đoán conf ≥ 0,25 của E2c; chưa xem ảnh, không biết là thiếu nhãn hay báo nhầm. Không rà lại các khung trống khác sau khoá.

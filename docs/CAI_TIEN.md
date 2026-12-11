@@ -48,6 +48,13 @@ Cập nhật 7/11/2026.
 - **Vấn đề.** E2c, E2e, E3 mỗi cái một seed; hiệu nhỏ như E3 (+0,012) có thể nằm trong dao động giữa các seed.
 - **Đề xuất (cần GPU, khoảng 20 giờ):** thêm 2 seed cho mô hình cuối (ROADMAP tuần 14–20/11); không đủ giờ thì ghi vào giới hạn.
 
+### 1.6. Hai mô hình bổ sung nhau theo cỡ người (12/12)
+
+- **Vấn đề.** Theo px vào mạng trên tập lũ, mô hình chính mạnh ở người nhỏ (11–32 px: 0,319–0,379) nhưng tụt với người to, còn mô hình gốc mạnh với người to (23–32 px: 0,690; 32–45 px: 0,654) và gần như không thấy người dưới 8 px (`flood_by_video.md`). Trên SeaDronesSee cũng vậy: mô hình chính 0,390 ở 45–64 px, mô hình gốc 0,514 (`e6_sds_pilot.md`).
+- **Đề xuất (sau bảo vệ):** chạy cả hai mô hình rồi giữ box của mỗi mô hình trong dải cỡ nó mạnh (ranh giới chọn trên SeaDronesSee hoặc VisDrone, không trên tập lũ đã khoá), gộp bằng NMS; hoặc rẻ hơn: chọn mô hình theo cỡ người dự kiến từ độ cao bay, đúng chỗ thu nhỏ theo độ cao đang tính. Chi phí: gấp đôi suy luận nếu chạy cả hai; cách chọn theo độ cao không tốn thêm.
+- **Kiểm chứng.** So cặp với mô hình chính trên SeaDronesSee thu nhỏ theo từng nhóm px (nhóm > 32 px phải tăng có ý nghĩa, nhóm < 16 px không được giảm), rồi trên một tập lũ mới.
+- **Trạng thái.** Đề xuất, không làm trước 15/12 (không đổi số liệu ngay trước bảo vệ).
+
 ## 2. Tốc độ trên thiết bị biên (câu hỏi 2)
 
 - **Đã đo (8/11, `rq2_t4.md`):** chín biến thể trên Kaggle T4. FP16 nhanh hơn PyTorch 1,833–3,028 lần mà độ chính xác gần như giữ; cấu hình đề xuất là FP16 với thu nhỏ theo độ cao (11,58 FPS theo p95 trên khung 4K, recall vận hành 0,580 trên SeaDronesSee). Hồ sơ `configs/devices/` đã hiệu chỉnh từ số đo này (Jetson vẫn là ước lượng, nhân tỉ lệ công bố).

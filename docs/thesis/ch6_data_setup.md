@@ -157,6 +157,8 @@ This definition has one limitation: when two people stand closer than 10 m, ever
 
 Speed is measured **per stage** of the pipeline (tiling, inference, box merging, geolocation, confirmation) with an interval timer, separate from the pipeline's simulation clock (Section 6.5). The main result is the **recall versus processed frames per second** curve, with the 2 frames per second level marked, showing how much accuracy each configuration trades for how much speed. Times measured on the development machine are used only to compare configurations on the same machine, never as edge-device figures.
 
+On the T4 (Chapter 7, Section 7.2.1), every configuration processes the same 100 frames of a 4K video with real telemetry at 2 frames per second. The latency of every frame is logged, and both the median (p50) and the 95th percentile (p95) are reported; frames per second are computed from p95, so a configuration is judged by its slow frames rather than its average. TensorRT engines are built for an input of 1280 px (full image) and 640 px (tiles); INT8 engines are calibrated on 640 px tiles cut from the VisDrone and AFO validation images, one tile per image, which is the set used to select the weights and not a test set.
+
 ## 6.4 Experiments
 
 ### 6.4.1 Research Question 1: Detecting Small People

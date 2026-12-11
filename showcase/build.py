@@ -45,6 +45,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Video xếp chồng của màn Lũ thật (tools/flood_show.py)")
     p.add_argument("--flood-total", type=Path, default=Path("runs/demo/flood_full/tong.csv"),
                    help="Số trên màn kết video trọn vẹn (tools/flood_full.py), để đối chiếu")
+    p.add_argument("--ruler", type=Path, default=Path("runs/demo/pixel_ruler/ruler.json"),
+                   help="Màn Thước pixel (tools/pixel_ruler.py)")
+    p.add_argument("--sds-curve", type=Path, default=Path("runs/e6_sds/eval/recall_by_pixels.csv"),
+                   help="Recall theo px trên SeaDronesSee (e6_sds_pilot.md)")
+    p.add_argument("--flood-curve", type=Path, default=Path("runs/flood/by_video/recall_by_px.csv"),
+                   help="Recall theo px vào mạng trên tập lũ (tools/flood_by_video.py, flood_by_video.md)")
     return p
 
 
@@ -151,6 +157,43 @@ def flood_show(args: argparse.Namespace) -> dict[str, Any] | None:
     return show
 
 
+def read_curve(path: Path, models: list[str], basis: str | None = None, min_people: int = 0) -> dict[str, list]:
+    """Đường recall theo nhóm px, chép nguyên từ CSV (không làm tròn): {mô hình: [[cận dưới, cận trên, số người, recall]]}."""
+    with path.open(encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["model"] in models and (basis is None or r.get("basis") == basis)]
+    out: dict[str, list] = {m: [] for m in models}
+    for r in rows:
+        n = int(r.get("n_gt") or r.get("people"))
+        if n >= min_people:
+            out[r["model"]].append([float(r["lo"]), float(r["hi"]) if r["hi"] != "inf" else None, n, float(r["recall"])])
+    return out
+
+
+def check_ruler(ruler: dict[str, Any]) -> None:
+    """Số của màn Thước pixel phải tự nhất quán: người được chọn đúng cỡ từng mức, thấy thì có conf."""
+    for level in ruler["levels"]:
+        if abs(level["person_px"] - level["target_px"]) > 0.1:
+            raise SystemExit(f"Thước pixel: mức {level['target_px']} px nhưng người {level['person_px']} px")
+        for m, v in level["models"].items():
+            if v["found"] != (v["conf"] is not None) or v["frame_found"] > v["frame_people"]:
+                raise SystemExit(f"Thước pixel: số của {m} ở mức {level['target_px']} px không nhất quán")
+
+
+def pixel_ruler(args: argparse.Namespace) -> dict[str, Any] | None:
+    """Màn Thước pixel: ảnh cắt từng mức, kết quả mô hình, và hai đường recall đo được để đặt người này vào chỗ."""
+    if not args.ruler.exists():
+        print(f"[chưa có] {args.ruler}: ./run.sh lam-thuoc-px (cần GPU); màn Thước pixel sẽ trống")
+        return None
+    ruler = json.loads(args.ruler.read_text(encoding="utf-8"))
+    check_ruler(ruler)
+    for level in ruler["levels"]:
+        shutil.copyfile(args.ruler.parent / level["crop"], args.output / f"px_{level['crop']}")
+    ruler["sds"] = read_curve(args.sds_curve, ["E1", "E2c"])
+    # Tập lũ: chỉ nhóm có từ 10 người, như hình của flood_by_video.md.
+    ruler["flood"] = read_curve(args.flood_curve, ["E2c"], basis="px_net", min_people=10)["E2c"]
+    return ruler
+
+
 def ground_track(telemetry: Path, w: int, h: int) -> list[dict[str, Any]]:
     """Vị trí drone và vùng camera nhìn thấy, mỗi giây một dòng, tính bằng edge.georef (góc chéo 82 độ như cấu hình demo)."""
     cam = Camera.from_fov(82.0, "diagonal", w, h)
@@ -220,7 +263,8 @@ def sea_runs(args: argparse.Namespace) -> dict[str, Any]:
 def main() -> None:
     args = parse_args_with_config(build_parser())
     args.output.mkdir(parents=True, exist_ok=True)
-    data = {"flood": flood_frames(args), "sea": sea_runs(args), "blink": blink_frames(args), "real": flood_show(args)}
+    data = {"flood": flood_frames(args), "sea": sea_runs(args), "blink": blink_frames(args), "real": flood_show(args),
+            "ruler": pixel_ruler(args)}
     first = data["flood"][0]
     data["hero"] = median_person(first["gts"])
     (args.output / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")

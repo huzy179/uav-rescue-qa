@@ -6,7 +6,8 @@
 # ─── Thứ tự dùng ngày bảo vệ ───────────────────────────────────────────────────────────────────────────────────────
 #   ./run.sh kiem-tra        Sáng hôm bảo vệ: soát dữ liệu, video, ô bản đồ, cổng, dựng lại trình chiếu, chạy test
 #   ./run.sh trinh-chieu     MẠCH CHÍNH: trình chiếu, http://127.0.0.1:8600 (tự mở trình duyệt). Mũi tên đi theo mạch
-#                            0 → 1 → 9 Lũ thật → 6 Cắt sóng → 5 Chỉ huy → 7 → 8; màn 2, 3, 4 (số liệu) mở bằng phím số
+#                            0 → 1 → 9 Lũ thật → 10 Thước pixel (phím P) → 6 Cắt sóng → 5 Chỉ huy → 7 → 8;
+#                            màn 2, 3, 4 (số liệu) mở bằng phím số
 #   ./run.sh lu-tron [video] Trọn một video lũ đã gán nhãn, cỡ gốc, không cắt ghép (mặc định nidarx-flood-1;
 #                            thainguyen-6W-QUHCh4ok là video thứ hai): hai video chứa khung của quy tắc chọn khung
 #   ./run.sh phim-lu         Phim 79 giây ghép một đoạn ngắn của cả 10 video lũ (khung nhỏ, khó nhìn: chỉ khi được hỏi)
@@ -21,6 +22,7 @@
 #
 # ─── Chuẩn bị (cần GPU, chỉ làm khi thiếu dữ liệu) ─────────────────────────────────────────────────────────────────
 #   ./run.sh lam-lu-that               Dựng video xếp chồng cho màn 9 Lũ thật (tools/flood_show.py, khoảng 1 phút)
+#   ./run.sh lam-thuoc-px              Tính sẵn màn 10 Thước pixel (tools/pixel_ruler.py, khoảng 20 giây)
 #   ./run.sh lam-lu-tron [video…]      Dựng lại video lũ trọn vẹn (mặc định hai video theo quy tắc, tools/flood_full.py)
 #   ./run.sh lam-phim-lu               Dựng lại phim tóm tắt tập lũ (tools/flood_reel.py)
 #   ./run.sh chuan-bi [kịch bản]       Tính sẵn phát hiện cho một kịch bản (mặc định: mọi kịch bản còn thiếu)
@@ -125,6 +127,7 @@ case "$CMD" in
     if [ -s "$REAL/nidarx-flood-1.mp4" ]; then echo "  OK     video màn 9 Lũ thật ($REAL)"; else echo "  THIẾU  video màn 9 Lũ thật: ./run.sh lam-lu-that"; loi=1; fi
     if [ -s "$FULL/tong.csv" ]; then echo "  OK     số trên màn kết video trọn vẹn ($FULL/tong.csv)"; else echo "  (chưa) $FULL/tong.csv: ./run.sh lam-lu-tron"; fi
     if [ -s "$REEL/phim_lu.mp4" ]; then echo "  OK     phim tóm tắt tập lũ ($REEL)"; else echo "  (chưa) phim tóm tắt tập lũ: ./run.sh lam-phim-lu"; fi
+    if [ -s runs/demo/pixel_ruler/ruler.json ]; then echo "  OK     màn 10 Thước pixel (runs/demo/pixel_ruler)"; else echo "  THIẾU  màn 10 Thước pixel: ./run.sh lam-thuoc-px"; loi=1; fi
     if cong_ban 8600; then echo "  THIẾU  cổng 8600 trống (./run.sh dung)"; loi=1; else echo "  OK     cổng 8600 trống"; fi
     echo
     echo "═══ 3/3 Test"
@@ -140,7 +143,7 @@ case "$CMD" in
     [ -s "$SHOW_DATA/data.json" ] || $PY -m showcase.build
     mo_trinh_duyet "http://127.0.0.1:8600" 8600
     echo "Mở trang khoảng một phút trước khi bắt đầu để video tải hết."
-    echo "Phím: → tiếp · ← lùi · 0–8 nhảy màn · cách = hành động · F toàn màn hình · M tắt tiếng"
+    echo "Phím: → tiếp · ← lùi · 0–9 nhảy màn · P Thước pixel · cách = hành động · F toàn màn hình · M tắt tiếng"
     exec $PY -m showcase --data "$SHOW_DATA"
     ;;
 
@@ -155,6 +158,7 @@ case "$CMD" in
 
   lam-lu-tron) exec $PY tools/flood_full.py --output "$FULL" ${1:+--video "$@"} ;;
 
+  lam-thuoc-px) $PY tools/pixel_ruler.py --output runs/demo/pixel_ruler "$@" && $PY -m showcase.build ;;
   lam-lu-that) $PY tools/flood_show.py --output "$REAL" "$@" && $PY -m showcase.build ;;
 
   lam-phim-lu) exec $PY tools/flood_reel.py --output "$REEL" "$@" ;;

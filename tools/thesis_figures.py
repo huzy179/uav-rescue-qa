@@ -16,6 +16,8 @@ tiếng Anh. Script không tính số mới: chỉ đọc CSV và vẽ.
   từ video SeaDronesSee-MOT (Apache 2.0), viền màu theo loại đúng, trùng, nhầm; không chọn tay.
 - Hình 7.7 `fig7_7_latency.png`: độ trễ lớn nhất của cảnh báo, có và không thăm dò, mô phỏng
   (`runs/rq3/network/summary.csv`, Bảng 7.22).
+- Hình 7.8 `fig7_8_network_px.png`: recall của mô hình chính trên tập lũ theo px ảnh gốc và px vào mạng, chồng đường
+  SeaDronesSee thu nhỏ (`runs/flood/by_video/recall_by_px.csv` của `tools/flood_by_video.py`, nhóm từ 10 người).
 - Các sơ đồ (Hình 2.1, 3.1, 3.2, 4.1–4.3, 6.1, 6.2): vẽ tay bằng SVG trong `docs/thesis/figures/src/`; `--diagrams` dựng PNG bằng Chrome không giao
   diện (bản cài kèm Playwright, hoặc `--chrome`). PNG được commit nên dựng file Word không cần Chrome.
 
@@ -60,6 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--gallery-video", type=Path, default=Path("data/processed/sds_mot/val-m100-DJI_0001-v21"),
                         help="Khung ảnh và truth.json của chuỗi v21 (Hình 7.6)")
     parser.add_argument("--network", type=Path, default=Path("runs/rq3/network/summary.csv"), help="Hình 7.7")
+    parser.add_argument("--flood-by-px", type=Path, default=Path("runs/flood/by_video/recall_by_px.csv"), help="Hình 7.8")
     parser.add_argument("--output", type=Path, default=Path("docs/thesis/figures"))
     parser.add_argument("--diagrams", action="store_true", help="Chỉ dựng PNG cho các sơ đồ SVG trong <output>/src")
     parser.add_argument("--chrome", default=None, help="Chrome không giao diện (mặc định tìm bản của Playwright)")
@@ -126,6 +129,33 @@ def plot_recall_by_pixels(table: pd.DataFrame, path: Path) -> None:
     ax.set_ylabel("Operating recall (confidence 0.25)")
     style(ax)
     ax.legend(frameon=False, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+def plot_network_px(flood: pd.DataFrame, sds: pd.DataFrame, path: Path, min_people: int = 10) -> None:
+    """Hình 7.8: mô hình chính trên tập lũ theo px ảnh gốc và px vào mạng, cùng đường SeaDronesSee thu nhỏ (1:1)."""
+    fig, ax = plt.subplots(figsize=(6.3, 3.8))
+    main = flood[(flood["model"] == "E2c") & (flood["people"] >= min_people)]
+    styles = [("px_native", "#8a8f96", "--", "^", "Flood, pixels in the original frame"),
+              ("px_net", "#1f6fb2", "-", "o", "Flood, pixels the network sees")]
+    for basis, color, line, marker, label in styles:
+        group = main[main["basis"] == basis]
+        x = group_centres(group)
+        if basis == "px_net":
+            ax.fill_between(x, group["recall_lo"], group["recall_hi"], color=color, alpha=0.13, linewidth=0)
+        ax.plot(x, group["recall"], color=color, linestyle=line, linewidth=2, marker=marker, markersize=5, label=label)
+    ref = sds[sds["model"] == "E2c"]
+    ax.plot(group_centres(ref), ref["recall"], color="#2a8a4a", linestyle=":", linewidth=2, marker="s", markersize=4,
+            label="SeaDronesSee, controlled downscaling (1:1)")
+    ax.set_xscale("log")
+    ax.set_xticks([4, 8, 16, 32, 64, 128], labels=["4", "8", "16", "32", "64", "128"])
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("Short side of the person (px, log scale)")
+    ax.set_ylabel("Operating recall (confidence 0.25)")
+    style(ax)
+    ax.legend(frameon=False, loc="upper right", fontsize=8)
     fig.tight_layout()
     fig.savefig(path, dpi=200)
     plt.close(fig)
@@ -402,6 +432,7 @@ def main() -> int:
     plot_confirmation(confirm_table(args.confirm_runs), args.output / "fig7_5_confirmation.png")
     plot_alert_gallery(args.confirm_runs / "geo", args.gallery_video, args.output / "fig7_6_alerts.png")
     plot_latency(pd.read_csv(args.network), args.output / "fig7_7_latency.png")
+    plot_network_px(pd.read_csv(args.flood_by_px), pixels, args.output / "fig7_8_network_px.png")
     print(f"Đã vẽ hình vào {args.output}")
     return 0
 
