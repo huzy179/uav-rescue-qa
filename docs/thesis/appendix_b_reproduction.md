@@ -66,7 +66,7 @@ done
 
 Two runs with the same method and input size (for example two models both at 1280 px on the full image) are evaluated separately, because `eval_by_size.py` identifies a configuration by method and input size.
 
-**Recall by pixels on the person (Table 7.2).** SeaDronesSee images are downscaled by several factors and both models are run with tiling at each factor:
+**Recall by pixels on the person (Table 7.3).** SeaDronesSee images are downscaled by several factors and both models are run with tiling at each factor:
 
 ```bash
 python tools/rescale_dataset.py --images data/processed/sds_det/images/val \
@@ -98,9 +98,9 @@ python tools/relabel_agreement.py --orig exports/04-10_con_lai.zip \
     --output runs/flood/hai_lan_gan
 ```
 
-The sensitivity analysis without the unlabelled frame (Table 7.4) removes that frame from the images and from the stored predictions, then repeats exactly the same evaluation and comparisons into `runs/flood/nhay_bo_003120/`; the full command block is in `docs/results/flood.md`.
+The sensitivity analysis without the unlabelled frame (Table 7.5) removes that frame from the images and from the stored predictions, then repeats exactly the same evaluation and comparisons into `runs/flood/nhay_bo_003120/`; the full command block is in `docs/results/flood.md`.
 
-The breakdown by video, network pixels, resolution and missed-person attributes (Section 7.5, Tables 7.25–7.26, Figure 7.8) re-reads the stored predictions and the locked labels; the flight rule (Table 7.27) uses the pipeline's camera formula:
+The breakdown by video, network pixels, resolution and missed-person attributes (Section 7.5, Tables 7.26–7.27, Figure 7.8) re-reads the stored predictions and the locked labels; the flight rule (Table 7.28) uses the pipeline's camera formula:
 
 ```bash
 python tools/flood_by_video.py --models E1 E2 E2c E3 E4tiled --tiled-models E4tiled \
@@ -133,13 +133,22 @@ for c in E1tiled_sds E1tiled_sds_px20 E1tiled_sds_px10; do python scripts/run_ti
 
 The evaluation and paired comparisons of the base model are listed in `docs/results/scale_base_model.md`.
 
+Figure 7.9 re-reads the stored predictions of the base model on the full image and of the main model downscaled to 10 px; the frames are chosen by the three fixed rules of `tools/demo_panels.py` and the counts are written to `runs/thesis/qual_sds/picks.csv`:
+
+```bash
+python tools/thesis_qualitative.py --images data/processed/sds_det/images/val --labels data/processed/sds_det/labels/val \
+    --run-a runs/sds_det/E1 --run-b runs/sds_det/E2c_tiled_px10 \
+    --title-a "Base model, full image" --title-b "Main model, downscaled to 10 px" \
+    --figure docs/thesis/figures/fig7_9_qualitative.png --output runs/thesis/qual_sds
+```
+
 ## B.6 Speed on the T4 and Weak Devices (Research Question 2)
 
 The T4 measurements run in a Kaggle notebook (`notebooks/kaggle_rq2.ipynb`, fixed commit), which exports the models with TensorRT and times the whole pipeline. Its output is downloaded into `runs/rq2/`; the rest runs locally.
 
 ```bash
 python scripts/after_rq2.py --rq2 runs/rq2      # paired comparisons, device profile calibration, tables
-python -m sim.sweep_rq3 --config configs/experiments/rq3_device.yaml --jobs 12   # weak devices (Table 7.16), simulation
+python -m sim.sweep_rq3 --config configs/experiments/rq3_device.yaml --jobs 12   # weak devices (Table 7.17), simulation
 ```
 
 ## B.7 Simulations (Research Question 3)
@@ -152,7 +161,7 @@ for c in rq3_altitude rq3_adaptive rq3_cmc_cause rq3_geoerr rq3_network rq3_burs
 done
 ```
 
-Table 7.17 also uses the recall-by-pixels curve of Section B.3 (`runs/e6_sds/eval/recall_by_pixels.csv`).
+Table 7.18 also uses the recall-by-pixels curve of Section B.3 (`runs/e6_sds/eval/recall_by_pixels.csv`).
 
 ## B.8 Confirmation and Incident Merging on Real Video
 
@@ -166,7 +175,7 @@ python -m edge.main --config configs/edge.yaml --source $D/frames --source-fps 3
     --telemetry $D/telemetry.csv --confirm bytetrack --track-thresh 0.1 --output runs/sds/$V/bytetrack_t01 --drain-s 0
 python eval/track_confirm_eval.py --run runs/sds/$V/geo --truth $D/truth.json
 
-# Incident merging at the ground station (Table 7.24)
+# Incident merging at the ground station (Table 7.25)
 python eval/incident_merge_eval.py --videos val-m100-DJI_0001-v21 val-mavic-DJI_0065-v5 train-mavic-DJI_0064-v13 \
     --mot data/processed/sds_mot --runs runs/sds --confirm geo --output runs/sds/incident_merge.csv
 ```
