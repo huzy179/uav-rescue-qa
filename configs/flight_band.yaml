@@ -1,0 +1,26 @@
+# Dải bay theo vật cản (việc V7, tools/flight_band.py). Độ cao vật cản là đầu vào; mỗi dòng ghi nguồn.
+# Dòng cao_m để trống (null) là chưa có nguồn: học viên bổ sung, công cụ bỏ qua dòng đó và in cảnh báo.
+size_threshold: runs/size_threshold/size_threshold.csv
+fov_deg: 82.0
+imgsz: 1280
+person_m: [0.5, 1.0]
+# Khoảng an toàn trên vật cản cao nhất: GIẢ ĐỊNH của luận văn, chưa có nguồn quy định.
+margin_m: 10.0
+# Trần độ cao: EASA nhóm "open" giới hạn chung 120 m trên mặt đất; ở Hà Nội, bay dưới 120 m phải được
+# Bộ Tư lệnh Thủ đô cấp phép (Kế hoạch 115/KH-UBND). Chưa xác nhận trần quốc gia trong Nghị định 288/2025/NĐ-CP.
+ceiling_m: 120.0
+ceiling_source: "EASA, UAS.OPEN.010 / FAQ nhóm open (120 m); Hà Nội: cấp phép bay dưới 120 m"
+obstacles:
+  - ten: "Cột điện bê tông ly tâm lưới phân phối"
+    cao_m: 14.0
+    nguon: "TCVN 5846:1994: cột đúc liền dưới 14 m, cột từ 14 m là loại nối; lấy 14 m (chiều dài cột, phần trên mặt đất thấp hơn)"
+  - ten: "Cột truyền tải 500 kV mạch kép"
+    cao_m: 66.0
+    nguon: "CPUC (California), Transmission Structures Fact Sheet: 150–215 ft, khoảng 46–66 m; số của Mỹ, chỉ tham khảo"
+  - ten: "Nhà dân nhiều tầng"
+    cao_m: null
+    nguon: "CHƯA CÓ NGUỒN"
+  - ten: "Cây cao ven đường, trong làng"
+    cao_m: null
+    nguon: "CHƯA CÓ NGUỒN"
+output: runs/flight_band
