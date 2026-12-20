@@ -2,7 +2,7 @@
 
 > **Draft note (remove in the final document).** English version of `docs/luan_van/chuong3.md` §3.2–3.8 (21/11/2026); the architecture of the old §3.1 is now Chapter 3. Section numbers 4.2–4.8 match the old 3.2–3.8. Sources: `docs/TECHNICAL.md` §2, 4, 7–12, 14.6; `docs/THUAT_TOAN.md`; code in `edge/`, `ground/`, `sim/`. Numbers come from the `docs/results/` file named next to them; parameters are the defaults in `configs/edge.yaml`. Table and figure numbers are finalised at layout. Section 4.3.4 follows decision #19 **[PENDING #19]**.
 
-This chapter describes how the system detects and geolocates people in flooded areas from a UAV: the design principles that shape all components (4.1), camera geometry and the mapping from image to ground coordinates (4.2), detection (4.3) and altitude-based frame downscaling (4.4), the processing rate (4.5), ground-plane confirmation (4.6), and alert delivery with the ground station (4.7). Section 4.8 describes the simulators used to evaluate the parts that could not be measured on a real device and flight.
+This chapter describes how the system detects and geolocates people in flooded areas from a UAV: the design principles that shape all components (4.1), camera geometry and the mapping from image to ground coordinates (4.2), detection (4.3) and size-aware detection, including altitude-based frame downscaling and the combination of two models by person size (4.4), the processing rate (4.5), ground-plane confirmation (4.6), and alert delivery with the ground station (4.7). Section 4.8 describes the simulators used to evaluate the parts that could not be measured on a real device and flight.
 
 ## 4.1 Overview and Design Principles
 
@@ -118,7 +118,16 @@ IoS (intersection over the smaller box) is used instead of IoU because a half bo
 
 The pipeline keeps boxes with conf ≥ 0.1, lower than the 0.25 used for operating recall in Chapter 7. The low threshold reduces misses; the extra false alarms are filtered by confirmation (Section 4.6), because false alarms rarely recur at the same ground position over several frames. A separate threshold per box size was tried and did not help (`conf_by_size.md`).
 
-## 4.4 Altitude-Based Frame Downscaling
+## 4.4 Size-Aware Detection
+
+A detector works well only within a range of person sizes at its input, and that range differs between models: the fine-tuned main model is strong for small people and weak for large ones, the base model the opposite (Chapter 7, Section 7.1.7). The thesis therefore treats the size of a person at the network input as the quantity to control, in four steps that together form a **size-aware detection pipeline**:
+
+1. **Measure the range** in which each model detects people well, poorly or not at all, in network pixels and as a share of the frame, on labelled data other than the flood test set (Chapter 7, Section 7.1.7).
+2. **Estimate the person size** in each frame from flight altitude and camera parameters (Section 4.2.1).
+3. **Bring people into the range** of the main model by altitude-based downscaling before tiling (Sections 4.4.1–4.4.4), or, where no altitude is available, **combine the two models by person size** (Section 4.4.5).
+4. **Recommend a flight band** in which people stay in the range while the UAV clears common obstacles (Section 4.4.6).
+
+Step 3 by downscaling has prior work (Section 4.4.4); what the thesis adds is that the target range is measured rather than assumed, and that the same measured range drives the model combination and the flight recommendation.
 
 ### 4.4.1 Motivation
 
@@ -155,6 +164,31 @@ Resizing images by capture altitude is not a new idea: @messmer2022adaptive resi
 - the same altitude also sets the processing rate and the confirmation radius (Sections 4.5 and 4.6).
 
 A check of person size on the SeaDronesSee labels also shows that the assumed person size matters a great deal: real boxes are about 1.8–2.6 times larger than the 0.5 m assumption (`person_px_check.md`). Limitation: the flood test set is built from public videos without flight altitude, so this component can be evaluated only on SeaDronesSee (altitude from metadata) and in simulation (decision #13).
+
+### 4.4.5 Combining Two Models by Person Size
+
+When altitude is unknown, as in the flood videos, people cannot be brought into the main model's range before detection, and large people remain its blind spot. The base model is strong exactly there, so the two models are combined after detection, using the size of each predicted box at the network input:
+
+```
+px_in(box) = short side of box · 1280 / long side of frame
+keep boxes of the main model with px_in < T and boxes of the base model with px_in ≥ T
+remove duplicates between the two models (IoU > 0.5), keeping the more confident box
+```
+
+Duplicates are removed only **across** the two models, never within one: T = 0 then reproduces the base model exactly and a very large T the main model, which the automated tests check. T is chosen on SeaDronesSee by a fixed procedure (the bound of a size group with the highest overall AP50) and only then applied to other sets (Chapter 6, Section 6.4.1). The combination needs no retraining; it costs a second inference per frame. A cheaper variant, choosing one model per frame from the expected person size given by altitude, is possible when altitude is available but was not evaluated.
+
+### 4.4.6 Flight Band over Obstacles
+
+The measured range also gives a recommendation for flight altitude. For a person of width w, focal length f in pixels, altitude h and a scale r from the frame to the network (1280 / long side for the full-image pass, 1 for tiling), the person covers w · f / h · r px at the network input. The range [p_low, p_high] in which a model detects well then gives an altitude band:
+
+```
+large enough up to  h_max = w · f · r / p_low
+too large below     h_min = w · f · r / p_high     (none with altitude-based downscaling)
+lower bound = max(highest obstacle + safety margin, h_min)
+upper bound = min(h_max, regulatory ceiling)
+```
+
+A configuration has no band when the lower bound exceeds the upper bound. Obstacle heights and the ceiling are inputs with their sources in a configuration file; where no source was found the value is left empty rather than guessed. The band is a calculation from measured ranges and geometry, not a flight test (Chapter 7, Section 7.5.4).
 
 ## 4.5 Processing Rate by Altitude
 
@@ -249,7 +283,7 @@ This mechanism delivers each message **at least once**: if the ground station's 
 
 ### 4.7.3 Merging Alerts into Incidents
 
-The station attaches each new alert to the nearest **incident** within 5 m and 300 s (flight clock), whatever its status, or opens a new incident; an incident's position is the mean of its alerts. Alerts from two different UAVs use a wider radius, the root sum of squares of the two alerts' position errors, because the GPS receivers of two UAVs are independent. The map shows incidents instead of individual alerts; no alert is discarded, so a wrong merge only makes the map less clear and never loses a person. The 5 m radius was chosen on three SeaDronesSee sequences (Chapter 7, Table 7.25). The merging rule is a pure function and runs inside one SQLite transaction.
+The station attaches each new alert to the nearest **incident** within 5 m and 300 s (flight clock), whatever its status, or opens a new incident; an incident's position is the mean of its alerts. Alerts from two different UAVs use a wider radius, the root sum of squares of the two alerts' position errors, because the GPS receivers of two UAVs are independent. The map shows incidents instead of individual alerts; no alert is discarded, so a wrong merge only makes the map less clear and never loses a person. The 5 m radius was chosen on three SeaDronesSee sequences (Chapter 7, Table 7.29). The merging rule is a pure function and runs inside one SQLite transaction.
 
 ### 4.7.4 Priority and Rescue-Team Tools
 
@@ -292,4 +326,4 @@ The Jetson-to-T4 ratio comes from published YOLO26n inference times and is also 
 
 ## Chapter Summary
 
-The system detects people at native resolution with batched tiling, maps them to ground coordinates using telemetry, and alerts only when a ground position is seen repeatedly; alerts are stored before sending, coordinates go first, and the ground station merges them into incidents. The two main methodological components both use the flight data the UAV already has: **altitude-based frame downscaling** (prior work exists; the thesis integrates it into an edge pipeline and measures both accuracy and computation) and **ground-plane confirmation** (the main contribution), which associates sightings where people stay still instead of in the image, where association breaks when the UAV flies fast and few frames are processed. Chapter 5 describes the implementation, Chapter 6 the data and measurement, and Chapter 7 the results.
+The system detects people at native resolution with batched tiling, maps them to ground coordinates using telemetry, and alerts only when a ground position is seen repeatedly; alerts are stored before sending, coordinates go first, and the ground station merges them into incidents. The two main methodological components both use the flight data the UAV already has: **size-aware detection**, which measures the size range each model handles and keeps people inside it by altitude-based frame downscaling (prior work exists; the thesis integrates it into an edge pipeline and measures both accuracy and computation) or by combining two models by person size, and derives a flight band from the same range, and **ground-plane confirmation** (the main contribution), which associates sightings where people stay still instead of in the image, where association breaks when the UAV flies fast and few frames are processed. Chapter 5 describes the implementation, Chapter 6 the data and measurement, and Chapter 7 the results.

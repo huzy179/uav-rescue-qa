@@ -14,28 +14,33 @@ Every number in Chapters 6 and 7 is read from a file under `runs/`, written by o
 | 4.2 | `rq2_t4.md` | B.6 |
 | 5.2, 5.3 | — (`runs/qa/`) | B.9 |
 | 6.4 | `flood.md` | B.4 |
-| 7.1 | `visdrone_baseline.md` | B.3 |
-| 7.2 | `e6_sds_pilot.md` | B.3 |
-| 7.3, 7.4, 7.11 | `flood.md` | B.4 |
-| 7.5 | `visdrone_E2.md` | B.3 |
-| 7.6 | `afo_E1_E2.md`, `E2c.md`, `sds_det.md` | B.3 |
-| 7.7 | `E2e.md` | B.3 |
-| 7.8 | `visdrone_tiled_vs_sahi.md` | B.3 |
-| 7.9 | `E3.md` | B.3 |
-| 7.10 | `scale_by_altitude.md`, `scale_base_model.md` | B.5 |
-| 7.12 | `E2c.md`, `E3.md`, `sds_det.md`, `flood.md` | B.3, B.4 |
-| 7.13–7.16 | `rq2_t4.md` | B.6 |
-| 7.17 | `rq3_altitude.md` | B.7 |
-| 7.18 | `rq3_adaptive.md` | B.7 |
-| 7.19 | `sds_mot_confirm.md` | B.8 |
-| 7.20 | `rq3_cmc_cause.md` | B.7 |
-| 7.21 | `rq3_geoerr.md` | B.7 |
-| 7.22 | `rq3_network.md` | B.7 |
-| 7.23 | `rq3_burst.md` | B.7 |
-| 7.24 | `alert_memory.md` | B.8 |
-| 7.25, 7.26 | `flood_by_video.md` (re-reading the stored flood predictions) | B.4 |
-| 7.27 | `flood_by_video.md` | B.4 |
-| 7.28, 7.29 | — (summary of Chapters 5 and 7, no new measurement) | — |
+| 7.1 | — (summary of the tables below, no new measurement) | — |
+| 7.2 | `visdrone_baseline.md` | B.3 |
+| 7.3 | `e6_sds_pilot.md` | B.3 |
+| 7.4, 7.5, 7.12 | `flood.md` | B.4 |
+| 7.6 | `visdrone_E2.md` | B.3 |
+| 7.7 | `afo_E1_E2.md`, `E2c.md`, `sds_det.md` | B.3 |
+| 7.8 | `E2e.md` | B.3 |
+| 7.9 | `visdrone_tiled_vs_sahi.md` | B.3 |
+| 7.10 | `E3.md` | B.3 |
+| 7.11 | `scale_by_altitude.md`, `scale_base_model.md` | B.5 |
+| 7.13 | `E2c.md`, `E3.md`, `sds_det.md`, `flood.md` | B.3, B.4 |
+| 7.14–7.16 | `size_threshold.md` (re-reading stored SeaDronesSee predictions) | B.10 |
+| 7.17 | `size_ensemble.md` | B.10 |
+| 7.18–7.21 | `rq2_t4.md` | B.6 |
+| 7.22 | `rq3_altitude.md` | B.7 |
+| 7.23 | `rq3_adaptive.md` | B.7 |
+| 7.24 | `sds_mot_confirm.md` | B.8 |
+| 7.25 | `rq3_cmc_cause.md` | B.7 |
+| 7.26 | `rq3_geoerr.md` | B.7 |
+| 7.27 | `rq3_network.md` | B.7 |
+| 7.28 | `rq3_burst.md` | B.7 |
+| 7.29 | `alert_memory.md` | B.8 |
+| 7.30–7.32 | `flood_by_video.md` (re-reading the stored flood predictions) | B.4 |
+| 7.33 | `flight_band.md` | B.10 |
+| 7.34, 7.35 | — (summary of Chapters 5 and 7, no new measurement) | — |
+
+The on-screen text analysis of Section 7.1.5 has no table; its numbers come from `flood_text_overlay.md` (B.10).
 
 ## B.2 Person Size by Altitude
 
@@ -100,7 +105,7 @@ python tools/relabel_agreement.py --orig exports/04-10_con_lai.zip \
 
 The sensitivity analysis without the unlabelled frame (Table 7.5) removes that frame from the images and from the stored predictions, then repeats exactly the same evaluation and comparisons into `runs/flood/nhay_bo_003120/`; the full command block is in `docs/results/flood.md`.
 
-The breakdown by video, network pixels, resolution and missed-person attributes (Section 7.5, Tables 7.26–7.27, Figure 7.8) re-reads the stored predictions and the locked labels; the flight rule (Table 7.28) uses the pipeline's camera formula:
+The breakdown by video, network pixels, resolution and missed-person attributes (Section 7.5, Tables 7.30–7.31, Figure 7.8) re-reads the stored predictions and the locked labels; the flight rule (Table 7.32) uses the pipeline's camera formula:
 
 ```bash
 python tools/flood_by_video.py --models E1 E2 E2c E3 E4tiled --tiled-models E4tiled \
@@ -148,7 +153,7 @@ The T4 measurements run in a Kaggle notebook (`notebooks/kaggle_rq2.ipynb`, fixe
 
 ```bash
 python scripts/after_rq2.py --rq2 runs/rq2      # paired comparisons, device profile calibration, tables
-python -m sim.sweep_rq3 --config configs/experiments/rq3_device.yaml --jobs 12   # weak devices (Table 7.17), simulation
+python -m sim.sweep_rq3 --config configs/experiments/rq3_device.yaml --jobs 12   # weak devices (Table 7.21), simulation
 ```
 
 ## B.7 Simulations (Research Question 3)
@@ -161,7 +166,7 @@ for c in rq3_altitude rq3_adaptive rq3_cmc_cause rq3_geoerr rq3_network rq3_burs
 done
 ```
 
-Table 7.18 also uses the recall-by-pixels curve of Section B.3 (`runs/e6_sds/eval/recall_by_pixels.csv`).
+Table 7.22 also uses the recall-by-pixels curve of Section B.3 (`runs/e6_sds/eval/recall_by_pixels.csv`).
 
 ## B.8 Confirmation and Incident Merging on Real Video
 
@@ -175,7 +180,7 @@ python -m edge.main --config configs/edge.yaml --source $D/frames --source-fps 3
     --telemetry $D/telemetry.csv --confirm bytetrack --track-thresh 0.1 --output runs/sds/$V/bytetrack_t01 --drain-s 0
 python eval/track_confirm_eval.py --run runs/sds/$V/geo --truth $D/truth.json
 
-# Incident merging at the ground station (Table 7.25)
+# Incident merging at the ground station (Table 7.29)
 python eval/incident_merge_eval.py --videos val-m100-DJI_0001-v21 val-mavic-DJI_0065-v5 train-mavic-DJI_0064-v13 \
     --mot data/processed/sds_mot --runs runs/sds --confirm geo --output runs/sds/incident_merge.csv
 ```
@@ -186,4 +191,25 @@ The video data are the sampled SeaDronesSee-MOT version published on Kaggle [@ak
 
 ```bash
 python tools/qa_snapshot.py
+```
+
+## B.10 Size-Aware Analyses
+
+These four tools only re-read stored predictions (no model is run) and write to `runs/size_threshold/`, `runs/size_ensemble/`, `runs/flood_text/` and `runs/flight_band/`. They were added after the code freeze as new tools, without changing frozen code.
+
+```bash
+# Size ranges, share of the frame and very large people (Tables 7.14–7.16)
+python tools/size_threshold.py --output runs/size_threshold
+# Combining two models by person size: choose T on SeaDronesSee val (Table 7.17, Section 7.1.7)
+python tools/size_ensemble.py --small runs/sds_det/E2c --large runs/sds_det/E1 \
+    --images data/processed/sds_det/images/val --labels data/processed/sds_det/labels/val \
+    --cluster-pattern '^(v\d+)_' --thresholds 0 8 11 16 23 32 45 64 91 128 100000 --select --output runs/size_ensemble/sds
+# Apply T = 45 to VisDrone test-dev; for the flood test set use its paths, ignore regions and the CLUSTER pattern of scripts/eval_flood.sh
+python tools/size_ensemble.py --small runs/visdrone-testdev/E2c --large runs/visdrone-testdev/E1 \
+    --images data/processed/visdrone/images/test-dev --thresholds 45 --output runs/size_ensemble/visdrone-testdev
+# then eval/eval_by_size.py and eval/compare_runs.py as in B.3, at IoU 0.5 and 0.3
+# On-screen text on the Thai Nguyen video (Section 7.1.5)
+python tools/flood_text_overlay.py --output runs/flood_text
+# Flight band over obstacles (Table 7.33)
+python tools/flight_band.py --config configs/flight_band.yaml
 ```
