@@ -53,7 +53,7 @@ Trạng thái: **Đã làm** (có mã và kết quả), **Đã làm, tuỳ chọ
 - **Vấn đề.** Theo px vào mạng trên tập lũ, mô hình chính mạnh ở người nhỏ (11–32 px: 0,319–0,379) nhưng tụt với người to, còn mô hình gốc mạnh với người to (23–32 px: 0,690; 32–45 px: 0,654) và gần như không thấy người dưới 8 px (`flood_by_video.md`). Trên SeaDronesSee cũng vậy: mô hình chính 0,390 ở 45–64 px, mô hình gốc 0,514 (`e6_sds_pilot.md`).
 - **Đề xuất (sau bảo vệ):** chạy cả hai mô hình rồi giữ box của mỗi mô hình trong dải cỡ nó mạnh (ranh giới chọn trên SeaDronesSee hoặc VisDrone, không trên tập lũ đã khoá), gộp bằng NMS; hoặc rẻ hơn: chọn mô hình theo cỡ người dự kiến từ độ cao bay, đúng chỗ thu nhỏ theo độ cao đang tính. Chi phí: gấp đôi suy luận nếu chạy cả hai; cách chọn theo độ cao không tốn thêm.
 - **Kiểm chứng.** So cặp với mô hình chính trên SeaDronesSee thu nhỏ theo từng nhóm px (nhóm > 32 px phải tăng có ý nghĩa, nhóm < 16 px không được giảm), rồi trên một tập lũ mới.
-- **Trạng thái.** Đề xuất, chưa làm.
+- **Trạng thái.** **Đã làm** (`size_ensemble.md`, `tools/size_ensemble.py`): ngưỡng 45 px vào mạng chọn trên SeaDronesSee val. Tập lũ chạy một lần: hơn mô hình chính có ý nghĩa (AP50 0,1482 → 0,1681; người > 32 px +0,1048), người nhỏ giữ nguyên; vẫn thấp hơn mô hình gốc (0,2688). VisDrone test-dev: kém mô hình chính một chút ở người > 32 px (−0,0218). Bản rẻ (chọn mô hình theo độ cao) chưa làm.
 
 ## 2. Tốc độ trên thiết bị biên (câu hỏi 2)
 
