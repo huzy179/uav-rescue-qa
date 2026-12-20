@@ -77,3 +77,5 @@ done
 ```
 
 **Đính chính:** câu "dưới khoảng 6 px cả hai mô hình gần như không thấy người" không đúng với bảng: ở 4–6 px mô hình gốc 0,006 nhưng mô hình chính 0,256; chỉ dưới 4 px cả hai mới bằng 0. Số trong bảng không đổi.
+
+**Mở rộng:** nhóm tới trên 362 px, chế độ toàn ảnh, tỉ lệ trên khung, ngưỡng tốt, kém, không nhận và cách người rất to bị nhận sai: `size_threshold.md`.
