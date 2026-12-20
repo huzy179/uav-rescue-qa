@@ -1,6 +1,6 @@
 # Đầu ra một-một không NMS của YOLO26: kết quả âm về độ chính xác
 
-Đề xuất ở `docs/CAI_TIEN.md` mục 2. YOLO26 có hai đầu dự đoán: đầu một-nhiều cần bước loại bỏ box trùng (NMS) và đầu một-một cho kết quả cuối không cần NMS. Ultralytics 8.4.174 mặc định dùng đầu một-nhiều kèm NMS, và mọi kết quả của luận văn trước 8/11 dùng mặc định đó (TECHNICAL mục 3.1). Câu hỏi: dùng đầu một-một (`nms=False`), vốn được giới thiệu là đơn giản và nhanh hơn cho thiết bị biên, có giữ được độ chính xác với người nhỏ không.
+Đề xuất ở `docs/CAI_TIEN.md` mục 2. YOLO26 có hai đầu dự đoán: đầu một-nhiều cần bước loại bỏ box trùng (NMS) và đầu một-một cho kết quả cuối không cần NMS. Ultralytics 8.4.174 mặc định dùng đầu một-nhiều kèm NMS, và mọi kết quả khác của luận văn dùng mặc định đó (TECHNICAL mục 3.1). Câu hỏi: dùng đầu một-một (`nms=False`), vốn được giới thiệu là đơn giản và nhanh hơn cho thiết bị biên, có giữ được độ chính xác với người nhỏ không.
 
 ## Cách làm
 
@@ -8,7 +8,7 @@
 - Cùng trọng số E2c (`runs/train/E2c_s0/weights/best.pt`), chỉ đổi đầu ra, trên ba tập:
   - VisDrone val và test-dev, toàn ảnh 1280 (`configs/experiments/E2cnf_visdrone.yaml`, `E2cnf_visdrone-testdev.yaml`), so với `runs/visdrone/E2c`, `runs/visdrone-testdev/E2c`;
   - SeaDronesSee val, cắt ô 640 thu nhỏ về 10 px theo độ cao, tức cấu hình cuối (`E2cnf_sds_tiled_px10.yaml`), so với `runs/sds_det/E2c_tiled_px10`.
-- Bootstrap cặp 1.000 lần theo video (`eval/compare_runs.py`; VisDrone `'^(\d+)_'`, SeaDronesSee `'^(v\d+)_'`), IoU 0,5 và 0,3, conf 0,001 và `max_det` 1000 như mọi bảng. Chạy trên RTX 5060 (WSL) ngày 8/11 ở commit `b4e1380`, `dirty: true` vì cờ `--nms-free` lúc đó chưa commit (commit ngay sau, cùng nội dung).
+- Bootstrap cặp 1.000 lần theo video (`eval/compare_runs.py`; VisDrone `'^(\d+)_'`, SeaDronesSee `'^(v\d+)_'`), IoU 0,5 và 0,3, conf 0,001 và `max_det` 1000 như mọi bảng. Chạy trên RTX 5060 (WSL) ở commit `b4e1380`, `dirty: true` vì cờ `--nms-free` lúc đó chưa commit (commit ngay sau, cùng nội dung).
 - Kết quả: `runs/visdrone/compare_E2c_E2cnf_iou*`, `runs/visdrone-testdev/compare_E2c_E2cnf_iou*`, `runs/sds_det/compare_E2c_tiled_px10_E2cnf_iou*`.
 
 ## Kết quả, IoU 0,5 (B − A: đầu một-một trừ mặc định; in đậm là có ý nghĩa thống kê)
@@ -30,7 +30,7 @@
 
 Recall là recall vận hành ở conf 0,25. Ở IoU 0,3, nhóm dưới 8 px: VisDrone val recall −0,067 (−0,079 đến −0,051), test-dev −0,050 (−0,073 đến −0,046), đều có ý nghĩa. SeaDronesSee không có người dưới 8 px, và nhóm 8–16 px có recall 0 ở cả hai cách (`compare.csv`).
 
-**Thời gian** (RTX 5060, PyTorch, chỉ so tương đối): toàn ảnh 1280 trên VisDrone, trung vị 15,2 ms/ảnh ở cả hai cách (`per_image.csv`). Lần chạy cắt ô mặc định trên SeaDronesSee làm ngày 26/10 với mã khác, nên không so thời gian cắt ô được.
+**Thời gian** (RTX 5060, PyTorch, chỉ so tương đối): toàn ảnh 1280 trên VisDrone, trung vị 15,2 ms/ảnh ở cả hai cách (`per_image.csv`). Lần chạy cắt ô mặc định trên SeaDronesSee làm trước đó với mã khác, nên không so thời gian cắt ô được.
 
 ## Nhận xét
 

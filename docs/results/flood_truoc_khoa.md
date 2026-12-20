@@ -1,4 +1,4 @@
-# Tập test lũ trước khi khoá: rò rỉ và nguồn trùng (4/11/2026)
+# Tập test lũ trước khi khoá: rò rỉ và nguồn trùng
 
 Kiểm tra trên ảnh, chưa cần nhãn: tập test lũ có trùng ảnh hay trùng video với dữ liệu huấn luyện không, và các video trong tập có độc lập với nhau không. Chạy trước khi gán để sửa thành phần tập khi còn được phép sửa (LABELING mục 8).
 
@@ -7,7 +7,7 @@ Kiểm tra trên ảnh, chưa cần nhãn: tập test lũ có trùng ảnh hay t
 - Máy cá nhân (WSL), `tools/check_leakage.py` ở commit `97f8c63` (khoá mã băm gồm tên bộ dữ liệu, để ảnh trùng tên ở hai bộ không ghi đè nhau).
 - Tập đánh giá: `data/raw/flood/frames`, ban đầu 212 khung từ 10 video, sau khi gộp San Angelo còn 188.
 - Tập huấn luyện, 16.193 ảnh: VisDrone train (6.471), AFO train (2.787), HydroVigilance train (627) và val (179), C2A train (6.129).
-- C2A tải lại ngày 4/11 từ Kaggle `rgbnihal/c2a-dataset` phiên bản 2, cũng là bản notebook huấn luyện dùng. Ghi giấy phép **MIT** trên Kaggle (liên quan quyết định #12). Chuyển bằng `tools/convert_yolo_subset.py --class-names human --keep human`: train 6.129 ảnh, 215.821 người; val 2.043 ảnh, 72.123 người; test 2.043 ảnh, 72.523 người; không ảnh hỏng, không ảnh thiếu nhãn (`data/processed/c2a/stats.json`).
+- C2A tải lại từ Kaggle `rgbnihal/c2a-dataset` phiên bản 2, cũng là bản notebook huấn luyện dùng. Ghi giấy phép **MIT** trên Kaggle (liên quan quyết định #12). Chuyển bằng `tools/convert_yolo_subset.py --class-names human --keep human`: train 6.129 ảnh, 215.821 người; val 2.043 ảnh, 72.123 người; test 2.043 ảnh, 72.523 người; không ảnh hỏng, không ảnh thiếu nhãn (`data/processed/c2a/stats.json`).
 
 ## Kết quả
 

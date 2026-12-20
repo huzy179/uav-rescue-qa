@@ -9,7 +9,7 @@ paths:
 
 # Thí nghiệm và đánh giá
 
-Kế hoạch thí nghiệm ở mục 4 của `docs/ROADMAP.md`; cách đo ở mục 5 của `docs/TECHNICAL.md`. Mọi thí nghiệm E0–E6 và tập lũ đã chấm xong, mã đã khoá từ 29/11 (`.claude/rules/pipeline.md`): chỉ thêm cấu hình mới, không sửa script trong `scripts/`, `eval/`, `training/`.
+Thí nghiệm đã xong ở mục 4, việc mới (V1–V9) và quy tắc đo ở mục 1 của `docs/ROADMAP.md`; cách đo ở mục 5 của `docs/TECHNICAL.md`. Mọi thí nghiệm E0–E6 và tập lũ đã chấm xong, mã đã khoá tại `6cb6b0e` (`.claude/rules/pipeline.md`): chỉ thêm cấu hình mới, không sửa script trong `scripts/`, `eval/`, `training/`.
 
 ## Quy ước đo (mục 8.5 của đề cương)
 

@@ -1,6 +1,6 @@
-# Tập lũ theo từng video, theo pixel và độ phân giải; quy tắc bay; vì sao bỏ sót (12/12/2026)
+# Tập lũ theo từng video, theo pixel và độ phân giải; quy tắc bay; vì sao bỏ sót
 
-Theo góp ý của cô (12/12): dữ liệu video còn ít, nên đi sâu vào kỹ thuật. Câu hỏi là video nào bắt được người, tỉ lệ bao nhiêu, người bao nhiêu pixel thì ổn định, bao nhiêu thì không được, và ở độ phân giải nào. Đây là **phép mô tả lại** tập lũ đã khoá. Không chạy lại mô hình, không chọn tham số nào trên tập này: chỉ đọc dự đoán đã lưu (`runs/flood/<Mã>/boxes.csv`) và nhãn đã khoá.
+Theo góp ý của cô: dữ liệu video còn ít, nên đi sâu vào kỹ thuật. Câu hỏi là video nào bắt được người, tỉ lệ bao nhiêu, người bao nhiêu pixel thì ổn định, bao nhiêu thì không được, và ở độ phân giải nào. Đây là **phép mô tả lại** tập lũ đã khoá. Không chạy lại mô hình, không chọn tham số nào trên tập này: chỉ đọc dự đoán đã lưu (`runs/flood/<Mã>/boxes.csv`) và nhãn đã khoá.
 
 ## Môi trường
 
@@ -77,7 +77,7 @@ Mô hình gốc (E1), theo px vào mạng: 6–8 px 0,058; 8–11 px 0,090; 11�
 2. **Bao nhiêu px là được, bao nhiêu là không** (mô hình chính, px vào mạng):
    - **Dưới 8 px: không dùng được.** Trên ảnh lũ, recall ở 6–8 px là 0,101 và ở 4–6 px là 0,026. Trên SeaDronesSee, dưới 6 px recall không quá 0,256.
    - **11–32 px: tốt nhất trên ảnh lũ**, từ 0,319 đến 0,379. Trên ảnh lũ không nhóm nào đạt 0,5.
-   - **Dải ổn định đo có kiểm soát** trên SeaDronesSee là 8–45 px: recall điểm từ 0,5 trở lên liền mạch, cao nhất 0,624 ở 16–23 px. Riêng nhóm 6–8 px đạt 0,494. Quy tắc "ổn định" này đặt ngày 12/12, sau khi đã thấy đường cong SeaDronesSee và trước khi tính phần tập lũ ở đây. Khoảng tin cậy theo video còn rộng.
+   - **Dải ổn định đo có kiểm soát** trên SeaDronesSee là 8–45 px: recall điểm từ 0,5 trở lên liền mạch, cao nhất 0,624 ở 16–23 px. Riêng nhóm 6–8 px đạt 0,494. Quy tắc "ổn định" này đặt sau khi đã thấy đường cong SeaDronesSee và trước khi tính phần tập lũ ở đây. Khoảng tin cậy theo video còn rộng.
    - **Trên 45 px, mô hình chính tụt** (SeaDronesSee 0,390 ở 45–64 px; ảnh lũ 0,188), còn mô hình gốc mạnh hơn hẳn (ảnh lũ 0,690 ở 23–32 px). Hai mô hình bổ sung nhau theo cỡ người. Đây là hướng cải thiện đã ghi ở `CAI_TIEN.md`.
    - **Đường ảnh lũ thấp hơn đường SeaDronesSee khoảng một phần tư ở mọi cỡ.** Cùng số pixel, nhưng cảnh lũ khó hơn: nước đục, mái nhà, vật trôi, đám đông.
 3. **Độ phân giải camera chỉ có ích khi mạng được thấy nó.**

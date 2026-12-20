@@ -1,10 +1,10 @@
 # FloodEye
 
-Đồ án: phát hiện người kích thước nhỏ từ ảnh UAV trong vùng ngập lụt, hướng tới thiết bị biên (không có Jetson: RQ2 đo trên Kaggle T4, báo thứ hạng tương đối). Mô hình nền YOLO26 (`ultralytics`). Một người làm, bảo vệ 15/12/2026.
+Đồ án: phát hiện người kích thước nhỏ từ ảnh UAV trong vùng ngập lụt, hướng tới thiết bị biên (không có Jetson: RQ2 đo trên Kaggle T4, báo thứ hạng tương đối). Mô hình nền YOLO26 (`ultralytics`). Một người làm.
 
 Đọc trước khi làm việc lớn:
 
-- [docs/ROADMAP.md](docs/ROADMAP.md): lịch theo tuần, cấu trúc mã đích, kế hoạch thí nghiệm E0–E6 và RQ1–RQ3, thứ tự cắt việc khi trễ, quyết định còn treo (mục 6).
+- [docs/ROADMAP.md](docs/ROADMAP.md): kế hoạch hiện tại. Trọng tâm là phát hiện người nhỏ trong ảnh lũ, theo góp ý của cô; việc V1–V9 và quy tắc đo ở mục 1. Còn có cấu trúc mã và cách viết mã (mục 2–3), thí nghiệm đã xong (mục 4), quyết định (mục 6).
 - [docs/TONG_QUAN.md](docs/TONG_QUAN.md): toàn bộ dự án theo từng bước và lý do; mục 8 là bảng trạng thái hiện tại.
 - [docs/THUAT_TOAN.md](docs/THUAT_TOAN.md): thuật toán trên UAV từng bước, kèm ví dụ tính tay.
 - [docs/TECHNICAL.md](docs/TECHNICAL.md): giải thích kỹ thuật. Mỗi mục gắn nhãn `[Đã có]` hoặc `[Thiết kế]`; khi cài xong một phần thì đổi nhãn của mục đó.
@@ -33,7 +33,7 @@ scripts/demo_bao_ve.sh kiem-tra                  # soát mọi thứ demo bảo 
 .venv/bin/python tools/build_thesis.py --config configs/thesis.yaml   # dựng quyển thành Word (runs/thesis/), cần pandoc
 ```
 
-Luôn dùng `.venv/bin/python`, chạy từ thư mục gốc của dự án. Skill: `/run-experiment` (chạy và chấm một thí nghiệm E0–E6), `/try-improvement` (thử một mục của `CAI_TIEN.md` từ đầu tới khi ghi kết quả). Rule theo thư mục ở `.claude/rules/`: `pipeline.md`, `experiments.md`, `thesis.md` (quyển tiếng Anh, mẫu trường), `demo.md` (demo bảo vệ). Mã đã khoá từ 29/11 tại `6cb6b0e`: chỉ thêm gói hoặc công cụ mới, không sửa mã đã khoá.
+Luôn dùng `.venv/bin/python`, chạy từ thư mục gốc của dự án. Skill: `/run-experiment` (chạy và chấm một thí nghiệm E0–E6), `/try-improvement` (thử một mục của `CAI_TIEN.md` từ đầu tới khi ghi kết quả). Rule theo thư mục ở `.claude/rules/`: `pipeline.md`, `experiments.md`, `thesis.md` (quyển tiếng Anh, mẫu trường), `demo.md` (demo bảo vệ). Mã đã khoá tại commit `6cb6b0e`: chỉ thêm gói hoặc công cụ mới, không sửa mã đã khoá.
 
 ## Quy ước
 
@@ -48,7 +48,7 @@ Luôn dùng `.venv/bin/python`, chạy từ thư mục gốc của dự án. Ski
 
 - Không đưa `data/`, `runs/`, trọng số (`*.pt`, `*.onnx`, `*.engine`) lên git.
 - Không ghi số liệu vào tài liệu nếu số đó không đọc được từ một file trong `runs/`. Không làm tròn hay ước lượng thay cho số đo.
-- Không sửa nhãn hay thành phần tập test lũ sau khi đã khoá (đã khoá 24/11/2026; `MANIFEST.sha256`).
+- Không sửa nhãn hay thành phần tập test lũ sau khi đã khoá (đã khoá bằng mã băm trước khi chạy mô hình nào; `MANIFEST.sha256`).
 - Không dùng mô hình gán nhãn trước cho tập test lũ, và không chọn tham số (conf, `--target-person-px`, N…) trên tập đó.
 - Không coi thời gian đo trên máy cá nhân (Mac MPS, RTX 5060 trên WSL) là số liệu cho thiết bị biên; chỉ dùng để so sánh tương đối.
 - Không chọn tay khung tập lũ để trình bày: ảnh cho slide và demo lấy theo ba quy tắc cố định của `tools/demo_panels.py` (`docs/DEMO_BAO_VE.md`).

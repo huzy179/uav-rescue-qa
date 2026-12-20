@@ -1,11 +1,11 @@
-# Tập test lũ: phát hiện người theo nhóm cỡ (khoá 24/11/2026)
+# Tập test lũ: phát hiện người theo nhóm cỡ (đã khoá)
 
 Câu hỏi 1 trên dữ liệu đích: năm mô hình đã chốt trước (mô hình nền, ba mô hình tinh chỉnh, mô hình chính cộng cắt ô) phát hiện người trong ảnh UAV vùng lũ tốt đến đâu, theo nhóm cỡ người. Mỗi cấu hình chạy **một lần** trên tập này, sau khi khoá; không tham số nào chọn trên tập này.
 
 ## Khoá tập
 
-- Khoá lúc 24/11/2026 01:23 (+07), sớm hơn hạn đề xuất 25/11. `data/processed/flood/MANIFEST.sha256`: 566 file (ảnh, nhãn, vùng bỏ qua, `boxes_test.csv`, `tags_test.csv`). Mã băm của chính file MANIFEST: `cd85a903aead33868ea05181ba9fd298248c41e3fb5c960c2f28f220afebbd87`.
-- Nguồn nhãn: bốn file xuất CVAT trong `exports/`: `01_washington.zip`, `02_thainguyen.zip`, `03_sanangelo.zip` (xuất 22/11), `04-10_con_lai.zip` (task gộp bảy video, xuất 23/11). Texas và Huế (hue-BIxBHs0dZ3s) được gán hai lần, trong task gộp và trong hai task riêng; **bản chấm là bản trong task gộp** (chốt trước khi chạy mô hình); hai task riêng giữ ở `exports/hai_lan_gan_2311/` để đo độ nhất quán (mục cuối).
+- Khoá bằng mã băm trước khi chạy bất kỳ mô hình nào trên tập này. `data/processed/flood/MANIFEST.sha256`: 566 file (ảnh, nhãn, vùng bỏ qua, `boxes_test.csv`, `tags_test.csv`). Mã băm của chính file MANIFEST: `cd85a903aead33868ea05181ba9fd298248c41e3fb5c960c2f28f220afebbd87`.
+- Nguồn nhãn: bốn file xuất CVAT trong `exports/`: `01_washington.zip`, `02_thainguyen.zip`, `03_sanangelo.zip`, `04-10_con_lai.zip` (task gộp bảy video). Texas và Huế (hue-BIxBHs0dZ3s) được gán hai lần, trong task gộp và trong hai task riêng; **bản chấm là bản trong task gộp** (chốt trước khi chạy mô hình); hai task riêng giữ ở `exports/hai_lan_gan_2311/` để đo độ nhất quán (mục cuối).
 - Kiểm rò rỉ ngay trước khoá (`runs/leakage/flood_test`): 188 ảnh, 10 video; tập huấn luyện 16.193 ảnh; 0 video chung, 0 cặp gần trùng (≤ 5 bit).
 
 ## Môi trường
@@ -78,7 +78,7 @@ Nguồn: `runs/flood/compare_<A>_<B>_iou<iou>/compare.csv`; đủ các nhóm ở
 
 ## Một khung thiếu nhãn (phát hiện sau khoá) và phân tích độ nhạy
 
-Khung `thainguyen-6W-QUHCh4ok_003120` chụp một đám đông đứng trên đường ngập, nhìn thấy rõ nhiều người, nhưng **không có nhãn nào** (cả ba bản xuất của task thainguyen 12/11, 22/11 sáng và chiều đều trống; không có vùng bỏ qua). Phát hiện khi tìm nguồn báo nhầm sau khi chấm. Theo quy tắc khoá, nhãn **không sửa**; số chính vẫn là số của tập đã khoá ở trên, và khung này ghi vào phần giới hạn.
+Khung `thainguyen-6W-QUHCh4ok_003120` chụp một đám đông đứng trên đường ngập, nhìn thấy rõ nhiều người, nhưng **không có nhãn nào** (cả ba bản xuất của task thainguyen đều trống; không có vùng bỏ qua). Phát hiện khi tìm nguồn báo nhầm sau khi chấm. Theo quy tắc khoá, nhãn **không sửa**; số chính vẫn là số của tập đã khoá ở trên, và khung này ghi vào phần giới hạn.
 
 Số dự đoán conf ≥ 0,25 trên khung này (`runs/flood/nhay_bo_003120/khung_003120.csv`): E1 14, E2 167, E2c 152, E3 135, E4tiled 151. Với các mô hình tinh chỉnh, đó là khoảng một phần ba số dự đoán conf ≥ 0,25 của cả tập (E2c: 152 trên 432), và tất cả bị tính là báo nhầm.
 
@@ -120,7 +120,7 @@ Khung 003120 không có thẻ, nên nằm trong nhóm "ảnh không thẻ" và �
 
 ## Độ nhất quán khi gán hai lần (Texas và Huế, 37 khung)
 
-Hai bản nhãn của cùng 37 khung (task gộp và task riêng), `tools/relabel_agreement.py`, ghép ở IoU 0,5 (`runs/flood/hai_lan_gan/agreement.csv`, `tags.csv`). **Hai lần gán cùng ngày 23/11**, không cách hai ngày như LABELING mục 7, và không ghi lại việc lần sau có nhìn lần trước hay không; số này chỉ là chỉ báo, không thay cho phép đo gán lại theo mục 7 (không làm).
+Hai bản nhãn của cùng 37 khung (task gộp và task riêng), `tools/relabel_agreement.py`, ghép ở IoU 0,5 (`runs/flood/hai_lan_gan/agreement.csv`, `tags.csv`). **Hai lần gán cùng một ngày**, không cách hai ngày như LABELING mục 7, và không ghi lại việc lần sau có nhìn lần trước hay không; số này chỉ là chỉ báo, không thay cho phép đo gán lại theo mục 7 (không làm).
 
 | Nhóm | Người (bản chấm) | Khớp | Khớp ở IoU 0,3 | Chỉ bản chấm | Chỉ bản kia | IoU trung vị | Lệch mép lớn nhất, trung vị (px) |
 |---|---|---|---|---|---|---|---|
@@ -141,7 +141,7 @@ Thuộc tính trên người khớp: ngập một phần trùng 0,500, bị che 
 - **Cắt ô (E4tiled)** tăng recall vận hành toàn tập (+0,051, có ý nghĩa) nhưng không tăng AP50 và có precision thấp nhất (0,209).
 - **Theo loại nhiễu:** khoảng tin cậy quá rộng để kết luận thẻ nào làm giảm recall; khung loá, nhoè, vật trôi không có recall thấp hơn toàn tập.
 
-**12/12:** phân tích theo từng video, theo px mạng thực sự thấy, theo độ phân giải và theo lý do bỏ sót: `flood_by_video.md` (chỉ đọc lại dự đoán đã lưu, không đổi số nào ở đây).
+**Phân tích thêm:** theo từng video, theo px mạng thực sự thấy, theo độ phân giải và theo lý do bỏ sót: `flood_by_video.md` (chỉ đọc lại dự đoán đã lưu, không đổi số nào ở đây).
 
 ## Giới hạn
 

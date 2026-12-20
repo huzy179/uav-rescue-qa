@@ -10,9 +10,9 @@ Tham số: `$ARGUMENTS`. Không có thì đọc `docs/CAI_TIEN.md`, đề xuất
 
 Quy ước đo ở `.claude/rules/experiments.md`, ràng buộc kiến trúc ở `.claude/rules/pipeline.md`. Không bao giờ dùng tập test lũ để thử hay chọn tham số.
 
-## 0. Khoá mã (từ 29/11, tại `6cb6b0e`)
+## 0. Khoá mã (tại `6cb6b0e`)
 
-Chương 5 của quyển báo số test và dòng mã tại commit khoá, nên mã đã khoá (`edge/`, `ground/`, `shared/`, `sim/`, `eval/`, `scripts/`, `training/`) không sửa. Trước bảo vệ 15/12, mỗi yêu cầu cải tiến rơi vào một trong ba đường, nói rõ với người dùng đi đường nào trước khi làm:
+Chương 5 của quyển báo số test và dòng mã tại commit khoá, nên mã đã khoá (`edge/`, `ground/`, `shared/`, `sim/`, `eval/`, `scripts/`, `training/`) không sửa. Trước bảo vệ, mỗi yêu cầu cải tiến rơi vào một trong ba đường, nói rõ với người dùng đi đường nào trước khi làm:
 
 1. **Gói hoặc công cụ mới không chạm mã đã khoá** (như `showcase/`, `tools/flood_reel.py`): làm được, kèm test, ghi một dòng "ngoại lệ khoá mã" trong nhật ký ROADMAP.
 2. **Cần sửa mã đã khoá**: không làm; ghi vào `docs/CAI_TIEN.md` là "Đề xuất" kèm bằng chứng và cách đo, và đưa vào mục hướng phát triển (Future Work) của chương 8 nếu đáng kể.
@@ -46,7 +46,7 @@ Các bước dưới đây áp dụng cho đường 1, và cho đường 3 khi n
 - Cập nhật cùng lúc:
   - `docs/CAI_TIEN.md`: mục đó thành "Đã làm, tuỳ chọn", "Đã làm" hoặc "Đã thử, bỏ", kèm số chính và file; thêm dòng "Đề xuất" tiếp theo nếu có.
   - `docs/TECHNICAL.md`: đoạn **[Đã có]** hoặc **[Đã có, tuỳ chọn]** ở mục liên quan, bảng file nếu có script mới.
-  - `docs/TONG_QUAN.md` mục 8, `docs/ROADMAP.md` (một dòng trong "Nhật ký <ngày>" ở mục 1.1, và bảng trạng thái nếu đổi), `docs/DAN_Y_LUAN_VAN.md` (cột kết quả), và đoạn tiếng Anh ở câu hỏi con tương ứng trong `docs/thesis/ch7_results.md` (giữ nhãn mô phỏng; từ 4/12 đây là bản chính, `docs/luan_van/chuong5.md` sửa theo nếu còn dùng), theo `.claude/rules/thesis.md`: chạy `tools/check_thesis_numbers.py`, dựng lại Word.
+  - `docs/TONG_QUAN.md` mục 8, `docs/ROADMAP.md` (một dòng trong "Nhật ký <ngày>" ở mục 1.1, và bảng trạng thái nếu đổi), `docs/DAN_Y_LUAN_VAN.md` (cột kết quả), và đoạn tiếng Anh ở câu hỏi con tương ứng trong `docs/thesis/ch7_results.md` (giữ nhãn mô phỏng; đây là bản chính, `docs/luan_van/chuong5.md` sửa theo nếu còn dùng), theo `.claude/rules/thesis.md`: chạy `tools/check_thesis_numbers.py`, dựng lại Word.
   - Thuật ngữ mới thì thêm vào `docs/THUAT_NGU.md`.
   - File kết quả cũ mà kết luận đổi thì thêm một dòng trỏ sang file mới, không sửa số cũ.
 - Tính năng nhìn thấy được trong demo thì thêm vào sân thử (`console/sandbox.py`, `sandbox.js`, câu hỏi dựng sẵn) và sửa số câu hỏi dựng sẵn ở README, TECHNICAL 11.4. Đổi cấu hình demo (`configs/demo/`) hay số thiết bị giả lập thì sửa `docs/DEMO_BAO_VE.md`, dựng lại video liên quan và chạy `./run.sh kiem-tra` (`.claude/rules/demo.md`).

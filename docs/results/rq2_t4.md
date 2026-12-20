@@ -4,12 +4,12 @@ Câu hỏi 2: chạy kịp trên thiết bị biên không, và cấu hình nào
 
 ## Môi trường và cấu hình
 
-- Kaggle, Tesla T4, ngày 7–8/11/2026; `notebooks/kaggle_rq2.ipynb` clone kho ở commit `d675085` (`dirty: false`). Python 3.13.16, ultralytics 8.4.174, torch 2.11.0+cu130, TensorRT 10.16.1.11, onnx 1.23.2, opencv-python 5.0.0.93 (`runs/rq2/models/run_config.json`).
+- Kaggle, Tesla T4; `notebooks/kaggle_rq2.ipynb` clone kho ở commit `d675085` (`dirty: false`). Python 3.13.16, ultralytics 8.4.174, torch 2.11.0+cu130, TensorRT 10.16.1.11, onnx 1.23.2, opencv-python 5.0.0.93 (`runs/rq2/models/run_config.json`).
 - Mô hình chính E2c (`runs/train/E2c_s0/weights/best.pt`, sha256 `e8b6439b…`), xuất TensorRT FP16 và INT8 cho cỡ vào 1280 (toàn ảnh) và 640 (ô). Cả bốn engine xuất được (`failed: {}`). INT8 hiệu chỉnh trên ô 640 cắt từ ảnh val của VisDrone và AFO, một ô mỗi ảnh (tập dùng để chọn `best.pt` của E2c, không phải tập test).
 - Chín biến thể = {PyTorch, TensorRT FP16, TensorRT INT8} × {toàn ảnh 1280, cắt ô 640 ở độ phân giải gốc, cắt ô sau khi thu nhỏ về 10 px dự kiến theo độ cao}. Cấu hình `configs/experiments/rq2_t4.yaml` (bản đã chạy: `runs/rq2/rq2_config.yaml`).
 - **Độ chính xác:** SeaDronesSee val (`sds_det`, ảnh 4K, có độ cao; 1.055 người) và VisDrone test-dev (1.610 ảnh, 27.382 người, có vùng bỏ qua). Dự đoán ở conf 0,001; recall vận hành ở conf 0,25; bootstrap cặp theo video. Thu nhỏ theo độ cao chỉ chạy trên SeaDronesSee (VisDrone không có độ cao).
 - **Tốc độ:** cả pipeline `edge/main.py` (đọc khung, thu nhỏ, cắt ô, suy luận, gộp box, georef, xác nhận) trên 100 khung của đoạn SeaDronesSee-MOT val v21 (4K, Matrice 100, telemetry thật), 2 khung/giây. `runs/rq2/timing.csv`, từng khung ở `runs/rq2/speed/<biến thể>/timings.jsonl`. **Chỉ đo trên video 4K này**, nên thời gian không áp cho ảnh VisDrone (nhỏ hơn, ít ô hơn).
-- Bảng tổng hợp `runs/rq2/rq2.csv`; so cặp, biên Pareto, phân bố độ tin cậy ở `runs/rq2/report/` (`scripts/after_rq2.py`, `eval/rq2_report.py`) trên RTX 5060 ngày 8/11 từ boxes.csv đã tải về.
+- Bảng tổng hợp `runs/rq2/rq2.csv`; so cặp, biên Pareto, phân bố độ tin cậy ở `runs/rq2/report/` (`scripts/after_rq2.py`, `eval/rq2_report.py`) trên RTX 5060 từ boxes.csv đã tải về.
 
 ## Kết quả 1: tốc độ cả pipeline (T4, chỉ so sánh tương đối)
 
@@ -88,7 +88,7 @@ Phân bố độ tin cậy của mọi box dự đoán (`runs/rq2/report/conf.cs
 
 ## Kết quả 4: thiết bị yếu hơn (mô phỏng, hồ sơ ước lượng)
 
-Hồ sơ thời gian `configs/devices/*.yaml` hiệu chỉnh từ số đo trên (`tools/fit_device_profile.py` qua `scripts/after_rq2.py`): mỗi khung tốn `overhead + số ô × tile_ms + megapixel khung gốc × resize_ms_per_mpx` (số hạng cuối chỉ khi thu nhỏ theo độ cao; thêm 8/11 sau khi thấy chặng thu nhỏ khung lớn). T4 là số đo; ba Jetson **nhân tỉ lệ thời gian suy luận công bố của Ultralytics** (Jetson / T4, YOLO26n FP16; giả định áp được cho bản s và cho cả phần chạy trên CPU), nên là ước lượng.
+Hồ sơ thời gian `configs/devices/*.yaml` hiệu chỉnh từ số đo trên (`tools/fit_device_profile.py` qua `scripts/after_rq2.py`): mỗi khung tốn `overhead + số ô × tile_ms + megapixel khung gốc × resize_ms_per_mpx` (số hạng cuối chỉ khi thu nhỏ theo độ cao; thêm sau khi thấy chặng thu nhỏ khung lớn). T4 là số đo; ba Jetson **nhân tỉ lệ thời gian suy luận công bố của Ultralytics** (Jetson / T4, YOLO26n FP16; giả định áp được cho bản s và cho cả phần chạy trên CPU), nên là ước lượng.
 
 | Hồ sơ | overhead (ms) | Một ô 640 (ms) | Toàn ảnh 1280 (ms) | Thu nhỏ khung (ms mỗi megapixel) |
 |---|---|---|---|---|
@@ -99,7 +99,7 @@ Hồ sơ thời gian `configs/devices/*.yaml` hiệu chỉnh từ số đo trên
 
 Kiểm tra lại trên chính T4: hồ sơ cho khung 4K thu nhỏ về 6 ô thấp hơn số đo trung vị (77,34 ms), vì suy luận mỗi ô khi chạy 6 ô chậm hơn khi chạy 32 ô; hồ sơ vì vậy hơi lạc quan.
 
-Mô phỏng `configs/experiments/rq3_device.yaml` (cùng chuyến bay như `rq3_adaptive.md`: 60 s, 10 người, kịch bản quay 8 khung/giây, recall theo cỡ người của E2c, thu nhỏ về 10 px, xác nhận geo N = 3, 3 seed): pipeline xin xử lý 2, 4 hoặc 8 khung/giây; thiết bị bận thì bỏ khung tới. Kết quả `runs/rq3/device/summary.csv`, chạy 8/11 trên RTX 5060 ở commit `e6d91b9` (`dirty: true`, số hạng thu nhỏ khung chưa commit). **Mô phỏng**, trung bình 3 seed.
+Mô phỏng `configs/experiments/rq3_device.yaml` (cùng chuyến bay như `rq3_adaptive.md`: 60 s, 10 người, kịch bản quay 8 khung/giây, recall theo cỡ người của E2c, thu nhỏ về 10 px, xác nhận geo N = 3, 3 seed): pipeline xin xử lý 2, 4 hoặc 8 khung/giây; thiết bị bận thì bỏ khung tới. Kết quả `runs/rq3/device/summary.csv`, chạy trên RTX 5060 ở commit `e6d91b9` (`dirty: true`, số hạng thu nhỏ khung chưa commit). **Mô phỏng**, trung bình 3 seed.
 
 | Độ cao | Thiết bị | Độ trễ giả lập mỗi khung, trung vị (ms) | Khung xử lý / 60 s khi xin 8 khung/giây | Bỏ sót khi xin 8 | Bỏ sót khi xin 4 | Bỏ sót khi xin 2 |
 |---|---|---|---|---|---|---|
@@ -123,7 +123,7 @@ Số ô mỗi khung tăng theo độ cao (30 m: 2 ô, 50 m: 6, 100 m: 24) vì ba
 1. **FP16 là lựa chọn mặc định:** nhanh hơn PyTorch 1,833–3,028 lần (p95) mà độ chính xác gần như không đổi: trên SeaDronesSee không khác có ý nghĩa; trên VisDrone AP50 giảm 0,005 và recall vận hành dưới 8 px không khác có ý nghĩa.
 2. **INT8 nhanh thêm ít mà mất nhiều recall vận hành.** So với FP16, INT8 chỉ nhanh thêm từ 39,90 lên 44,58 FPS (toàn ảnh) và 11,58 lên 11,98 (thu nhỏ 10 px). Trên VisDrone, AP50 mất ít (−0,021) nhưng recall ở conf 0,25 mất 0,130, ở người dưới 8 px mất một nửa (0,217 → 0,108). Recall tối đa gần như giữ (0,477 → 0,461), và số box có conf ≥ 0,25 giảm từ 19.423 xuống 10.940, phân vị 99 của conf từ 0,639 xuống 0,492: **INT8 nén độ tin cậy xuống**, thứ tự giữa các box gần như giữ nên AP ít đổi, nhưng ngưỡng 0,25 (chọn cho mô hình không nén) cắt mất nhiều người. Trên SeaDronesSee với thu nhỏ theo độ cao, hiệu không có ý nghĩa nhưng khoảng tin cậy rộng (−0,100 đến +0,010 recall).
 3. **Cắt ô ở độ phân giải gốc là cấu hình tệ trên ảnh 4K**: chậm nhất (32 ô) và AP50 thấp nhất (0,234; INT8 0,164), vì người trên SeaDronesSee to so với cỡ mô hình học tốt (`scale_by_altitude.md`). Thu nhỏ theo độ cao giải quyết cả hai: AP50 lên 0,534 và số ô từ 32 xuống 6.
-4. **Thu nhỏ theo độ cao giờ tốn thời gian ở chỗ khác: đổi cỡ khung 4K mất 46,28 ms (trung vị) trên CPU của Kaggle**, nhiều hơn cả suy luận FP16 của 6 ô (30,56 ms), trong tổng thời gian trung vị 77,34 ms. Đây là chặng cần tối ưu tiếp (`CAI_TIEN.md` mục 2), không phải mô hình. *(10/11: nguyên nhân là Ultralytics ép OpenCV chạy một luồng; đổi cỡ trên GPU thử sơ bộ ở [gpu_resize.md](gpu_resize.md). Số ở đây giữ nguyên, đo với cv2.)*
+4. **Thu nhỏ theo độ cao giờ tốn thời gian ở chỗ khác: đổi cỡ khung 4K mất 46,28 ms (trung vị) trên CPU của Kaggle**, nhiều hơn cả suy luận FP16 của 6 ô (30,56 ms), trong tổng thời gian trung vị 77,34 ms. Đây là chặng cần tối ưu tiếp (`CAI_TIEN.md` mục 2), không phải mô hình. *(Nguyên nhân là Ultralytics ép OpenCV chạy một luồng; đổi cỡ trên GPU thử sơ bộ ở [gpu_resize.md](gpu_resize.md). Số ở đây giữ nguyên, đo với cv2.)*
 5. **Biên Pareto trên SeaDronesSee** gồm hai nhóm: toàn ảnh (FP16, INT8; 39,90–44,58 FPS theo p95, recall vận hành 0,443–0,468) và thu nhỏ theo độ cao (FP16, INT8; 11,58–11,98 FPS, recall 0,554–0,580). PyTorch và cắt ô gốc bị vượt. Với tần số cần thiết của câu hỏi 3, trần 8 khung/giây (`rq3_adaptive.md`), mọi cấu hình trên biên đều đủ nhanh trên T4, nên **cấu hình đề xuất là FP16 với thu nhỏ theo độ cao**: recall cao nhất trên biên, nhanh hơn PyTorch 1,833 lần. INT8 chỉ đáng cân nhắc khi thiết bị không theo kịp và sau khi chọn lại ngưỡng conf cho riêng nó trên tập val.
 6. **Thiết bị yếu (mô phỏng, hồ sơ ước lượng):** Orin NX và Orin Nano Super không chạy kịp 8 khung/giây ở 30–50 m, chỉ được 4, nên bỏ sót 0,067 ở 30 m thay vì 0,000 trên T4 và AGX Orin; ở 100 m mọi thiết bị đều không bỏ sót vì 2 khung/giây đã đủ. Chỗ thiếu rơi đúng vào lúc bay thấp, nơi tần số cần cao nhất. Ở 30 m mỗi khung chỉ có 2 ô, nên phần lớn độ trễ ước lượng là **thu nhỏ khung 4K** (14,983 ms mỗi megapixel trên Orin Nano Super, so với 10,09 ms mỗi ô): đổi cỡ khung trên GPU (`CAI_TIEN.md` mục 2) là cải tiến có khả năng giúp thiết bị yếu nhiều nhất, còn INT8 thì không (chỉ đổi phần suy luận).
 

@@ -2,7 +2,7 @@
 
 Mục đích: kiểm tra `edge/detector.py` (cắt ô theo lô, gộp bằng NMS theo IOS) cho độ chính xác tương đương SAHI trước khi dùng nó cho E4 trên dữ liệu khác và cho RQ2.
 
-Chạy lần đầu 21/10/2026 trên Mac M4 (MPS); thư mục kết quả đó không còn, nên **chạy lại 7/11/2026 trên RTX 5060 (WSL)**, cả SAHI (E4) lẫn bộ cắt ô riêng, cùng cấu hình. Số dưới đây là của lần chạy lại; so với bản Mac, AP50 của bộ cắt ô riêng 0,452 → 0,454 và hiệu so với SAHI −0,008 → −0,006 (khoảng tin cậy vẫn −0,011 đến −0,003), các ô AP, recall, precision và hiệu số khác lệch nhiều nhất 0,004 (giá trị p của các ô không có ý nghĩa đổi nhiều hơn, vẫn không có ý nghĩa); kết luận không đổi. Mô hình `yolo26s.pt` (COCO, SHA-256 bắt đầu bằng `646f8bc3fe0a`), ultralytics 8.4.174, torch 2.14.1, sahi 0.12.8.
+Chạy lần đầu trên Mac M4 (MPS); thư mục kết quả đó không còn, nên **chạy lại trên RTX 5060 (WSL)**, cả SAHI (E4) lẫn bộ cắt ô riêng, cùng cấu hình. Số dưới đây là của lần chạy lại; so với bản Mac, AP50 của bộ cắt ô riêng 0,452 → 0,454 và hiệu so với SAHI −0,008 → −0,006 (khoảng tin cậy vẫn −0,011 đến −0,003), các ô AP, recall, precision và hiệu số khác lệch nhiều nhất 0,004 (giá trị p của các ô không có ý nghĩa đổi nhiều hơn, vẫn không có ý nghĩa); kết luận không đổi. Mô hình `yolo26s.pt` (COCO, SHA-256 bắt đầu bằng `646f8bc3fe0a`), ultralytics 8.4.174, torch 2.14.1, sahi 0.12.8.
 
 ## Dữ liệu
 

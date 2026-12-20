@@ -10,7 +10,7 @@ paths:
 
 Thiết kế chi tiết ở mục 3 của `docs/ROADMAP.md` và mục 7 trở đi của `docs/TECHNICAL.md`.
 
-**Mã đã khoá từ 29/11 tại `6cb6b0e`** (chương 5 và phụ lục C của quyển báo số test, dòng mã tại commit này). Không sửa các thư mục ở đây trước bảo vệ 15/12; lỗi tìm thấy thì ghi vào `docs/CAI_TIEN.md` hoặc phần giới hạn của quyển, và hỏi người dùng nếu lỗi làm sai một con số đã báo. Tính năng mới cho demo đi bằng gói hoặc công cụ riêng (`showcase/`, `tools/`), import từ đây chứ không sửa ở đây (`/try-improvement` mục 0).
+**Mã đã khoá tại `6cb6b0e`** (chương 5 và phụ lục C của quyển báo số test, dòng mã tại commit này). Không sửa các thư mục ở đây trước bảo vệ; lỗi tìm thấy thì ghi vào `docs/CAI_TIEN.md` hoặc phần giới hạn của quyển, và hỏi người dùng nếu lỗi làm sai một con số đã báo. Tính năng mới cho demo đi bằng gói hoặc công cụ riêng (`showcase/`, `tools/`), import từ đây chứ không sửa ở đây (`/try-improvement` mục 0).
 
 Các ràng buộc dưới đây không được phá:
 

@@ -64,7 +64,7 @@ Cột cuối là `missed_rate`: người không có cảnh báo của riêng mì
 5. **Trên v21, đoạn đông người nhất, đếm theo cụm kém hơn**: đúng số người 0,792 → 0,583, đếm thừa ở 8/24 cảnh báo thay vì 0. Nguyên nhân hợp lý nhất là điều mô phỏng không có: trên v21 vị trí một người trôi theo GPS nên **một người bị tách thành nhiều cụm** (37 cảnh báo cho 12 người, `alert_memory.md`); các cụm thừa đó đã thấy vài lần nên bị đếm như người khác. Mô phỏng dùng GPS σ 0,5 m nên gần như không tách cụm.
 6. Hai đoạn thưa người quá ít cảnh báo (6 và 2) để kết luận; v13 đi theo chiều mô phỏng (2 cảnh báo, đếm thiếu 2 → 1).
 7. **Đếm theo khung trong cửa sổ hết đếm thừa do tách cụm nhưng không có lợi trên video thật**: v21 đếm thừa 1/24 (theo cụm 8/24), nhưng đúng số người 0,750, vẫn dưới đếm theo khung (0,792); v13 không đỡ được cảnh báo nào. Trong mô phỏng nó nằm giữa hai cách kia (nhóm 4 người, recall 0,7: 0,303 → 0,412). Người bị bỏ sót ở v21 là người đứng sát nhau mà detector gộp hoặc bỏ ở mọi khung, điều đếm lại không sửa được.
-8. **Quyết định #18 (chốt 7/11): không bật cách nào**, mặc định đếm theo khung xác nhận; `clusters` và `frames` giữ làm tuỳ chọn để tái lập. Ba đoạn video, 32 cảnh báo khớp nhãn là quá ít để chọn tiếp; muốn làm tiếp cần thêm video có nhóm người và nhãn.
+8. **Quyết định #18 (đã chốt): không bật cách nào**, mặc định đếm theo khung xác nhận; `clusters` và `frames` giữ làm tuỳ chọn để tái lập. Ba đoạn video, 32 cảnh báo khớp nhãn là quá ít để chọn tiếp; muốn làm tiếp cần thêm video có nhóm người và nhãn.
 
 ## Giới hạn
 

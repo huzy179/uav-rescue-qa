@@ -13,7 +13,7 @@ E2 lượt 1 là YOLO26s fine-tune trên VisDrone train, một lớp `person`. S
 
 ## Môi trường đánh giá
 
-Ngày 21–22/10/2026 trên WSL2, GPU NVIDIA GeForce RTX 5060 (CUDA); Python 3.12.3, torch 2.14.1, ultralytics 8.4.174. Trọng số: `yolo26s.pt` (SHA-256 bắt đầu bằng `646f8bc3fe0a`) cho E1, `runs/train/E2_s0/weights/best.pt` (`eb43853e80f6`) cho E2.
+Chạy trên WSL2, GPU NVIDIA GeForce RTX 5060 (CUDA); Python 3.12.3, torch 2.14.1, ultralytics 8.4.174. Trọng số: `yolo26s.pt` (SHA-256 bắt đầu bằng `646f8bc3fe0a`) cho E1, `runs/train/E2_s0/weights/best.pt` (`eb43853e80f6`) cho E2.
 
 E1 ở đây được **chạy lại trên máy này** để so cặp với E2. Kết quả lệch so với E1 trong `visdrone_baseline.md` (đo trên Mac, MPS) nhiều nhất 0,003 ở mỗi ô; AP50 toàn bộ bằng nhau (0,497).
 

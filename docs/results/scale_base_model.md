@@ -1,6 +1,6 @@
 # Mô hình gốc có thu nhỏ theo độ cao không? (đối chứng của `scale_by_altitude.md`)
 
-**Sơ bộ, trên SeaDronesSee (nước biển, không phải lũ).** Chạy 1/12/2026, sau khoá mã (không sửa mã, chỉ thêm ba file cấu hình).
+**Sơ bộ, trên SeaDronesSee (nước biển, không phải lũ).** Chạy sau khoá mã (không sửa mã, chỉ thêm ba file cấu hình).
 
 ## Câu hỏi
 
@@ -12,7 +12,7 @@ Chốt trước khi xem số: chỉ số quyết định là hiệu AP50 và rec
 
 317 ảnh 3840×2160, 1.055 người, 11 video (`sds_det.md`). Cắt ô 640, chồng 0,2, không lượt toàn ảnh, conf 0,001, max_det 1000, thu nhỏ bằng CPU: giống hệt `scale_by_altitude.md`, chỉ đổi trọng số. Cấu hình `configs/experiments/E1tiled_sds.yaml`, `E1tiled_sds_px20.yaml`, `E1tiled_sds_px10.yaml`. Môi trường: ultralytics 8.4.174, torch 2.14.1, RTX 5060, mã tại commit `2e56f37`; mã băm trọng số `yolo26s.pt` `646f8bc3…`, E2c `e8b6439b…` (`run_config.json`).
 
-**Kiểm tra tái lập:** chạy lại E2c px10 trong cùng phiên cho kết quả trùng lần 26/10 ở mọi nhóm kích thước, hiệu 0,0 (`cmp_E2c_tiled_px10__E2c_tiled_px10_3011_iou0.5`, `_iou0.3`).
+**Kiểm tra tái lập:** chạy lại E2c px10 trong cùng phiên cho kết quả trùng lần chạy trước ở mọi nhóm kích thước, hiệu 0,0 (`cmp_E2c_tiled_px10__E2c_tiled_px10_3011_iou0.5`, `_iou0.3`).
 
 ## Kết quả
 

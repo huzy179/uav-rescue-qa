@@ -23,7 +23,7 @@ Vì vậy báo hai mức: **cả tập test** (514 ảnh) và **test bỏ nhóm 
 | E1 | `yolo26s.pt` (COCO, chưa huấn luyện) | Toàn ảnh, imgsz 1280 |
 | E2 | `best.pt` của E2_s0 (fine-tune chỉ trên VisDrone, `docs/results/visdrone_E2.md`) | Toàn ảnh, imgsz 1280 |
 
-Cấu hình `configs/experiments/E1_afo.yaml`, `E2_afo.yaml`. Chung: conf 0,001, `max_det` 1000, IoU 0,5, recall và precision ở conf 0,25, AP nội suy 101 điểm, khoảng tin cậy bootstrap 1.000 lần theo ảnh; AFO không có vùng bỏ qua. Chạy ngày 22/10/2026 trên WSL2, RTX 5060, Python 3.12.3, torch 2.14.1, ultralytics 8.4.174.
+Cấu hình `configs/experiments/E1_afo.yaml`, `E2_afo.yaml`. Chung: conf 0,001, `max_det` 1000, IoU 0,5, recall và precision ở conf 0,25, AP nội suy 101 điểm, khoảng tin cậy bootstrap 1.000 lần theo ảnh; AFO không có vùng bỏ qua. Chạy trên WSL2, RTX 5060, Python 3.12.3, torch 2.14.1, ultralytics 8.4.174.
 
 ## Kết quả: cả tập test (514 ảnh)
 

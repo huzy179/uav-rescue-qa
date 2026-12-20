@@ -8,7 +8,7 @@
   - chỉ dùng lại khi drone gần như đứng yên theo telemetry: vận tốc mặt đất trong 1 s qua dưới 0,5 m/s và hướng đổi dưới 2°;
   - so mỗi ô với chính ô đó ở **lần chạy mô hình gần nhất** bằng ảnh xám thu về 32 × 32; chênh trung bình dưới 4 mức xám thì dùng lại box cũ của ô;
   - mỗi ô dùng lại tối đa 4 lần liên tiếp (khoảng 2 s ở 2 khung/giây) rồi bắt buộc chạy lại.
-- Cấu hình cuối: E2c, cắt ô 640, thu nhỏ về 10 px theo độ cao (`--target-person-px 10`), `configs/edge.yaml`, 2 khung/giây, telemetry thật của SeaDronesSee-MOT. Mỗi đoạn chạy hai lần, tắt và bật, trên RTX 5060 ngày 8/11 ở commit `179d88f`, `dirty: true` vì mã lúc đó chưa commit (commit ngay sau, cùng nội dung).
+- Cấu hình cuối: E2c, cắt ô 640, thu nhỏ về 10 px theo độ cao (`--target-person-px 10`), `configs/edge.yaml`, 2 khung/giây, telemetry thật của SeaDronesSee-MOT. Mỗi đoạn chạy hai lần, tắt và bật, trên RTX 5060 ở commit `179d88f`, `dirty: true` vì mã lúc đó chưa commit (commit ngay sau, cùng nội dung).
 - Bốn đoạn drone gần như đứng yên có người (vận tốc trung vị 0–0,3 m/s, `info.json`) và một đoạn drone bay (v13, 7,2 m/s) để kiểm tra không dùng lại khi bay. Mô hình chưa học trên SeaDronesSee nên dùng cả đoạn thuộc phần train.
 - Chấm `eval/frame_recall_mot.py`: mỗi khung đã xử lý, phát hiện ở conf 0,25 so với nhãn của đúng khung đó, IoU 0,5; hiệu số bootstrap cặp theo khối 10 s. Kết quả `runs/sds/tile_skip/<đoạn>/frame_recall.csv`.
 

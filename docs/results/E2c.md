@@ -11,7 +11,7 @@ Fine-tune YOLO26s một lớp `person` trên VisDrone train cộng AFO train (ng
 
 ## Đánh giá
 
-Ngày 23/10/2026, WSL2, RTX 5060; cùng quy ước như `visdrone_E2.md` (conf 0,001, `max_det` 1000, IoU 0,5, vùng bỏ qua với VisDrone, bootstrap 1.000 lần theo ảnh). E1, E2 lấy từ các lần chạy đã có trên cùng máy. Cấu hình: `E2c_visdrone.yaml`, `E2c_visdrone-testdev.yaml`, `E2c_afo.yaml`.
+WSL2, RTX 5060; cùng quy ước như `visdrone_E2.md` (conf 0,001, `max_det` 1000, IoU 0,5, vùng bỏ qua với VisDrone, bootstrap 1.000 lần theo ảnh). E1, E2 lấy từ các lần chạy đã có trên cùng máy. Cấu hình: `E2c_visdrone.yaml`, `E2c_visdrone-testdev.yaml`, `E2c_afo.yaml`.
 
 ### AP50
 

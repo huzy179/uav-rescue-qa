@@ -1,12 +1,12 @@
 # Định vị khi camera nghiêng: kiểm chứng bằng track SeaDronesSee
 
-**Sơ bộ, kết quả lẫn lộn.** Phép chiếu cũ giả định camera nhìn thẳng xuống. Mọi đoạn SeaDronesSee có drone di chuyển đều quay với gimbal nghiêng 20–78°, nên không dùng được cho định vị và demo phải chuyển sang chuyến bay mô phỏng. Ngày 7/11 phép chiếu được mở rộng để tính góc nghiêng (`edge/georef.py`, TECHNICAL 8.3; cờ `--use-pitch`, mặc định tắt). File này kiểm tra xem bật góc nghiêng có làm định vị nhất quán hơn không.
+**Sơ bộ, kết quả lẫn lộn.** Phép chiếu cũ giả định camera nhìn thẳng xuống. Mọi đoạn SeaDronesSee có drone di chuyển đều quay với gimbal nghiêng 20–78°, nên không dùng được cho định vị và demo phải chuyển sang chuyến bay mô phỏng. Sau đó phép chiếu được mở rộng để tính góc nghiêng (`edge/georef.py`, TECHNICAL 8.3; cờ `--use-pitch`, mặc định tắt). File này kiểm tra xem bật góc nghiêng có làm định vị nhất quán hơn không.
 
 ## Cách làm
 
 - `tools/eval_georef_pitch.py` trên 20 đoạn `data/processed/sds_mot` có nhãn (`truth.json`: box và `track_id` mỗi khung, `telemetry.csv` có `pitch_deg` từ metadata gimbal).
 - Người là người bơi, gần như đứng yên trong vài giây. Mỗi track: các khung trong 10 s đầu, mỗi 5 khung một lần, chiếu tâm đáy box xuống mặt nước bằng telemetry của khung. **Độ tản** = trung vị khoảng cách tới vị trí trung vị (mét). Phép chiếu đúng thì độ tản nhỏ.
-- Hai cách chiếu trên cùng điểm: nhìn thẳng xuống (pitch ép −90°, như mọi kết quả trước 7/11) và theo góc gimbal.
+- Hai cách chiếu trên cùng điểm: nhìn thẳng xuống (pitch ép −90°, như mọi kết quả trước khi có tuỳ chọn này) và theo góc gimbal.
 - Góc nhìn 82° chéo cho mọi drone (như `configs/demo`); bỏ track dưới 5 điểm chiếu được.
 - Kết quả: `runs/georef_pitch/summary.csv`, `per_track.csv`.
 
@@ -37,7 +37,7 @@ Các đoạn còn lại (1–6 track mỗi đoạn) ở `summary.csv`.
 3. Tính chung, trung vị độ tản tăng (1,336 → 1,603 m) và chỉ 0,515 số track tốt hơn: **chưa bật mặc định**. Giữ `--use-pitch` cho đoạn drone di chuyển với camera nghiêng vừa phải.
 4. Hướng kiểm tra tiếp (`docs/CAI_TIEN.md` mục 3.6): độ trễ giữa metadata gimbal và khung ảnh (`tools/shift_telemetry.py`), quy ước góc của từng loại drone, góc nhìn thật của từng camera (Mavic, M210, M100 khác nhau), làm mượt góc gimbal theo thời gian; và một thước đo thấy được lệch đều (vị trí người đứng yên nhìn từ hai hướng bay khác nhau).
 
-**Cập nhật 7/11:** đồng bộ thời gian và làm mượt góc gimbal không sửa được (`georef_sync.md`).
+**Cập nhật:** đồng bộ thời gian và làm mượt góc gimbal không sửa được (`georef_sync.md`).
 
 ## Giới hạn
 

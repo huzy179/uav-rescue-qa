@@ -1,6 +1,6 @@
 # VisDrone val: E0, E1, E4 (chưa huấn luyện)
 
-Chạy lần đầu 10/10/2026 trên Mac M4 (MPS); thư mục kết quả đó không còn, nên **chạy lại 7/11/2026 trên RTX 5060 (WSL)** cùng cấu hình (`runs/visdrone/E0`, `E1`, `E4`; `E1` là lần chạy lại ở `visdrone_E2.md`). Số dưới đây là của lần chạy lại; so với bản Mac, AP50 nhóm tất cả lệch nhiều nhất 0,001 (E0 0,276 → 0,277), phần lớn các ô khác lệch dưới 0,005; lệch lớn nhất là precision vận hành của E0 ở nhóm dưới 8 px (0,727 → 0,706), nơi chỉ còn rất ít box ở conf ≥ 0,25. Khác biệt số học giữa MPS và CUDA; kết luận không đổi. Mô hình `yolo26s.pt` (COCO, SHA-256 bắt đầu bằng `646f8bc3fe0a`), ultralytics 8.4.174, torch 2.14.1, sahi 0.12.8.
+Chạy lần đầu trên Mac M4 (MPS); thư mục kết quả đó không còn, nên **chạy lại trên RTX 5060 (WSL)** cùng cấu hình (`runs/visdrone/E0`, `E1`, `E4`; `E1` là lần chạy lại ở `visdrone_E2.md`). Số dưới đây là của lần chạy lại; so với bản Mac, AP50 nhóm tất cả lệch nhiều nhất 0,001 (E0 0,276 → 0,277), phần lớn các ô khác lệch dưới 0,005; lệch lớn nhất là precision vận hành của E0 ở nhóm dưới 8 px (0,727 → 0,706), nơi chỉ còn rất ít box ở conf ≥ 0,25. Khác biệt số học giữa MPS và CUDA; kết luận không đổi. Mô hình `yolo26s.pt` (COCO, SHA-256 bắt đầu bằng `646f8bc3fe0a`), ultralytics 8.4.174, torch 2.14.1, sahi 0.12.8.
 
 ## Dữ liệu
 

@@ -14,7 +14,7 @@ Kế hoạch, cấu trúc tám chương và lịch ở `docs/KE_HOACH_QUYEN.md`;
 
 ## Bản nào là bản chính
 
-- Quyển viết **tiếng Anh** trong `docs/thesis/` (quyết định #21). Từ 4/12 đây là bản chính: sửa nội dung ở đây trước. Nháp tiếng Việt `docs/luan_van/` chỉ sửa theo khi người dùng cần cho slide hay hỏi đáp.
+- Quyển viết **tiếng Anh** trong `docs/thesis/` (quyết định #21). Đây là bản chính: sửa nội dung ở đây trước. Nháp tiếng Việt `docs/luan_van/` chỉ sửa theo khi người dùng cần cho slide hay hỏi đáp.
 - Thuật ngữ theo cột "Tiếng Anh" của `docs/THUAT_NGU.md`; mã thí nghiệm (E2c, RQ2) luôn kèm tên mô tả, không đứng trơn.
 
 ## Số liệu
@@ -25,7 +25,7 @@ Kế hoạch, cấu trúc tám chương và lịch ở `docs/KE_HOACH_QUYEN.md`;
 
 ## Trình bày theo mẫu trường
 
-Mẫu `Thesis_Template_MSE_FPT University.doc`, đồ án mẫu và hướng dẫn trình bày nằm ở `Downloads\Tài liệu tham khảo` của học viên (không có trong kho). Đã đối chiếu 2/12, 4/12, 10/12; `tools/build_thesis.py` đang làm đúng các điểm sau, sửa script thì giữ nguyên:
+Mẫu `Thesis_Template_MSE_FPT University.doc`, đồ án mẫu và hướng dẫn trình bày nằm ở `Downloads\Tài liệu tham khảo` của học viên (không có trong kho). Đã đối chiếu; `tools/build_thesis.py` đang làm đúng các điểm sau, sửa script thì giữ nguyên:
 
 - A4, lề trên dưới 2,54 cm, trái 3,0, phải 2,8; Times New Roman 12; giãn dòng 1,5 (mẫu Word ghi 1,5, hướng dẫn ghi đôi, cô chốt 1,5); không lùi đầu dòng; tóm tắt giãn đôi, tối đa 150 từ.
 - Thứ tự: hai trang bìa (trang thứ hai có người hướng dẫn), trang tên đề tài kèm tóm tắt, lời cảm ơn, mục lục, danh mục bảng, hình, phụ lục, viết tắt, chương 1–8, tài liệu tham khảo (APA 7), phụ lục, Copyright Acknowledgements.
@@ -45,7 +45,7 @@ PATH=$HOME/.local/bin:$PATH .venv/bin/python tools/build_thesis.py --config conf
 ~/.local/opt/libreoffice/opt/libreoffice26.8/program/soffice --headless --convert-to pdf --outdir <thư mục tạm> runs/thesis/FloodEye_thesis.docx
 ```
 
-- Script phải báo "0 chỗ không thấy đích" (bản nộp 11/12 đã bỏ hình khung lũ, #12); số khác thì có tham chiếu hỏng.
+- Script phải báo "0 chỗ không thấy đích" (bản nộp đã bỏ hình khung lũ, #12); số khác thì có tham chiếu hỏng.
 - Bản để đưa lên Google Docs hay gửi người không dùng Word: `~/.local/opt/libreoffice/opt/libreoffice26.8/program/python tools/fill_docx_fields.py` ghi `runs/thesis/FloodEye_thesis_google.docx`, trong đó mục lục, danh mục và "(p. N)" đã điền sẵn (Google Docs không tự cập nhật trường Word nên bản gốc hiện "(p. )" trống và "Right-click and choose Update Field"). Bản gốc giữ trường để Word tự cập nhật; số trang của bản điền sẵn theo cách dàn trang của LibreOffice.
 - Sửa định dạng thì xuất PDF và xem bằng mắt ít nhất trang bìa, trang tóm tắt, trang mở chương, tài liệu tham khảo, phụ lục. Mục lục và danh mục là trường Word: chỉ hiện sau khi mở bằng Word và chọn cập nhật trường; bản PDF của LibreOffice để trống là bình thường.
 - `tools/build_thesis.py` là ngoại lệ được sửa sau khoá mã (không đổi số liệu); ghi một dòng nhật ký ROADMAP khi sửa.

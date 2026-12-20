@@ -9,10 +9,10 @@ Tài liệu không thay cho ba tài liệu kia:
 | **TONG_QUAN.md** (tài liệu này) | Cần hiểu dự án tổng thể, lập luận cho từng lựa chọn, chuẩn bị trả lời câu hỏi |
 | [TECHNICAL.md](TECHNICAL.md) | Cần công thức, thuật toán, chi tiết cài đặt. Các chỗ "(T 9.3)" bên dưới là mục 9.3 của TECHNICAL |
 | [THUAT_TOAN.md](THUAT_TOAN.md) | Cần hiểu kỹ thuật toán trên UAV: từng bước, ví dụ tính tay, nguồn tham khảo |
-| [ROADMAP.md](ROADMAP.md) | Cần lịch theo tuần, các quyết định còn treo |
+| [ROADMAP.md](ROADMAP.md) | Cần kế hoạch hiện tại (việc V1–V9), các quyết định |
 | [README.md](../README.md) | Cần lệnh cài đặt và chạy |
 
-Mọi con số trong tài liệu này đọc được từ một file trong `runs/` hoặc `docs/results/`; nguồn ghi ngay cạnh số. Trạng thái tính tới ngày **28/10/2026**.
+Mọi con số trong tài liệu này đọc được từ một file trong `runs/` hoặc `docs/results/`; nguồn ghi ngay cạnh số. Trạng thái hiện tại ở mục 8.
 
 ---
 
@@ -32,7 +32,7 @@ Khi lũ lớn, người mắc kẹt trên mái nhà, bám vào vật nổi hoặ
 
 ### 1.3. Ba câu hỏi nghiên cứu và các câu hỏi con
 
-> Ba câu hỏi chính theo đề cương đã nộp; khi trình bày, dùng đúng câu chữ trong đề cương. Các câu hỏi con và luận điểm xuyên suốt là **đề xuất ngày 6/11, chờ cô đồng ý** (quyết định #16 của ROADMAP): đề cương không đổi, chỉ làm rõ mỗi câu được trả lời bằng phép đo nào. Giao diện `python -m console` (tab Hiểu dự án, mục Câu hỏi) đọc thẳng các bảng dưới đây; sửa bảng là giao diện đổi theo. Cột "Trạng thái" bắt đầu bằng "Có", "Có công cụ" hoặc "Chờ".
+> Ba câu hỏi chính theo đề cương đã nộp; khi trình bày, dùng đúng câu chữ trong đề cương. Các câu hỏi con và luận điểm xuyên suốt là **đề xuất, chờ cô đồng ý** (quyết định #16 của ROADMAP): đề cương không đổi, chỉ làm rõ mỗi câu được trả lời bằng phép đo nào. Giao diện `python -m console` (tab Hiểu dự án, mục Câu hỏi) đọc thẳng các bảng dưới đây; sửa bảng là giao diện đổi theo. Cột "Trạng thái" bắt đầu bằng "Có", "Có công cụ" hoặc "Chờ".
 
 #### RQ1. Nhìn thấy người nhỏ trong cảnh lũ không? (độ chính xác)
 
@@ -40,12 +40,12 @@ Phát hiện người nhỏ trong ảnh UAV vùng lũ chính xác tới mức n�
 
 | Mã | Câu hỏi con | Trả lời bằng | Khâu | Trạng thái | Nguồn |
 |---|---|---|---|---|---|
-| RQ1a | Người nhỏ tới đâu thì bị bỏ sót? | Recall theo nhóm kích thước; khảo sát recall theo số pixel trên người (E6) | Phát hiện người | Có trên VisDrone, SeaDronesSee (E6 thử) và tập lũ (khoá 24/11, `flood.md`) | `visdrone_E2.md`, `e6_sds_pilot.md` |
+| RQ1a | Người nhỏ tới đâu thì bị bỏ sót? | Recall theo nhóm kích thước; khảo sát recall theo số pixel trên người (E6) | Phát hiện người | Có trên VisDrone, SeaDronesSee (E6 thử) và tập lũ (đã khoá, `flood.md`) | `visdrone_E2.md`, `e6_sds_pilot.md` |
 | RQ1b | Dữ liệu huấn luyện nào giúp: ảnh drone đô thị, người dưới nước, ảnh thảm hoạ ghép người? | So E2, E2c, E2e trên cùng các tập | Phát hiện người | Có (E2, E2c, E2e: thêm C2A kém ở người nhỏ, không hơn có ý nghĩa ở người to) | `visdrone_E2.md`, `E2c.md`, `E2e.md` |
 | RQ1c | Cắt ô và nhánh phát hiện P2 giúp người nhỏ bao nhiêu? | Có và không cắt ô (E4); có và không nhánh P2 (E3) | Phát hiện người | Có | `visdrone_baseline.md`, `visdrone_tiled_vs_sahi.md`, `E3.md` |
 | RQ1d | Thu nhỏ theo độ cao bay giúp bao nhiêu? | Cắt ô có và không thu nhỏ trên SeaDronesSee 4K (có độ cao thật) | Phát hiện người | Có, sơ bộ (một seed, một tập), có đối chứng mô hình gốc | `scale_by_altitude.md`, `scale_base_model.md` |
-| RQ1e | Nhiễu riêng của cảnh lũ (loá, vật trôi, nhoè, thời tiết) làm mô hình kém đi bao nhiêu? | Recall theo thẻ ảnh trên tập lũ | Phát hiện người | Có (24/11): khoảng tin cậy quá rộng để kết luận thẻ nào làm giảm recall; khung loá, nhoè, vật trôi không có recall thấp hơn toàn tập | `flood.md` mục theo loại nhiễu, `LABELING.md` |
-| RQ1f | Mô hình học trên ảnh đô thị khô và biển dùng được cho cảnh lũ tới đâu? | So kết quả cùng mô hình trên VisDrone, SeaDronesSee và tập lũ | Dữ liệu và cách đánh giá | Có (24/11): tinh chỉnh không nâng AP50 trên ảnh lũ, khác với VisDrone và SeaDronesSee; đổi precision lấy recall ở người nhỏ | `sds_det.md`, `flood_truoc_khoa.md` |
+| RQ1e | Nhiễu riêng của cảnh lũ (loá, vật trôi, nhoè, thời tiết) làm mô hình kém đi bao nhiêu? | Recall theo thẻ ảnh trên tập lũ | Phát hiện người | Có: khoảng tin cậy quá rộng để kết luận thẻ nào làm giảm recall; khung loá, nhoè, vật trôi không có recall thấp hơn toàn tập | `flood.md` mục theo loại nhiễu, `LABELING.md` |
+| RQ1f | Mô hình học trên ảnh đô thị khô và biển dùng được cho cảnh lũ tới đâu? | So kết quả cùng mô hình trên VisDrone, SeaDronesSee và tập lũ | Dữ liệu và cách đánh giá | Có: tinh chỉnh không nâng AP50 trên ảnh lũ, khác với VisDrone và SeaDronesSee; đổi precision lấy recall ở người nhỏ | `sds_det.md`, `flood_truoc_khoa.md` |
 
 #### RQ2. Máy nhỏ trên drone chạy kịp không? (tốc độ trên thiết bị biên)
 
@@ -53,9 +53,9 @@ Cấu hình nào đạt tần số xử lý cần thiết (khoảng 2 khung mỗ
 
 | Mã | Câu hỏi con | Trả lời bằng | Khâu | Trạng thái | Nguồn |
 |---|---|---|---|---|---|
-| RQ2a | Nén mô hình (FP16, INT8) nhanh thêm bao nhiêu và mất bao nhiêu độ chính xác, nhất là với người nhỏ? | Đo trên Kaggle T4 (TensorRT) | Chạy trên thiết bị biên | **Đã có** (8/11): FP16 nhanh hơn PyTorch 1,833–3,028 lần, gần như không mất độ chính xác; INT8 nén độ tin cậy, mất một nửa recall vận hành < 8 px ở conf 0,25 | `rq2_t4.md` |
-| RQ2b | Cấu hình nào tốt nhất, tức không cấu hình nào khác vừa nhanh hơn vừa chính xác hơn? | Bảng recall theo FPS của RQ2 | Chạy trên thiết bị biên | **Đã có** (8/11): FP16 với thu nhỏ theo độ cao (11,58 FPS theo p95 trên khung 4K, recall vận hành 0,580 trên SeaDronesSee) | `rq2_t4.md` |
-| RQ2c | Thiết bị yếu (Orin Nano) theo kịp tần số cần thiết không; thu nhỏ theo độ cao giúp bao nhiêu? | Giả lập thời gian thiết bị, hiệu chỉnh từ số đo T4 (ước lượng) | Chạy trên thiết bị biên | **Mô phỏng** (8/11): Orin NX, Orin Nano Super chỉ đạt 4 trong 8 khung/giây ở 30–50 m; chỗ chậm là thu nhỏ khung 4K | `rq2_t4.md` |
+| RQ2a | Nén mô hình (FP16, INT8) nhanh thêm bao nhiêu và mất bao nhiêu độ chính xác, nhất là với người nhỏ? | Đo trên Kaggle T4 (TensorRT) | Chạy trên thiết bị biên | **Đã có**: FP16 nhanh hơn PyTorch 1,833–3,028 lần, gần như không mất độ chính xác; INT8 nén độ tin cậy, mất một nửa recall vận hành < 8 px ở conf 0,25 | `rq2_t4.md` |
+| RQ2b | Cấu hình nào tốt nhất, tức không cấu hình nào khác vừa nhanh hơn vừa chính xác hơn? | Bảng recall theo FPS của RQ2 | Chạy trên thiết bị biên | **Đã có**: FP16 với thu nhỏ theo độ cao (11,58 FPS theo p95 trên khung 4K, recall vận hành 0,580 trên SeaDronesSee) | `rq2_t4.md` |
+| RQ2c | Thiết bị yếu (Orin Nano) theo kịp tần số cần thiết không; thu nhỏ theo độ cao giúp bao nhiêu? | Giả lập thời gian thiết bị, hiệu chỉnh từ số đo T4 (ước lượng) | Chạy trên thiết bị biên | **Mô phỏng**: Orin NX, Orin Nano Super chỉ đạt 4 trong 8 khung/giây ở 30–50 m; chỗ chậm là thu nhỏ khung 4K | `rq2_t4.md` |
 
 #### RQ3. Hệ thống báo đúng về trạm không? (hệ thống)
 
@@ -75,11 +75,11 @@ Khi ghép phát hiện qua nhiều khung để xác nhận rồi gửi cảnh b�
 
 ### 1.4. Đóng góp dự kiến
 
-*(Đề xuất 6/11, quyết định #16, chờ cô; bản bốn đóng góp trước đó xem lịch sử git của file này.)*
+*(Đề xuất, quyết định #16, chờ cô; bản bốn đóng góp trước đó xem lịch sử git của file này.)*
 
 1. **Tập đánh giá ảnh lũ từ UAV và cách đánh giá theo cỡ người**: 188 khung tự gán nhãn từ 9 nguồn (`flood_truoc_khoa.md`), kết quả chia theo nhóm kích thước (dưới 8, 8–16, 16–32, trên 32 px), khoảng tin cậy lấy mẫu theo video. Chưa có bộ công khai nào chụp người trong lũ từ UAV có nhãn sẵn; tập nhỏ là giới hạn phải ghi rõ.
-2. **Thu nhỏ theo độ cao bay** (**7/11: đã có công trình trước** làm đúng ý này, Messmer và cộng sự ICPR 2022, Ahmed và Pizarro OCEANS 2025 trên chính SeaDronesSee; xem `luan_van/tai_lieu_tham_khao.md`, quyết định #19): dùng độ cao ước lượng người sẽ to bao nhiêu pixel rồi thu nhỏ khung trước khi phát hiện, vừa đưa người về cỡ mô hình làm tốt (RQ1d), vừa giảm số ô cần chạy trên máy yếu (RQ2c). Đánh giá trên SeaDronesSee và mô phỏng; không đánh giá được trên tập lũ vì video lũ không có độ cao bay (quyết định #13).
-3. **Xác nhận theo toạ độ mặt đất khi xử lý ít khung** (7/11: ghép theo toạ độ thế giới đã có cho theo dõi xe từ drone, MIDDTD 2025; viết hẹp, quyết định #19): chỉ ra vì sao theo dõi thông dụng (ByteTrack) gãy khi UAV xử lý ít khung mỗi giây, và cách gom theo toạ độ mặt đất khắc phục (RQ3b, mục 3.9).
+2. **Thu nhỏ theo độ cao bay** (**đã có công trình trước** làm đúng ý này, Messmer và cộng sự ICPR 2022, Ahmed và Pizarro OCEANS 2025 trên chính SeaDronesSee; xem `luan_van/tai_lieu_tham_khao.md`, quyết định #19): dùng độ cao ước lượng người sẽ to bao nhiêu pixel rồi thu nhỏ khung trước khi phát hiện, vừa đưa người về cỡ mô hình làm tốt (RQ1d), vừa giảm số ô cần chạy trên máy yếu (RQ2c). Đánh giá trên SeaDronesSee và mô phỏng; không đánh giá được trên tập lũ vì video lũ không có độ cao bay (quyết định #13).
+3. **Xác nhận theo toạ độ mặt đất khi xử lý ít khung** (ghép theo toạ độ thế giới đã có cho theo dõi xe từ drone, MIDDTD 2025; viết hẹp, quyết định #19): chỉ ra vì sao theo dõi thông dụng (ByteTrack) gãy khi UAV xử lý ít khung mỗi giây, và cách gom theo toạ độ mặt đất khắc phục (RQ3b, mục 3.9).
 
 **Hiện thực hoá** (sản phẩm kỹ thuật, không tính là đóng góp khoa học): hệ thống hoàn chỉnh từ video tới cảnh báo trên bản đồ, mã nguồn mở có kiểm thử; giả lập thời gian thiết bị biên; demo bảo vệ chạy không cần GPU và Internet.
 
@@ -125,7 +125,7 @@ Mỗi bước có cùng bố cục: **Làm gì**, **Vì sao**, **Cách khác** (
 - Ở 50 m, bay 10 m/s, một điểm nằm trong khung khoảng 4,3 s; xử lý 2 khung mỗi giây là thấy mỗi người tối đa 8 lần (T 2.4). **Đây là lập luận "2 FPS là đủ"**: không cần xử lý 30 khung mỗi giây, nên thiết bị yếu vẫn làm được.
 - Giữa hai khung, mặt đất dịch khoảng 254 px trong khi người chỉ 25 px (T 2.5). Con số này giải thích vì sao tracking thông dụng gãy (bước 9).
 
-**Cách khác.** Dùng số "82°" làm góc ngang như đề cương ban đầu. Không chọn vì DJI ghi góc **chéo**; góc ngang thực khoảng 74°, người lớn hơn khoảng 15% so với tính theo 82° ngang (ROADMAP 5.1). Kết luận của đề cương không đổi, chỉ số liệu chính xác hơn.
+**Cách khác.** Dùng số "82°" làm góc ngang như đề cương ban đầu. Không chọn vì DJI ghi góc **chéo**; góc ngang thực khoảng 74°, người lớn hơn khoảng 15% so với tính theo 82° ngang (ROADMAP mục 5). Kết luận của đề cương không đổi, chỉ số liệu chính xác hơn.
 
 **Trạng thái.** Xong. **Ở đâu:** `scripts/gsd_calc.py`, kết quả `runs/gsd/m4t_diag82/`.
 
@@ -143,7 +143,7 @@ Mỗi bước có cùng bố cục: **Làm gì**, **Vì sao**, **Cách khác** (
 |---|---|
 | Mô hình hai giai đoạn (Faster R-CNN) | Chính xác với vật nhỏ nhưng chậm hơn nhiều; không hợp thiết bị biên |
 | Transformer (DETR, RT-DETR) | Cần nhiều dữ liệu và tính toán hơn; công cụ xuất sang thiết bị biên kém sẵn có hơn YOLO. Nếu hội đồng hỏi, có thể nêu như hướng mở rộng |
-| YOLO11s | Dự kiến làm **đối chứng** (E5), để biết kết quả có phụ thuộc vào đời YOLO không; **cắt 7/11** vì trễ lịch, ghi vào giới hạn |
+| YOLO11s | Dự kiến làm **đối chứng** (E5), để biết kết quả có phụ thuộc vào đời YOLO không; **đã cắt** vì không đủ thời gian, ghi vào giới hạn |
 | Bản lớn hơn (`m`, `l`) | Chậm hơn; nếu RQ2 cho thấy dư tốc độ thì có thể xem lại |
 
 **Trạng thái.** Đã chốt. **Ở đâu:** `yolo26s.pt` (không đưa lên git).
@@ -158,7 +158,7 @@ Mỗi bước có cùng bố cục: **Làm gì**, **Vì sao**, **Cách khác** (
 | **C2A** | 10.215 ảnh thảm hoạ thật (lũ, cháy, nhà sập, tai nạn) có **ghép thêm hình người** (`data/processed/c2a/stats.json`) | Huấn luyện | Đã chuyển; chưa dùng trong lần huấn luyện nào (`E2b_s0.yaml` có cấu hình, chưa chạy) |
 | **AFO** | Ảnh drone người và vật trôi trên mặt nước (biển) | Huấn luyện (E2c), đánh giá (test, và test bỏ ảnh chung địa điểm với train) | Đã dùng |
 | **SeaDronesSee-MOT** | Video drone 4K người bơi trên biển, nhãn theo track, metadata GPS, độ cao | Đánh giá độc lập người dưới nước (`sds_det.md`); kiểm chứng khối xác nhận trên video thật (`sds_mot_confirm.md`) | Đã dùng |
-| **HydroVigilance** | Người bơi nhô đầu trên sông nước đục | Huấn luyện (E2d) | Đã chuyển; E2d không chạy (bỏ 7/11) |
+| **HydroVigilance** | Người bơi nhô đầu trên sông nước đục | Huấn luyện (E2d) | Đã chuyển; E2d không chạy (đã bỏ) |
 | **FinlandProper** | Người dưới nước, 1920×1024 | Huấn luyện và đánh giá | Tạm bỏ (162 GB, máy chủ không cho tải từng phần) |
 
 **Vì sao gộp về một lớp.** Đề tài chỉ quan tâm "có người hay không". VisDrone tách `pedestrian` (đứng, đi) và `people` (ngồi, nằm); cả hai đều là người cần cứu nên gộp lại. Người đi xe đạp, xe máy bị VisDrone gán vào lớp phương tiện nên bị bỏ (ghi rõ trong luận văn).
@@ -175,7 +175,7 @@ Mỗi bước có cùng bố cục: **Làm gì**, **Vì sao**, **Cách khác** (
 
 ### 3.4. Bước 4: Tập test lũ tự gán nhãn
 
-**Làm gì.** Gom video UAV quay cảnh lũ có người, trích 200–300 khung, gán nhãn người bằng CVAT theo một hướng dẫn cố định, rồi **khoá** tập (11/11, lùi từ 4/11) bằng mã băm: sau khi khoá không sửa nhãn, không thêm bớt khung.
+**Làm gì.** Gom video UAV quay cảnh lũ có người, trích 200–300 khung, gán nhãn người bằng CVAT theo một hướng dẫn cố định, rồi **khoá** tập bằng mã băm trước khi chạy mô hình nào: sau khi khoá không sửa nhãn, không thêm bớt khung.
 
 **Vì sao.** Đây là **tập quan trọng nhất**: là nơi duy nhất trả lời câu hỏi "trong cảnh lũ thật, mô hình làm được gì". VisDrone là đô thị khô; C2A là ảnh ghép. Khoá tập trước khi chạy thí nghiệm để không ai (kể cả người làm) vô tình chỉnh tập test cho kết quả đẹp.
 
@@ -197,7 +197,7 @@ Mỗi bước có cùng bố cục: **Làm gì**, **Vì sao**, **Cách khác** (
 | Chỉ dùng bộ có sẵn (AFO, SeaDronesSee) làm tập test | Đó là người bơi ngoài biển, không phải cảnh lũ (mái nhà, nước đục, rác); vẫn dùng làm tập đánh giá phụ cho người dưới nước |
 | Tự bay UAV quay | Không có thiết bị, không có lũ đúng lúc |
 
-**Trạng thái (22/11).** Đang gán: 2/10 video có box, thiếu thuộc tính và thẻ; khoá đề xuất 25/11. **Đây là rủi ro lớn nhất của đồ án** (ROADMAP 1.1). Trước đó: Đã trích và lọc tay 212 khung từ 10 video, đóng gói sẵn 10 task CVAT; 4/11 gộp hai video cùng nguồn San Angelo, còn 188 khung; công cụ chuyển nhãn và chấm (`scripts/eval_flood.sh`) đã sẵn sàng. 4 trong 10 video dưới 1080p (hai video 480p, hai video 720p), trái với LABELING mục 1: cần quyết giữ hay tải lại **trước khi** gán các video đó. Phương án dự phòng nếu không kịp: khoá với tối thiểu 150 khung, hoặc lùi khoá tối đa tới 11/11 (quyết định #10, hỏi cô).
+**Trạng thái.** Đã khoá và chấm (mục 8, `docs/results/flood.md`). Trích và lọc tay 212 khung từ 10 video, gộp hai video cùng nguồn San Angelo, còn 188 khung; chuyển nhãn và chấm bằng `scripts/eval_flood.sh`. 4 trong 10 video dưới 1080p (hai video 480p, hai video 720p), trái với LABELING mục 1; đã quyết giữ (quyết định #15).
 
 **Ở đâu:** `docs/LABELING.md`, `tools/extract_frames.py` (logic ở `eval/frames.py`), `tools/convert_cvat.py`, `tools/check_leakage.py`; dữ liệu ở `data/raw/flood/`, `data/processed/flood/`.
 
@@ -261,11 +261,11 @@ Mỗi bước có cùng bố cục: **Làm gì**, **Vì sao**, **Cách khác** (
 **Làm gì.**
 | Mã | Thí nghiệm | Câu hỏi nó trả lời | Trạng thái |
 |---|---|---|---|
-| E2 lượt 1 | Fine-tune YOLO26s ở 1280 trên VisDrone, 60 epoch | Fine-tune trên ảnh UAV giúp bao nhiêu so với mô hình COCO? | **Xong 22/10**: nhóm dưới 8 px trên VisDrone val 0,167 → 0,554, nhưng kém mô hình gốc với người dưới nước (`visdrone_E2.md`, `afo_E1_E2.md`) |
-| E2c | Như trên, thêm AFO (người dưới nước) | Thêm ảnh người dưới nước có giữ được cảnh nước không? | **Xong 23/10**: AFO test 0,103 → 0,568, VisDrone val chỉ giảm 0,011; **mô hình chính** (`E2c.md`). E2d (+ HydroVigilance) đã có cấu hình |
-| E3 | E2c + nhánh phát hiện P2 (thêm tầng phát hiện ở bước nhảy 4 thay vì 8) | Người 8 px chiếm 2×2 ô đặc trưng thay vì 1 ô: có tăng recall người rất nhỏ không, đáng với chi phí tính toán không? | **Xong 28/10, kết quả âm**: dưới 8 px chỉ +0,012 (val) và +0,013 (test-dev) AP50, mất ở IoU 0,3; kém hơn ở người to; 115,0 so với 93,9 GFLOPs. Giữ E2c (`E3.md`) |
+| E2 lượt 1 | Fine-tune YOLO26s ở 1280 trên VisDrone, 60 epoch | Fine-tune trên ảnh UAV giúp bao nhiêu so với mô hình COCO? | **Xong**: nhóm dưới 8 px trên VisDrone val 0,167 → 0,554, nhưng kém mô hình gốc với người dưới nước (`visdrone_E2.md`, `afo_E1_E2.md`) |
+| E2c | Như trên, thêm AFO (người dưới nước) | Thêm ảnh người dưới nước có giữ được cảnh nước không? | **Xong**: AFO test 0,103 → 0,568, VisDrone val chỉ giảm 0,011; **mô hình chính** (`E2c.md`). E2d (+ HydroVigilance) đã có cấu hình |
+| E3 | E2c + nhánh phát hiện P2 (thêm tầng phát hiện ở bước nhảy 4 thay vì 8) | Người 8 px chiếm 2×2 ô đặc trưng thay vì 1 ô: có tăng recall người rất nhỏ không, đáng với chi phí tính toán không? | **Xong, kết quả âm**: dưới 8 px chỉ +0,012 (val) và +0,013 (test-dev) AP50, mất ở IoU 0,3; kém hơn ở người to; 115,0 so với 93,9 GFLOPs. Giữ E2c (`E3.md`) |
 | E4 | E2c + cắt ô, trên dữ liệu độ phân giải cao | Cắt ô có lợi khi ảnh thật sự lớn không? | Trên SDS 4K: cắt ô ở độ phân giải gốc **kém** toàn ảnh (0,235 so với 0,468) vì E2c yếu với người to; **thu nhỏ theo độ cao** rồi cắt ô cho 0,531 (`scale_by_altitude.md`); mô hình gốc cùng thu nhỏ được 0,382 (`scale_base_model.md`). Trên tập lũ: có cấu hình `E4tiled_flood.yaml` (cắt ô không thu nhỏ, vì không có độ cao bay), chờ nhãn |
-| E5 | E2c nhưng dùng YOLO11s | Kết quả có phụ thuộc đời mô hình không? | **Cắt 7/11** (thứ tự cắt khi trễ) |
+| E5 | E2c nhưng dùng YOLO11s | Kết quả có phụ thuộc đời mô hình không? | **Cắt** (thứ tự cắt khi trễ) |
 | E6 | Thu nhỏ ảnh theo nhiều mức, vẽ recall theo số pixel trên người | Bay cao tối đa bao nhiêu thì còn phát hiện được? Nối thẳng vào khuyến nghị độ cao bay | **Chạy thử trên SDS** (`e6_sds_pilot.md`): E2c mạnh ở người 6–23 px, tụt với người trên 45 px; dưới 4 px không mô hình nào thấy. Bản chính thức chờ cô duyệt (quyết định #1) |
 
 Cấu hình cuối chạy **3 seed** (khởi tạo ngẫu nhiên khác nhau), báo trung bình ± độ lệch chuẩn: chênh lệch nhỏ hơn độ lệch chuẩn giữa các seed thì không kết luận được.
@@ -323,7 +323,7 @@ Ba chiến lược dùng chung bước "đếm N lần thấy", chỉ khác các
 
 **Vì sao làm tối giản.** Đây là phần minh hoạ cho hệ thống, không phải câu hỏi nghiên cứu. Trạm không dùng thư viện học máy nào, nên cài được trên máy yếu (ảnh Docker 241 MB, không có torch).
 
-**Phần mở rộng (đã làm 2/11).** Gộp cảnh báo từ nhiều drone theo sai số vị trí của cả hai bên, và xếp ưu tiên bằng luật cộng điểm có lý do: thẻ "dưới nước" do người vận hành gắn khi xem ảnh cắt, độ tin cậy, số drone cùng thấy, số người gần nhau, thời gian chờ (T 12.3, 12.4). Trọng số là lựa chọn thiết kế, không học từ dữ liệu vì không có dữ liệu cứu hộ thật.
+**Phần mở rộng (đã làm).** Gộp cảnh báo từ nhiều drone theo sai số vị trí của cả hai bên, và xếp ưu tiên bằng luật cộng điểm có lý do: thẻ "dưới nước" do người vận hành gắn khi xem ảnh cắt, độ tin cậy, số drone cùng thấy, số người gần nhau, thời gian chờ (T 12.3, 12.4). Trọng số là lựa chọn thiết kế, không học từ dữ liệu vì không có dữ liệu cứu hộ thật.
 
 **Trạng thái.** Xong bản tối giản; có `scripts/demo.sh` chạy cả hai phía bằng một lệnh. Đã thêm **gộp cảnh báo thành sự cố**: cảnh báo mới gắn vào sự cố gần nhất trong 5 m và 300 s, bản đồ hiện sự cố thay cho từng cảnh báo. Lý do là geo lặp cảnh báo khi GPS trôi; chặn lặp ngay trên UAV (`--suppress-s`) làm mất người ở cảnh đông nên tắt, còn gộp ở trạm thì không bỏ cảnh báo nào (`alert_memory.md`). **Ở đâu:** `ground/`.
 
@@ -349,13 +349,13 @@ Giới hạn phải nói rõ: đây là mô phỏng, không phải bay thật.
 | 1 m | 0,000 | 1,000 | 0,767 |
 | 3 m | 0,033 | 1,000 | 1,000 |
 
-Đọc bảng: tracking thông dụng gãy hoàn toàn ở 2 FPS; bù chuyển động camera cứu được nhưng chỉ khi GPS rất ổn định; gom theo mặt đất gần như không bị ảnh hưởng. **Cơ chế khiến `bytetrack_cmc` bỏ sót đã xác định (26/10, mô phỏng):** độ chênh nhiễu GPS giữa hai khung liên tiếp, không phải sai số tuyệt đối; cùng σ = 0,5 m, GPS nhảy nhanh (τ = 5 s) bỏ sót 0,900, trôi chậm (τ = 300 s) 0,033; geo không bị ảnh hưởng (`docs/results/rq3_cmc_cause.md`).
+Đọc bảng: tracking thông dụng gãy hoàn toàn ở 2 FPS; bù chuyển động camera cứu được nhưng chỉ khi GPS rất ổn định; gom theo mặt đất gần như không bị ảnh hưởng. **Cơ chế khiến `bytetrack_cmc` bỏ sót đã xác định (mô phỏng):** độ chênh nhiễu GPS giữa hai khung liên tiếp, không phải sai số tuyệt đối; cùng σ = 0,5 m, GPS nhảy nhanh (τ = 5 s) bỏ sót 0,900, trôi chậm (τ = 300 s) 0,033; geo không bị ảnh hưởng (`docs/results/rq3_cmc_cause.md`).
 
-**Recall theo cỡ người (27/10, mô phỏng).** Detector giả giờ lấy recall theo số pixel trên người từ E6 thử thay cho 0,7 cố định, nên quét được độ cao bay. Tỉ lệ bỏ sót với geo, N = 3 (`runs/rq3/altitude/summary.csv`): E2c 0,567 ở 30 m, 0,033 ở 50 m, 0,000 từ 80 tới 200 m; E1 từ 0,533 tới 0,967 ở mọi độ cao. Bay thấp lại tệ vì người ở ít khung và lại "to", đúng chỗ E2c yếu (`rq3_altitude.md`).
+**Recall theo cỡ người (mô phỏng).** Detector giả giờ lấy recall theo số pixel trên người từ E6 thử thay cho 0,7 cố định, nên quét được độ cao bay. Tỉ lệ bỏ sót với geo, N = 3 (`runs/rq3/altitude/summary.csv`): E2c 0,567 ở 30 m, 0,033 ở 50 m, 0,000 từ 80 tới 200 m; E1 từ 0,533 tới 0,967 ở mọi độ cao. Bay thấp lại tệ vì người ở ít khung và lại "to", đúng chỗ E2c yếu (`rq3_altitude.md`).
 
-**Tần số xử lý theo độ cao (2/11, mô phỏng).** Thay 2 khung/giây cố định bằng tần số để mỗi người được nhìn khoảng 12 lần (trần 8 khung/giây): không kém cố định ở độ cao nào, ở 30 m bỏ sót 0,033 thay vì 0,567, từ 80 m trở lên chạy ít khung hơn (`rq3_adaptive.md`). Nhìn 6 lần là quá ít với recall mỗi khung khoảng 0,5. Khi độ cao đổi giữa chuyến (120 m rồi hạ 40 m), cách này bỏ sót 0,033 với 137 khung, gần bằng xử lý cố định 8 khung/giây (0 với 480 khung) (`rq3_altprofile.md`).
+**Tần số xử lý theo độ cao (mô phỏng).** Thay 2 khung/giây cố định bằng tần số để mỗi người được nhìn khoảng 12 lần (trần 8 khung/giây): không kém cố định ở độ cao nào, ở 30 m bỏ sót 0,033 thay vì 0,567, từ 80 m trở lên chạy ít khung hơn (`rq3_adaptive.md`). Nhìn 6 lần là quá ít với recall mỗi khung khoảng 0,5. Khi độ cao đổi giữa chuyến (120 m rồi hạ 40 m), cách này bỏ sót 0,033 với 137 khung, gần bằng xử lý cố định 8 khung/giây (0 với 480 khung) (`rq3_altprofile.md`).
 
-**Trạng thái.** Công cụ xong; còn chạy đủ lưới tham số (vận tốc, FPS, N, nhiễu hướng, nghiêng camera, mạng), dự kiến 14–20/11. **Ở đâu:** `sim/`, `eval/rq3_metrics.py`, cấu hình `configs/experiments/rq3_*.yaml`.
+**Trạng thái.** Công cụ xong; các lưới đã chạy có kết quả ở `docs/results/rq3_*.md` (mục 8). **Ở đâu:** `sim/`, `eval/rq3_metrics.py`, cấu hình `configs/experiments/rq3_*.yaml`.
 
 ### 3.12. Bước 12: RQ2, tốc độ
 
@@ -365,13 +365,13 @@ Giới hạn phải nói rõ: đây là mô phỏng, không phải bay thật.
 
 **Vì sao INT8 phải đo lại recall.** Lượng tử hoá INT8 làm thô tín hiệu yếu, mà người nhỏ chính là tín hiệu yếu. Dữ liệu hiệu chỉnh INT8 phải lấy từ ảnh cùng loại (ảnh UAV), không lấy từ tập test.
 
-**Thay đổi so với đề cương.** **Không có Jetson** (chốt 21/10). Đo trên GPU T4 của Kaggle, báo **thứ hạng tương đối** giữa các cấu hình, không quy đổi ra FPS trên Jetson. Thời gian đo trên Mac chỉ dùng so sánh tương đối; `run_config.json` ghi loại máy để không lẫn.
+**Thay đổi so với đề cương.** **Không có Jetson**. Đo trên GPU T4 của Kaggle, báo **thứ hạng tương đối** giữa các cấu hình, không quy đổi ra FPS trên Jetson. Thời gian đo trên Mac chỉ dùng so sánh tương đối; `run_config.json` ghi loại máy để không lẫn.
 
-**Trạng thái.** Mã xong (2/11): `scripts/run_rq2.py` chạy trọn xuất engine, chấm, đo và ghép bảng recall theo FPS; notebook Kaggle `notebooks/kaggle_rq2.ipynb`. INT8 hiệu chỉnh trên ô 640 cắt từ ảnh val, cùng kiểu đầu vào với lúc chạy. Chưa chạy trên T4.
+**Trạng thái.** Mã xong: `scripts/run_rq2.py` chạy trọn xuất engine, chấm, đo và ghép bảng recall theo FPS; notebook Kaggle `notebooks/kaggle_rq2.ipynb`. INT8 hiệu chỉnh trên ô 640 cắt từ ảnh val, cùng kiểu đầu vào với lúc chạy. Chưa chạy trên T4.
 
 ### 3.13. Bước 13: Viết luận văn và demo
 
-Chương 2–4 viết song song với thí nghiệm (ROADMAP 1.3); chương 5 (kết quả RQ1, RQ2, RQ3) từ 7/11; đóng băng mã 28/11; bản thảo đầy đủ 4/12; bảo vệ 15/12. Demo: `scripts/demo.sh` trên một video lũ thật, kèm video quay sẵn phòng khi máy lỗi.
+Chương 2–4 viết song song với thí nghiệm; chương kết quả viết sau khi có số; mã đóng băng tại commit `6cb6b0e`. Demo: `scripts/demo.sh` trên một video lũ thật, kèm video quay sẵn phòng khi máy lỗi.
 
 ---
 
@@ -426,7 +426,7 @@ Những nguyên tắc này trả lời câu hỏi "làm sao tin được kết q
 | **Không rò rỉ dữ liệu** | Chia tập theo video; kiểm tra ảnh gần trùng giữa tập test và tập huấn luyện; mọi lựa chọn tham số làm trên val | Rò rỉ cho kết quả đẹp giả mà không ai thấy |
 | **Khoá tập test** | Mã băm toàn bộ ảnh và nhãn; sau khi khoá không sửa | Không vô tình chỉnh tập test theo kết quả |
 | **Thống kê đúng** | Khoảng tin cậy, bootstrap cặp, nhiều seed | Tập test nhỏ; chênh lệch nhỏ có thể chỉ là ngẫu nhiên |
-| **Kiểm thử tự động** | `pytest` (125 kiểm thử ngày 28/10), chạy mỗi lần đẩy mã | Sửa một chỗ không làm hỏng chỗ khác mà không biết |
+| **Kiểm thử tự động** | `pytest` (312 kiểm thử tại commit khoá mã), chạy mỗi lần đẩy mã | Sửa một chỗ không làm hỏng chỗ khác mà không biết |
 | **Đồng hồ mô phỏng** | Pipeline lấy thời gian từ khung hình, không từ đồng hồ máy; ngẫu nhiên có seed | Chạy lại RQ3 cho đúng cùng kết quả; chạy nhanh hơn thời gian thực |
 
 ---
@@ -441,9 +441,9 @@ Những nguyên tắc này trả lời câu hỏi "làm sao tin được kết q
 | Ống kính góc rộng có méo ở mép ảnh, chưa hiệu chỉnh | Trung bình | Nêu trong giới hạn; ước lượng nếu có thông số ống kính |
 | RQ3 dựa trên mô phỏng | Trung bình | Ghi rõ là mô phỏng; đã kiểm chứng sơ bộ trên video thật SeaDronesSee (`sds_mot_confirm.md`); nếu kịp, chạy pipeline trên video lũ thật để minh hoạ |
 | Mô hình chính (E2c) yếu với người to | Trung bình | Thu nhỏ khung theo độ cao (`scale_by_altitude.md`); thêm toàn bộ C2A (E2e) không giúp có ý nghĩa và làm kém người nhỏ (`E2e.md`); cách khác ở `CAI_TIEN.md` mục 1.1 |
-| E2c, E3 mới có một seed | Trung bình | 3 seed cho cấu hình cuối (ROADMAP 1.3, tuần 14–20/11) |
-| Video lũ có bản quyền; C2A không ghi giấy phép | Cần hỏi | Chỉ công bố nhãn và nguồn; hỏi cô (quyết định #12). Bản nộp 11/12 không in khung lũ nào trong quyển |
-| Hạn mức GPU Kaggle | Thấp | Ngân sách theo tuần (ROADMAP 1.4); máy Windows nếu có GPU NVIDIA |
+| E2c, E3 mới có một seed | Trung bình | 3 seed cho cấu hình cuối |
+| Video lũ có bản quyền; C2A không ghi giấy phép | Cần hỏi | Chỉ công bố nhãn và nguồn; hỏi cô (quyết định #12). Bản nộp không in khung lũ nào trong quyển |
+| Hạn mức GPU Kaggle | Thấp | Thử nhanh bằng mô hình nhỏ, ít epoch; máy Windows nếu có GPU NVIDIA |
 
 ---
 
@@ -463,28 +463,28 @@ Những nguyên tắc này trả lời câu hỏi "làm sao tin được kết q
 
 ---
 
-## 8. Trạng thái tổng hợp (12/12/2026)
+## 8. Trạng thái tổng hợp
 
 | Bước | Trạng thái |
 |---|---|
 | 1. Hình học camera | Xong |
 | 2. Mô hình nền | Xong |
 | 3. Dữ liệu công khai | VisDrone, AFO, C2A, HydroVigilance, SeaDronesSee-MOT đã tải và chuyển; FinlandProper tạm bỏ (162 GB, máy chủ không cho tải từng phần) |
-| 4. Tập test lũ | **Đã khoá 24/11 01:23 và chấm** (`docs/results/flood.md`): 188 khung, 509 người, 109 khung không có người, 0 vùng bỏ qua; không rò rỉ. Kết quả trái dự đoán: tinh chỉnh (E2c) không nâng AP50 so với mô hình gốc (0,148 so với 0,269 trên tập khoá; bỏ khung thainguyen_003120 thiếu nhãn, phát hiện sau khoá: 0,233 so với 0,286) nhưng tăng recall người < 8 px và 8–16 px có ý nghĩa; mô hình gốc mạnh hơn rõ ở người > 32 px; P2 không khác; cắt ô tăng recall, không tăng AP50. Khoá trễ so với 11/11 (quyết định #10); giữ 4 video dưới 1080p (#15); khoảng tin cậy theo video (#7); gộp hai video San Angelo (188 khung, 9 nguồn). Chuỗi chấm có so cặp và bảng tự động (`eval/flood_tables.py`); độ nhất quán khi gán lại đo bằng `tools/relabel_agreement.py`. **12/12:** phân tích theo video, px vào mạng, độ phân giải, lý do bỏ sót và quy tắc bay (`flood_by_video.md`): dưới 8 px vào mạng không dùng được, ảnh lũ tốt nhất 11–32 px; chạy toàn ảnh 1280 thì độ phân giải camera không giúp
+| 4. Tập test lũ | **Đã khoá (mã băm, trước khi chạy mô hình) và chấm** (`docs/results/flood.md`): 188 khung, 509 người, 109 khung không có người, 0 vùng bỏ qua; không rò rỉ. Kết quả trái dự đoán: tinh chỉnh (E2c) không nâng AP50 so với mô hình gốc (0,148 so với 0,269 trên tập khoá; bỏ khung thainguyen_003120 thiếu nhãn, phát hiện sau khoá: 0,233 so với 0,286) nhưng tăng recall người < 8 px và 8–16 px có ý nghĩa; mô hình gốc mạnh hơn rõ ở người > 32 px; P2 không khác; cắt ô tăng recall, không tăng AP50. Khoá muộn hơn kế hoạch (quyết định #10); giữ 4 video dưới 1080p (#15); khoảng tin cậy theo video (#7); gộp hai video San Angelo (188 khung, 9 nguồn). Chuỗi chấm có so cặp và bảng tự động (`eval/flood_tables.py`); độ nhất quán khi gán lại đo bằng `tools/relabel_agreement.py`. phân tích theo video, px vào mạng, độ phân giải, lý do bỏ sót và quy tắc bay (`flood_by_video.md`): dưới 8 px vào mạng không dùng được, ảnh lũ tốt nhất 11–32 px; chạy toàn ảnh 1280 thì độ phân giải camera không giúp
 | 5. Cách đo | Xong; thêm chấm khối xác nhận theo track trên video thật (`eval/track_confirm_eval.py`) |
-| 6. E0, E1, E4 | Xong; 7/11 chạy lại E0, E4 và cắt ô tự viết trên RTX 5060 vì thư mục kết quả trên Mac không còn, kết luận không đổi (`visdrone_baseline.md`, `visdrone_tiled_vs_sahi.md`) |
+| 6. E0, E1, E4 | Xong; đã chạy lại E0, E4 và cắt ô tự viết trên RTX 5060 vì thư mục kết quả trên Mac không còn, kết luận không đổi (`visdrone_baseline.md`, `visdrone_tiled_vs_sahi.md`) |
 | 7. Bộ cắt ô | Xong, đã đối chiếu SAHI |
-| Cải thiện | `docs/CAI_TIEN.md` (7/11): mỗi điểm yếu đã đo kèm cách sửa, chi phí, cách kiểm chứng, trạng thái. Mới 7/11: số người ước tính mỗi sự cố (`group_size`); định vị theo góc gimbal (`--use-pitch`, tuỳ chọn: tốt hơn khi drone di chuyển với camera nghiêng vừa phải, tính chung chưa tốt hơn, `georef_pitch.md`). Tự hiệu chỉnh lệch la bàn (`--yaw-calib`, mô phỏng: tách nhầm do la bàn lệch 5° ở 100 m từ 5,333 xuống 0,333, `rq3_yawcalib.md`). Bán kính theo độ chính xác GPS bộ thu báo (`--gps-sigma-from-telemetry`, mô phỏng: vùng tìm 95% chứa đủ người cả khi GPS kém đi giữa chuyến, `rq3_gpsacc.md`). Cỡ người dự kiến so với nhãn SeaDronesSee (`person_px_check.md`: box lớn hơn giả định 0,5 m khoảng 1,8–2,6 lần; mô phỏng với người 1,0 m cho thu nhỏ theo độ cao giúp rõ hơn). Sáu thử nghiệm âm 7–8/11, không bật: đầu một-một không NMS của YOLO26 (`nms_free.md`), dùng lại ô không đổi khi drone đứng yên (`tile_skip.md`), phóng to khi người dưới 8 px (`upscale_small.md`), thêm lượt toàn ảnh sau khi thu nhỏ (`full_pass.md`), đồng bộ thời gian và làm mượt góc gimbal (`georef_sync.md`), ngưỡng tin cậy theo cỡ box (`conf_by_size.md`). Mất gói theo cụm (`rq3_burst.md`, mô phỏng). Đếm người theo cụm khi người đứng theo nhóm (`--group-count clusters`, `rq3_group.md`, mô phỏng: nhóm 4 người, recall 0,7, đếm đúng 0,303 → 0,524; nhưng video thật SDS v21 kém hơn 0,792 → 0,583 vì cụm tách nhầm, nên không bật, quyết định #18) |
-| 8. E2–E6 | E2 (VisDrone) và E2c (+ AFO) xong; **E3 (P2) xong 28/10**: người dưới 8 px chỉ +0,012–0,013 AP50, kém hơn ở người to, không đáng chi phí; giữ E2c (`E3.md`); E2b, E2d (+ HydroVigilance) không chạy, bỏ 7/11; **E5 (YOLO11s) cắt 7/11** theo thứ tự cắt khi trễ; **E2e (E2c + C2A) xong 7/11, kết quả âm**: kém E2c có ý nghĩa ở người nhỏ (VisDrone val < 8 px −0,053 AP50, test-dev tất cả −0,041), tốt hơn trên AFO (+0,057), không hơn có ý nghĩa trên SeaDronesSee (+0,041, khoảng tin cậy −0,167 đến +0,167); giữ E2c (`E2e.md`); **E6 thử trên SDS** (`e6_sds_pilot.md`): E2c mạnh ở người 6–23 px, tụt mạnh với người trên 45 px |
-| 9. Pipeline UAV | Xong; demo bảo vệ `scripts/demo_bao_ve.sh` và giao diện `python -m console` (`live_demo.py` cũ bỏ 7/11) |
+| Cải thiện | `docs/CAI_TIEN.md`: mỗi điểm yếu đã đo kèm cách sửa, chi phí, cách kiểm chứng, trạng thái. Đã thêm: số người ước tính mỗi sự cố (`group_size`); định vị theo góc gimbal (`--use-pitch`, tuỳ chọn: tốt hơn khi drone di chuyển với camera nghiêng vừa phải, tính chung chưa tốt hơn, `georef_pitch.md`). Tự hiệu chỉnh lệch la bàn (`--yaw-calib`, mô phỏng: tách nhầm do la bàn lệch 5° ở 100 m từ 5,333 xuống 0,333, `rq3_yawcalib.md`). Bán kính theo độ chính xác GPS bộ thu báo (`--gps-sigma-from-telemetry`, mô phỏng: vùng tìm 95% chứa đủ người cả khi GPS kém đi giữa chuyến, `rq3_gpsacc.md`). Cỡ người dự kiến so với nhãn SeaDronesSee (`person_px_check.md`: box lớn hơn giả định 0,5 m khoảng 1,8–2,6 lần; mô phỏng với người 1,0 m cho thu nhỏ theo độ cao giúp rõ hơn). Sáu thử nghiệm âm, không bật: đầu một-một không NMS của YOLO26 (`nms_free.md`), dùng lại ô không đổi khi drone đứng yên (`tile_skip.md`), phóng to khi người dưới 8 px (`upscale_small.md`), thêm lượt toàn ảnh sau khi thu nhỏ (`full_pass.md`), đồng bộ thời gian và làm mượt góc gimbal (`georef_sync.md`), ngưỡng tin cậy theo cỡ box (`conf_by_size.md`). Mất gói theo cụm (`rq3_burst.md`, mô phỏng). Đếm người theo cụm khi người đứng theo nhóm (`--group-count clusters`, `rq3_group.md`, mô phỏng: nhóm 4 người, recall 0,7, đếm đúng 0,303 → 0,524; nhưng video thật SDS v21 kém hơn 0,792 → 0,583 vì cụm tách nhầm, nên không bật, quyết định #18) |
+| 8. E2–E6 | E2 (VisDrone) và E2c (+ AFO) xong; **E3 (P2) xong**: người dưới 8 px chỉ +0,012–0,013 AP50, kém hơn ở người to, không đáng chi phí; giữ E2c (`E3.md`); E2b, E2d (+ HydroVigilance) không chạy, bỏ; **E5 (YOLO11s) cắt** theo thứ tự cắt khi trễ; **E2e (E2c + C2A) xong, kết quả âm**: kém E2c có ý nghĩa ở người nhỏ (VisDrone val < 8 px −0,053 AP50, test-dev tất cả −0,041), tốt hơn trên AFO (+0,057), không hơn có ý nghĩa trên SeaDronesSee (+0,041, khoảng tin cậy −0,167 đến +0,167); giữ E2c (`E2e.md`); **E6 thử trên SDS** (`e6_sds_pilot.md`): E2c mạnh ở người 6–23 px, tụt mạnh với người trên 45 px |
+| 9. Pipeline UAV | Xong; demo bảo vệ `scripts/demo_bao_ve.sh` và giao diện `python -m console` (`live_demo.py` cũ bỏ) |
 | 10. Trạm mặt đất | Xong; bản đồ Esri (ô OpenStreetMap không tải được); gộp cảnh báo thành sự cố, bán kính 5 m (`alert_memory.md`), rộng hơn khi hai drone khác nhau; xếp ưu tiên có lý do, người vận hành gắn thẻ và đóng sự cố; demo hai drone |
-| 11. RQ3 | Mô phỏng chạy thử; **kiểm chứng sơ bộ trên video thật SeaDronesSee**: ở 2 khung/giây geo xác nhận 12/19 người, ByteTrack 2/19 (`docs/results/sds_mot_confirm.md`); cơ chế `bytetrack_cmc` bỏ sót đã xác định (`rq3_cmc_cause.md`); quét độ cao với recall theo cỡ người (`rq3_altitude.md`); **6/11 sai số vị trí** (`rq3_geoerr.md`: GPS là nguồn chính; vòng 1σ chỉ chứa 0,278 số người khi GPS σ 3 m nên bản đồ vẽ vùng 95%; lệch hướng 5° ở 100 m gây tách nhầm) và **mạng** (`rq3_network.md`: thêm thăm dò đường truyền, không mất cảnh báo nào, độ trễ lớn nhất khi mất một nửa gói từ 41,167 s còn 8,333 s); **7/11 mất theo cụm** (`rq3_burst.md`: cùng tỉ lệ mất 0,5, cụm 30 s cho độ trễ lớn nhất 44,400 s, vẫn không mất cảnh báo khi có thăm dò) |
-| 12. RQ2 | Mã xong (2/11): xuất TensorRT FP16/INT8, chấm độ chính xác, đo cả pipeline, bảng recall theo FPS; chạy thử phần PyTorch trên máy cá nhân; **7/11: chạy thử hai biến thể trên Kaggle T4 thành công; lần chạy đủ đầu tiên dừng ở bước xuất INT8 (TensorRT 11 không build được INT8 trên T4), đã ghim TensorRT 10.16 và cho `run_rq2.py` bỏ qua engine lỗi; 8/11: lần chạy đủ chín biến thể xong, kết quả `rq2_t4.md`; hồ sơ thiết bị hiệu chỉnh từ số đo T4, thêm số hạng thu nhỏ khung; mô phỏng thiết bị yếu `rq3_device.yaml` xong**. **10/11: đổi cỡ khung trên GPU** (`--gpu-resize`, tuỳ chọn, `gpu_resize.md`, sơ bộ trên RTX 5060): SeaDronesSee val chặng chuẩn bị khung 21,34 → 5,39 ms (trung vị), độ chính xác không khác có ý nghĩa; Ultralytics ép OpenCV chạy một luồng là nguyên nhân gốc; bật mặc định trong `configs/edge.yaml` và demo thu nhỏ theo độ cao (#20) |
-| Giao diện thử nghiệm | Xong 3/11 (`python -m console`): xem lỗi từng ảnh (bỏ sót, báo nhầm theo nhóm kích thước và thẻ), chạy thử pipeline, trạm mặt đất; dùng cho phân tích lỗi chương 5 và demo. **7/11: Sân thử** mô phỏng (chỉnh tham số hoặc câu hỏi "nếu… thì sao" dựng sẵn, chạy, xem trên màn hình điều phối, bảng so sánh; TECHNICAL 11.4) |
-| Hiểu dự án | Xong 5/11: tab đầu của `python -m console`, nền tối: bản đồ dự án (ví dụ đời thường, kết quả kèm thanh so sánh, 30 câu hỏi tự kiểm tra), đọc tài liệu có giải thích thuật ngữ khi di chuột (`docs/THUAT_NGU.md`), câu hỏi nghiên cứu và câu hỏi con kèm trạng thái (mục 1.3), thẻ ghi nhớ, tìm kiếm, xem mã. 24/11: thêm kết quả tập lũ đã khoá và số đo T4; cả giao diện thử nghiệm và màn hình điều phối dùng chung một bảng màu tối |
-| Demo bảo vệ | **10/11: kịch bản viết lại theo ba câu hỏi**, ảnh so sánh trên tập lũ (`tools/demo_panels.py`, quy tắc chọn khung ghi trước khi khoá), lệnh soát `kiem-tra`, video thiết bị dựng lại theo hồ sơ đã hiệu chỉnh (không cấu hình nào theo kịp 8 khung/giây). Xong 4/11 (`scripts/demo_bao_ve.sh`): phát lại SDS v21 theo thời gian thực với thiết bị giả lập, không cần GPU hay internet; video so hai thiết bị. **6/11: màn hình điều phối** một trang (video trên drone, drone và vùng đã quét trên bản đồ, cảnh báo còn kẹt trên drone khi mất sóng, đoạn đường bay lỡ khi mất sóng được gửi bù; TECHNICAL 10.6, 12.5) và **chuyến quét mô phỏng** có ảnh tổng hợp (`hotay_quet`, `sim/render.py`) để thấy vùng đã quét lớn dần, vì đoạn SeaDronesSee nhìn thẳng xuống thì drone gần như đứng yên; **đối chiếu đáp án** trên bản đồ (người được cảnh báo riêng, nằm trong vùng tìm, bỏ sót, sự cố báo nhầm; TECHNICAL 12.6); **công cụ cho đội đi cứu** (vị trí thuyền, khoảng cách và hướng, thứ tự đi cứu, GPX; TECHNICAL 12.7). **10/12: mạch trình chiếu mới** (0 → 1 → 9 Lũ thật → 6 → 5 → 7 → 8; màn 2–4 sang hỏi đáp), màn 9 chạy trọn video lũ nidarx-flood-1 rồi lật lớp mô hình (`tools/flood_show.py`); video lũ trọn vẹn và phim tóm tắt H.264; mọi lệnh gom ở `./run.sh`. **12/12: màn 10 Thước pixel** (cùng một người SeaDronesSee thu nhỏ 64 → 4 px, mô hình chạy sẵn từng mức, đặt cạnh đường recall đo được; `tools/pixel_ruler.py`); mạch 0 → 1 → 9 → 10 → 6 → 5 → 8 |
-| 13. Luận văn | **Viết tiếng Anh, giãn dòng 1,5 (#21, 21/11)**, theo mẫu MSE của FPT University; tám chương (thêm chương 3 yêu cầu và kiến trúc, chương 5 cài đặt và đảm bảo chất lượng), kế hoạch và lịch ở `KE_HOACH_QUYEN.md`. Bản tiếng Anh `docs/thesis/`: chương 1–6 xong 21/11, chương 7, 8 xong 24/11, tóm tắt, bảng viết tắt, phụ lục A, B, D xong 25/11; trích dẫn tác giả–năm (`references.bib`); số kiểm bằng `tools/check_thesis_numbers.py`. Nháp tiếng Việt `docs/luan_van/` (chương 1–5, khung chương 6) là nguồn nội dung; còn chờ tập lũ (**[CHỜ KHOÁ]**, `[UPDATE AFTER LOCK]. **10/12:** đối chiếu lại mẫu trường (số trang góc trên phải, tiêu đề chương căn giữa, bìa), mục 7.8 đối chiếu 23 yêu cầu (Bảng 7.28, 7.29 từ 12/12); **12/12:** mục 7.5 phân tích theo video, px vào mạng, độ phân giải, quy tắc bay (Bảng 7.25–7.27, Hình 7.8); còn chờ học viên: tên người hướng dẫn, lời cảm ơn, câu hỏi nghiên cứu đúng chữ đề cương, #12, #19 |
+| 11. RQ3 | Mô phỏng chạy thử; **kiểm chứng sơ bộ trên video thật SeaDronesSee**: ở 2 khung/giây geo xác nhận 12/19 người, ByteTrack 2/19 (`docs/results/sds_mot_confirm.md`); cơ chế `bytetrack_cmc` bỏ sót đã xác định (`rq3_cmc_cause.md`); quét độ cao với recall theo cỡ người (`rq3_altitude.md`); **sai số vị trí** (`rq3_geoerr.md`: GPS là nguồn chính; vòng 1σ chỉ chứa 0,278 số người khi GPS σ 3 m nên bản đồ vẽ vùng 95%; lệch hướng 5° ở 100 m gây tách nhầm) và **mạng** (`rq3_network.md`: thêm thăm dò đường truyền, không mất cảnh báo nào, độ trễ lớn nhất khi mất một nửa gói từ 41,167 s còn 8,333 s); **mất theo cụm** (`rq3_burst.md`: cùng tỉ lệ mất 0,5, cụm 30 s cho độ trễ lớn nhất 44,400 s, vẫn không mất cảnh báo khi có thăm dò) |
+| 12. RQ2 | Mã xong: xuất TensorRT FP16/INT8, chấm độ chính xác, đo cả pipeline, bảng recall theo FPS; chạy thử phần PyTorch trên máy cá nhân; **chạy thử hai biến thể trên Kaggle T4 thành công; lần chạy đủ đầu tiên dừng ở bước xuất INT8 (TensorRT 11 không build được INT8 trên T4), đã ghim TensorRT 10.16 và cho `run_rq2.py` bỏ qua engine lỗi; lần chạy đủ chín biến thể xong, kết quả `rq2_t4.md`; hồ sơ thiết bị hiệu chỉnh từ số đo T4, thêm số hạng thu nhỏ khung; mô phỏng thiết bị yếu `rq3_device.yaml` xong**. **đổi cỡ khung trên GPU** (`--gpu-resize`, tuỳ chọn, `gpu_resize.md`, sơ bộ trên RTX 5060): SeaDronesSee val chặng chuẩn bị khung 21,34 → 5,39 ms (trung vị), độ chính xác không khác có ý nghĩa; Ultralytics ép OpenCV chạy một luồng là nguyên nhân gốc; bật mặc định trong `configs/edge.yaml` và demo thu nhỏ theo độ cao (#20) |
+| Giao diện thử nghiệm | Xong (`python -m console`): xem lỗi từng ảnh (bỏ sót, báo nhầm theo nhóm kích thước và thẻ), chạy thử pipeline, trạm mặt đất; dùng cho phân tích lỗi chương 5 và demo. **Sân thử** mô phỏng (chỉnh tham số hoặc câu hỏi "nếu… thì sao" dựng sẵn, chạy, xem trên màn hình điều phối, bảng so sánh; TECHNICAL 11.4) |
+| Hiểu dự án | Xong: tab đầu của `python -m console`, nền tối: bản đồ dự án (ví dụ đời thường, kết quả kèm thanh so sánh, 30 câu hỏi tự kiểm tra), đọc tài liệu có giải thích thuật ngữ khi di chuột (`docs/THUAT_NGU.md`), câu hỏi nghiên cứu và câu hỏi con kèm trạng thái (mục 1.3), thẻ ghi nhớ, tìm kiếm, xem mã. Thêm kết quả tập lũ đã khoá và số đo T4; cả giao diện thử nghiệm và màn hình điều phối dùng chung một bảng màu tối |
+| Demo bảo vệ | **kịch bản viết lại theo ba câu hỏi**, ảnh so sánh trên tập lũ (`tools/demo_panels.py`, quy tắc chọn khung ghi trước khi khoá), lệnh soát `kiem-tra`, video thiết bị dựng lại theo hồ sơ đã hiệu chỉnh (không cấu hình nào theo kịp 8 khung/giây). Xong (`scripts/demo_bao_ve.sh`): phát lại SDS v21 theo thời gian thực với thiết bị giả lập, không cần GPU hay internet; video so hai thiết bị. **màn hình điều phối** một trang (video trên drone, drone và vùng đã quét trên bản đồ, cảnh báo còn kẹt trên drone khi mất sóng, đoạn đường bay lỡ khi mất sóng được gửi bù; TECHNICAL 10.6, 12.5) và **chuyến quét mô phỏng** có ảnh tổng hợp (`hotay_quet`, `sim/render.py`) để thấy vùng đã quét lớn dần, vì đoạn SeaDronesSee nhìn thẳng xuống thì drone gần như đứng yên; **đối chiếu đáp án** trên bản đồ (người được cảnh báo riêng, nằm trong vùng tìm, bỏ sót, sự cố báo nhầm; TECHNICAL 12.6); **công cụ cho đội đi cứu** (vị trí thuyền, khoảng cách và hướng, thứ tự đi cứu, GPX; TECHNICAL 12.7). **mạch trình chiếu mới** (0 → 1 → 9 Lũ thật → 6 → 5 → 7 → 8; màn 2–4 sang hỏi đáp), màn 9 chạy trọn video lũ nidarx-flood-1 rồi lật lớp mô hình (`tools/flood_show.py`); video lũ trọn vẹn và phim tóm tắt H.264; mọi lệnh gom ở `./run.sh`. **màn 10 Thước pixel** (cùng một người SeaDronesSee thu nhỏ 64 → 4 px, mô hình chạy sẵn từng mức, đặt cạnh đường recall đo được; `tools/pixel_ruler.py`); mạch 0 → 1 → 9 → 10 → 6 → 5 → 8 |
+| 13. Luận văn | **Viết tiếng Anh, giãn dòng 1,5 (#21)**, theo mẫu MSE của FPT University; tám chương (thêm chương 3 yêu cầu và kiến trúc, chương 5 cài đặt và đảm bảo chất lượng), kế hoạch và lịch ở `KE_HOACH_QUYEN.md`. Bản tiếng Anh `docs/thesis/`: chương 1–6 xong, chương 7, 8 xong, tóm tắt, bảng viết tắt, phụ lục A, B, D xong; trích dẫn tác giả–năm (`references.bib`); số kiểm bằng `tools/check_thesis_numbers.py`. Nháp tiếng Việt `docs/luan_van/` (chương 1–5, khung chương 6) là nguồn nội dung; còn chờ tập lũ (**[CHỜ KHOÁ]**, `[UPDATE AFTER LOCK]. đối chiếu lại mẫu trường (số trang góc trên phải, tiêu đề chương căn giữa, bìa), mục 7.8 đối chiếu 23 yêu cầu (Bảng 7.28, 7.29); mục 7.5 phân tích theo video, px vào mạng, độ phân giải, quy tắc bay (Bảng 7.25–7.27, Hình 7.8); còn chờ học viên: tên người hướng dẫn, lời cảm ơn, câu hỏi nghiên cứu đúng chữ đề cương, #12, #19 |
 
 Kết quả chính tới nay: fine-tune tăng mạnh người nhỏ trên VisDrone (`visdrone_E2.md`); thêm AFO giữ được người dưới nước (`E2c.md`), nhưng trên tập nước độc lập SeaDronesSee chưa hơn mô hình gốc (`sds_det.md`). Lý do một phần là cỡ người: E2c yếu với người to; **thu nhỏ khung theo độ cao bay** (`--target-person-px`) đưa E2c cắt ô trên SDS 4K từ AP50 0,235 lên 0,531, ngang mô hình gốc (`scale_by_altitude.md`). Cảnh báo lặp của geo: chặn ở biên (`--suppress-s`) làm mất người ở cảnh đông nên tắt; gộp thành sự cố ở trạm mặt đất thay thế (`alert_memory.md`).
 
-Lịch chi tiết: [ROADMAP.md](ROADMAP.md) mục 1. Khi một bước đổi trạng thái, cập nhật bảng này cùng lúc với ROADMAP.
+Kế hoạch hiện tại: [ROADMAP.md](ROADMAP.md) mục 1. Khi một bước đổi trạng thái, cập nhật bảng này cùng lúc với ROADMAP.
