@@ -1,6 +1,6 @@
 # Front Matter
 
-> **Draft note (remove in the final document).** Written 25/11/2026. The cover pages follow the school template and are filled in when the Word file is built. The abstract (at most 150 words, FSB guidelines) introduces no new numbers: each number is copied from Chapter 7 (Tables 7.4, 7.18, Section 7.1.4) or Chapter 6 (Table 6.4). The acknowledgments were drafted on 11/12/2026 for the submitted version, without names; the author may personalise them. The list of abbreviations follows the "English" column of `docs/THUAT_NGU.md`. Table of contents, list of tables, list of figures and list of appendices are generated when the Word file is built.
+> **Draft note (remove in the final document).** Written 25/11/2026. The cover pages follow the school template and are filled in when the Word file is built. The abstract (at most 150 words, FSB guidelines) introduces no new numbers: each number is copied from Chapter 7 (Tables 7.2 and 7.8, Section 7.1.4) or Chapter 6 (Table 6.3). The acknowledgments were drafted on 11/12/2026 for the submitted version, without names; the author may personalise them. The list of abbreviations follows the "English" column of `docs/THUAT_NGU.md`. Table of contents, list of tables, list of figures and list of appendices are generated when the Word file is built.
 
 ## Abstract
 

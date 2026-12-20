@@ -116,9 +116,9 @@ def test_dong_danh_sach_doi_kieu_o_bang_giu() -> None:
 
 def test_danh_muc_phu_luc_tu_dung(tmp_path) -> None:
     for i, name in enumerate(APPENDICES):
-        (tmp_path / name).write_text(f"# Appendix {'ABC'[i]}. Title {i}\n\nBody\n", encoding="utf-8")
+        (tmp_path / name).write_text(f"# Appendix {'ABCDEFGH'[i]}. Title {i}\n\nBody\n", encoding="utf-8")
     out = appendix_list(tmp_path)
-    assert out.count("AppendixList") == 3 and "PAGEREF _FE_AppC" in out and "Appendix B. Title 1" in out
+    assert out.count("AppendixList") == len(APPENDICES) and "PAGEREF _FE_AppC" in out and "Appendix B. Title 1" in out
     (tmp_path / APPENDICES[0]).write_text("# Labelling\n", encoding="utf-8")
     with pytest.raises(ValueError):
         appendix_list(tmp_path)

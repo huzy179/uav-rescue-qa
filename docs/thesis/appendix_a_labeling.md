@@ -1,6 +1,6 @@
 # Appendix A. Labelling Guidelines for the Flood Test Set
 
-> **Draft note (remove in the final document).** Condensed English version of `docs/LABELING.md` (25/11/2026). Statistics of the locked set are in Chapter 6, Table 6.4; the labelling-consistency check and the known unlabelled frame are in Chapter 6 and Chapter 7, Section 7.1.1. This appendix states the rules as they were applied, including where practice departed from the plan.
+> **Draft note (remove in the final document).** Condensed English version of `docs/LABELING.md` (25/11/2026). Statistics of the locked set are in Chapter 6, Table 6.3; the labelling-consistency check and the known unlabelled frame are in Chapter 6 and Chapter 7, Section 7.1.1. This appendix states the rules as they were applied, including where practice departed from the plan.
 
 ## A.1 Selecting Videos and Frames
 

@@ -4,9 +4,9 @@
 
 **Flood test set.** The 188 frames of the flood test set (Chapter 6, Section 6.2.2) were extracted from videos published online (YouTube and online news). The copyright of these videos remains with their owners. The frames were used only to evaluate the models in this research and are not redistributed; only the labels and the list of sources are released. No flood frame is reproduced in this document.
 
-**Map imagery in screenshots.** Figures 5.1, 7.10 and 7.11 are screenshots of the ground station developed in this thesis. The satellite map layer shown in them comes from the Esri World Imagery service. Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community.
+**Map imagery in screenshots.** Figures 7.11, D.3 and D.4 are screenshots of the ground station developed in this thesis. The satellite map layer shown in them comes from the Esri World Imagery service. Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community.
 
-**Datasets.** The following datasets were used for training or evaluation under the terms published by their providers. The only images reproduced from them are the crops of Figure 7.6, taken from frames of SeaDronesSee-MOT (sampled version) under its Apache 2.0 licence, and the three frames of Figure 7.9, taken from SeaDronesSee val under CC0 1.0; no image from the other datasets is reproduced in this document.
+**Datasets.** The following datasets were used for training or evaluation under the terms published by their providers. The only images reproduced from them are the crops of Figure D.2, taken from frames of SeaDronesSee-MOT (sampled version) under its Apache 2.0 licence, and the three frames of Figure 7.10, taken from SeaDronesSee val under CC0 1.0; no image from the other datasets is reproduced in this document.
 
 | Dataset | Use in this thesis | Terms as published |
 |---|---|---|

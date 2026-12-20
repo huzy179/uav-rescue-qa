@@ -21,6 +21,8 @@ Nháp tiếng Việt trong `docs/luan_van/` là nguồn nội dung; bản tiến
 | References | Tác giả–năm (APA) | `tai_lieu_tham_khao.md` → `docs/thesis/references.bib` | Chuyển |
 | Appendices | A. Hướng dẫn gán nhãn tóm tắt; B. Lệnh tái lập từng bảng; C. Danh sách test (đổi từ D ngày 2/12; phụ lục bảng phụ bỏ) | `LABELING.md`, `docs/results/`, `tests/` | **A, B, C xong** (C là danh sách test, trước đây đánh D)** (`appendix_a_labeling.md`, `appendix_b_reproduction.md`, `appendix_d_tests.md`; D lấy số từ `tools/qa_snapshot.py`, cập nhật lúc khoá mã); C chưa viết, cắt đầu tiên khi trễ |
 
+**Rút gọn (V10).** Thân bài rút từ khoảng 46 nghìn xuống khoảng 27 nghìn từ (80 trang khi dựng bằng LibreOffice, cả quyển 131 trang). Không xoá nội dung đo được: bảng, hình phụ sang **Phụ lục D** (`appendix_d_results.md`), thiết kế chi tiết của chương 3 cùng bảng mã và test của chương 5 sang **Phụ lục E** (`appendix_e_design.md`). Chương 3 còn 3.1–3.5 (3.5 là quyết định thiết kế), chương 5 còn 5.1–5.7, mục con 4.4 còn ba (4.4.1 thu nhỏ theo độ cao, 4.4.2 ghép hai mô hình, 4.4.3 dải bay), 4.7, 4.8, 6.1 và 7.5 không còn mục con. Ba hình mới ở chương 7: dải cỡ người (7.3), ghép hai mô hình (7.4), dải bay (7.9).
+
 ## 2. Lịch
 
 Mốc cứng: khoá tập lũ 25/11 (**đã khoá 24/11**, `docs/results/flood.md`), khoá mã 28/11, bản thảo gửi cô 4/12, bản hoàn chỉnh 11/12, bảo vệ 15/12.
