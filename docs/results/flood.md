@@ -141,6 +141,8 @@ Thuộc tính trên người khớp: ngập một phần trùng 0,500, bị che 
 - **Cắt ô (E4tiled)** tăng recall vận hành toàn tập (+0,051, có ý nghĩa) nhưng không tăng AP50 và có precision thấp nhất (0,209).
 - **Theo loại nhiễu:** khoảng tin cậy quá rộng để kết luận thẻ nào làm giảm recall; khung loá, nhoè, vật trôi không có recall thấp hơn toàn tập.
 
+**Chữ đè trên video Thái Nguyên** không gây báo nhầm nào; khung `_000144` là người đi xe máy thật bị thiếu nhãn, như `_003120`: `flood_text_overlay.md`.
+
 **Phân tích thêm:** theo từng video, theo px mạng thực sự thấy, theo độ phân giải và theo lý do bỏ sót: `flood_by_video.md` (chỉ đọc lại dự đoán đã lưu, không đổi số nào ở đây).
 
 ## Giới hạn
