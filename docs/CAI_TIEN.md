@@ -56,6 +56,11 @@ Trạng thái: **Đã làm** (có mã và kết quả), **Đã làm, tuỳ chọ
 - **Đề xuất (sau bảo vệ):** chạy cả hai mô hình rồi giữ box của mỗi mô hình trong dải cỡ nó mạnh (ranh giới chọn trên SeaDronesSee hoặc VisDrone, không trên tập lũ đã khoá), gộp bằng NMS; hoặc rẻ hơn: chọn mô hình theo cỡ người dự kiến từ độ cao bay, đúng chỗ thu nhỏ theo độ cao đang tính. Chi phí: gấp đôi suy luận nếu chạy cả hai; cách chọn theo độ cao không tốn thêm.
 - **Kiểm chứng.** So cặp với mô hình chính trên SeaDronesSee thu nhỏ theo từng nhóm px (nhóm > 32 px phải tăng có ý nghĩa, nhóm < 16 px không được giảm), rồi trên một tập lũ mới.
 - **Trạng thái.** **Đã làm** (`size_ensemble.md`, `tools/size_ensemble.py`): ngưỡng 45 px vào mạng chọn trên SeaDronesSee val. Tập lũ chạy một lần: hơn mô hình chính có ý nghĩa (AP50 0,1482 → 0,1681; người > 32 px +0,1048), người nhỏ giữ nguyên; vẫn thấp hơn mô hình gốc (0,2688). VisDrone test-dev: kém mô hình chính một chút ở người > 32 px (−0,0218). Bản rẻ (chọn mô hình theo độ cao) chưa làm.
+### 1.7. Bỏ sót từng khung
+
+- **Vấn đề.** Ở 10 khung/giây trên SeaDronesSee-MOT (val, cấu hình cuối), 0,425 lượt người có mặt bị sót ở conf 0,25.
+- **Đã thử, bỏ: gộp phát hiện qua nhiều khung liền nhau** (V5, `tools/temporal_fusion.py`, `temporal_fusion.md`, sơ bộ). Gộp box của k khung quá khứ theo khoảng cách tâm, điểm bằng trung bình trên cửa sổ; k = 2 chọn trên các đoạn train. Trên các đoạn val: AP50 +0,026 không có ý nghĩa; ở cùng precision với bản một khung, recall giảm 0,030 có ý nghĩa. Lý do (`tools/miss_persistence.py`): chỉ 0,162 lượt sót có người đó được thấy ở khung đã xử lý ngay trước (0,263 nếu nhìn lại hai khung); người bị sót thường bị sót liên tục. Các đoạn val gần như không có người dưới 16 px.
+- **Đề xuất (cần GPU):** gộp đặc trưng nhiều khung trong mạng (huấn luyện lại); hoặc cửa sổ dài kèm bù chuyển động theo telemetry cho người bị che tạm thời.
 
 ## 2. Tốc độ trên thiết bị biên (câu hỏi 2)
 
