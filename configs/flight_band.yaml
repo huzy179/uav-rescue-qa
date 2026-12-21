@@ -18,9 +18,9 @@ obstacles:
     cao_m: 66.0
     nguon: "CPUC (California), Transmission Structures Fact Sheet: 150–215 ft, khoảng 46–66 m; số của Mỹ, chỉ tham khảo"
   - ten: "Nhà dân nhiều tầng"
-    cao_m: null
-    nguon: "CHƯA CÓ NGUỒN"
+    cao_m: 25.0
+    nguon: "TCVN 13967:2024 (Nhà ở riêng lẻ) mục 1.3: nhà ở riêng lẻ dưới 7 tầng hoặc chiều cao PCCC dưới 25 m; lấy cận trên 25 m (ngưỡng áp dụng điều khoản, không phải chiều cao điển hình)"
   - ten: "Cây cao ven đường, trong làng"
-    cao_m: null
-    nguon: "CHƯA CÓ NGUỒN"
+    cao_m: 15.0
+    nguon: "QĐ 30/2015/QĐ-UBND Bến Tre, Điều 2 khoản 7–8: trung mộc cao trưởng thành 10–15 m, đại mộc trên 15 m; lấy 15 m (cây đại mộc có thể cao hơn)"
 output: runs/flight_band
