@@ -25,13 +25,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from itertools import product
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from eval.metrics import (
+# Chạy dạng `python tools/temporal_fusion.py` thì thư mục tools/ đứng đầu sys.path, không phải gốc dự án.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from eval.metrics import (  # noqa: E402
     ALL_SIZES,
     SIZE_RANGES,
     average_precision,
@@ -40,9 +44,9 @@ from eval.metrics import (
     operating_point,
     paired_bootstrap,
 )
-from shared.config import parse_args_with_config
-from shared.provenance import write_run_config
-from tools.int8_conf import curve, rescale, select_threshold
+from shared.config import parse_args_with_config  # noqa: E402
+from shared.provenance import write_run_config  # noqa: E402
+from tools.int8_conf import curve, rescale, select_threshold  # noqa: E402
 
 Frame = tuple[np.ndarray, np.ndarray]  # (box xyxy (n, 4), conf (n,))
 GRID_CONF = [round(0.01 * k, 2) for k in range(2, 51)]
