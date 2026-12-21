@@ -12,6 +12,9 @@ Trả lời góp ý "đề xuất tầm bay để vượt các vật cản hay g
   - cột điện bê tông ly tâm lưới phân phối: 14 m (TCVN 5846:1994: cột đúc liền dưới 14 m, cột từ 14 m là loại nối; đây là chiều dài cột, phần trên mặt đất thấp hơn);
   - cột truyền tải 500 kV mạch kép: 66 m (cận trên của 46–66 m, tài liệu của CPUC, California; số của Mỹ, chỉ tham khảo);
   - trần 120 m: giới hạn chung của EASA nhóm "open"; ở Hà Nội bay dưới 120 m phải được Bộ Tư lệnh Thủ đô cấp phép. Chưa xác nhận trần quốc gia trong Nghị định 288/2025/NĐ-CP.
+- **Chưa tính, đã tìm được nguồn (chờ học viên chọn số):**
+  - nhà dân: TCVN 13967:2024 (Nhà ở riêng lẻ, Bộ KH&CN công bố) mục 1.3 lấy ngưỡng "chiều cao dưới 7 tầng (hoặc có chiều cao PCCC dưới 25 m)" cho phần yêu cầu phòng cháy của nhà ở riêng lẻ; đây là ngưỡng áp dụng điều khoản, không phải chiều cao điển hình. Chiều cao tầng nhà liền kề 3,9 m, 3,6 m, 3,3 m (tầng 1, tầng 2, các tầng còn lại) lấy từ phụ lục quy định quản lý kiến trúc của tỉnh Lai Châu, chỉ là quy định địa phương;
+  - cây: Quyết định 30/2015/QĐ-UBND tỉnh Bến Tre, Điều 2 khoản 6–8: tiểu mộc cao trưởng thành 2–10 m, trung mộc 10–15 m, đại mộc trên 15 m (không có cận trên); quyết định đã được sửa bởi 11/2022/QĐ-UBND, chưa đọc bản sửa. Thông tư 20/2005/TT-BXD chia ba loại cây theo chiều cao trưởng thành nhưng để địa phương định số (trang văn bản chặn truy cập tự động, chưa đọc nguyên văn).
 - **Chưa có nguồn, chưa tính:** nhà dân nhiều tầng, cây cao. **Khoảng an toàn 10 m trên vật cản là giả định**, chưa có quy định làm nguồn.
 
 ## Dải bay của mô hình chính
