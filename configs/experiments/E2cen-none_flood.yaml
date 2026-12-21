@@ -1,0 +1,9 @@
+# V3 tăng sáng cả khung (chỉ ghi lại JPEG chất lượng 95 (mốc)) rồi E2c toàn ảnh 1280 trên tập test lũ đã khoá; chạy đúng một lần, tham số chọn trên val
+# (docs/results/enhance.md). Ảnh: tools/enhance_images.py vào data/processed/enhance/none/flood_test; nhãn giữ nguyên.
+source: data/processed/enhance/none/flood_test
+model: runs/train/E2c_s0/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/flood/E2cen-none
