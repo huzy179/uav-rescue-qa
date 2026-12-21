@@ -203,9 +203,21 @@ def obstacle_lines(rows: pd.DataFrame) -> list[tuple[float, float]]:
     return sorted(lows.items())
 
 
+# Tên vật cản trong runs/flight_band/flight_band.csv (tiếng Việt) và nhãn trên hình (tiếng Anh, quyển viết tiếng Anh)
+OBSTACLE_LABELS = {"Cột điện bê tông ly tâm lưới phân phối": "distribution poles",
+                   "Cột truyền tải 500 kV mạch kép": "500 kV towers",
+                   "Nhà dân nhiều tầng": "houses", "Cây cao ven đường, trong làng": "trees"}
+
+
+def obstacle_labels(table: pd.DataFrame) -> dict[float, str]:
+    """Nhãn tiếng Anh theo chiều cao vật cản; vật cản lạ thì ghi "obstacle"."""
+    rows = table[table["obstacle"] != NO_OBSTACLE].drop_duplicates("obstacle_m")
+    return {float(r.obstacle_m): OBSTACLE_LABELS.get(r.obstacle, "obstacle") for r in rows.itertuples()}
+
+
 def plot_flight_band(table: pd.DataFrame, ceiling: float, path: Path) -> None:
     rows = band_rows(table).reset_index(drop=True)
-    fig, ax = plt.subplots(figsize=(6.6, 3.9))
+    fig, ax = plt.subplots(figsize=(6.6, 4.3))
     xmax = 230.0
     for y, row in rows.iterrows():
         ax.barh(y, row["h_high"] - row["h_low"], left=row["h_low"], height=0.55, color=MAIN_COLOR, alpha=0.35,
@@ -215,17 +227,19 @@ def plot_flight_band(table: pd.DataFrame, ceiling: float, path: Path) -> None:
     ax.axvspan(ceiling, xmax + 30, color="#bbbbbb", alpha=0.35, linewidth=0)
     ax.axvline(ceiling, color="#333333", linewidth=1.2)
     ax.text(ceiling + 4, len(rows) - 1.5, f"above the ceiling\nof {ceiling:g} m", fontsize=8, va="center", color="#333333")
-    names = {0: "distribution poles", 1: "500 kV towers"}
-    for i, (height, low) in enumerate(obstacle_lines(rows)):
+    names = obstacle_labels(table)
+    lines = obstacle_lines(rows)
+    top = -0.75 - 0.45 * len(lines)
+    for i, (height, low) in enumerate(lines):
         ax.axvline(height, color=BASE_COLOR, linewidth=1)
         ax.axvline(low, color=BASE_COLOR, linewidth=1, linestyle="--")
-        ax.text(low + 1.5, -1.15 + 0.45 * i, f"{names.get(i, 'obstacle')} {height:g} m + margin = {low:g} m",
+        ax.text(low + 1.5, top + 0.4 + 0.45 * i, f"{names.get(height, 'obstacle')} {height:g} m + margin = {low:g} m",
                 fontsize=7, color=BASE_COLOR, va="center",
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.5, "alpha": 0.85})
     ax.set_yticks(range(len(rows)), labels=[f"{r.camera}, {RUN_MODE_NAMES.get(r.run_mode, r.run_mode)}"
                                             for r in rows.itertuples()], fontsize=8.5)
     ax.set_xlim(0, xmax + 30)
-    ax.set_ylim(len(rows) - 0.5, -1.5)
+    ax.set_ylim(len(rows) - 0.5, top)
     ax.set_xlabel("Flight altitude (m)")
     style(ax)
     fig.tight_layout()

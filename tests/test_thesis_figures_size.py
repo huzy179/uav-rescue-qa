@@ -12,7 +12,7 @@ import pytest
 from PIL import Image
 
 from tools.thesis_figures_hires import with_min_dpi
-from tools.thesis_figures_size import (band_rows, bin_centre, bin_edges, obstacle_lines, plot_flight_band,
+from tools.thesis_figures_size import (band_rows, bin_centre, bin_edges, obstacle_labels, obstacle_lines, plot_flight_band,
                                        plot_size_ensemble, plot_size_levels, selection_points)
 
 
@@ -52,6 +52,11 @@ def test_dai_bay_mot_dong_moi_cach_chay() -> None:
     # Thu nhỏ theo độ cao không có cận "người quá to": cận dưới 0
     assert table.iloc[1]["h_low"] == 0.0
     assert obstacle_lines(table) == [(14.0, 24.0), (66.0, 76.0)]
+
+
+def test_nhan_vat_can_theo_ten() -> None:
+    table = _band_table().replace({"cột": "Nhà dân nhiều tầng"})
+    assert obstacle_labels(table) == {14.0: "houses", 66.0: "obstacle"}
 
 
 def test_cac_hinh_ghi_duoc(tmp_path: Path) -> None:

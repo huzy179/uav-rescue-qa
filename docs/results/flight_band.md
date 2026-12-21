@@ -12,31 +12,30 @@ Trả lời góp ý "đề xuất tầm bay để vượt các vật cản hay g
   - cột điện bê tông ly tâm lưới phân phối: 14 m (TCVN 5846:1994: cột đúc liền dưới 14 m, cột từ 14 m là loại nối; đây là chiều dài cột, phần trên mặt đất thấp hơn);
   - cột truyền tải 500 kV mạch kép: 66 m (cận trên của 46–66 m, tài liệu của CPUC, California; số của Mỹ, chỉ tham khảo);
   - trần 120 m: giới hạn chung của EASA nhóm "open"; ở Hà Nội bay dưới 120 m phải được Bộ Tư lệnh Thủ đô cấp phép. Chưa xác nhận trần quốc gia trong Nghị định 288/2025/NĐ-CP.
-- **Chưa tính, đã tìm được nguồn (chờ học viên chọn số):**
-  - nhà dân: TCVN 13967:2024 (Nhà ở riêng lẻ, Bộ KH&CN công bố) mục 1.3 lấy ngưỡng "chiều cao dưới 7 tầng (hoặc có chiều cao PCCC dưới 25 m)" cho phần yêu cầu phòng cháy của nhà ở riêng lẻ; đây là ngưỡng áp dụng điều khoản, không phải chiều cao điển hình. Chiều cao tầng nhà liền kề 3,9 m, 3,6 m, 3,3 m (tầng 1, tầng 2, các tầng còn lại) lấy từ phụ lục quy định quản lý kiến trúc của tỉnh Lai Châu, chỉ là quy định địa phương;
-  - cây: Quyết định 30/2015/QĐ-UBND tỉnh Bến Tre, Điều 2 khoản 6–8: tiểu mộc cao trưởng thành 2–10 m, trung mộc 10–15 m, đại mộc trên 15 m (không có cận trên); quyết định đã được sửa bởi 11/2022/QĐ-UBND, chưa đọc bản sửa. Thông tư 20/2005/TT-BXD chia ba loại cây theo chiều cao trưởng thành nhưng để địa phương định số (trang văn bản chặn truy cập tự động, chưa đọc nguyên văn).
-- **Chưa có nguồn, chưa tính:** nhà dân nhiều tầng, cây cao. **Khoảng an toàn 10 m trên vật cản là giả định**, chưa có quy định làm nguồn.
+  - nhà dân nhiều tầng: 25 m. TCVN 13967:2024 (Nhà ở riêng lẻ, Bộ KH&CN công bố) mục 1.3 lấy ngưỡng "chiều cao dưới 7 tầng (hoặc có chiều cao PCCC dưới 25 m)" cho phần yêu cầu phòng cháy của nhà ở riêng lẻ; lấy cận trên này, không phải chiều cao điển hình. Chiều cao tầng nhà liền kề 3,9 m, 3,6 m, 3,3 m chỉ có ở phụ lục quy định kiến trúc tỉnh Lai Châu (tham khảo);
+  - cây cao ven đường, trong làng: 15 m. Quyết định 30/2015/QĐ-UBND tỉnh Bến Tre, Điều 2 khoản 6–8: tiểu mộc cao trưởng thành 2–10 m, trung mộc 10–15 m, đại mộc trên 15 m (không có cận trên); lấy cận trên của trung mộc, cây đại mộc có thể cao hơn. Quyết định đã được sửa bởi 11/2022/QĐ-UBND, chưa đọc bản sửa. Thông tư 20/2005/TT-BXD chia ba loại theo chiều cao trưởng thành nhưng để địa phương định số.
+- **Khoảng an toàn 10 m trên vật cản là giả định**, chưa có quy định làm nguồn.
 
 ## Dải bay của mô hình chính
 
 Người 0,5 m là giả định của pipeline; box nhãn SeaDronesSee lớn hơn khoảng 1,8–2,6 lần (`person_px_check.md`), nên cột người 1,0 m gần với cỡ box đo được hơn. Số đọc từ `flight_band.csv`.
 
-| Camera | Cách chạy | Người | Người quá to dưới | Người đủ to tới | Không vật cản | Cột điện phân phối (14 m) | Cột 500 kV (66 m) |
-|---|---|---|---|---|---|---|---|
-| 4K | Toàn ảnh 1280 | 0,5 m | 9,4 m | 52,8 m | 9,4–52,8 m | 24,0–52,8 m | **không có dải** |
-| 4K | Toàn ảnh 1280 | 1,0 m | 18,8 m | 105,6 m | 18,8–105,6 m | 24,0–105,6 m | 76,0–105,6 m |
-| 4K | Cắt ô 1:1 | 0,5 m | 28,2 m | 211,2 m | 28,2–120,0 m | 28,2–120,0 m | 76,0–120,0 m |
-| 4K | Cắt ô 1:1 | 1,0 m | 56,3 m | 422,4 m | 56,3–120,0 m | 56,3–120,0 m | 76,0–120,0 m |
-| 4K | Cắt ô, thu nhỏ theo độ cao | 0,5 m | — | 211,2 m | 0,0–120,0 m | 24,0–120,0 m | 76,0–120,0 m |
-| 1080p | Toàn ảnh 1280 | 0,5 m | 9,4 m | 52,8 m | 9,4–52,8 m | 24,0–52,8 m | **không có dải** |
-| 1080p | Cắt ô 1:1 | 0,5 m | 14,1 m | 105,6 m | 14,1–105,6 m | 24,0–105,6 m | 76,0–105,6 m |
-| 1080p | Cắt ô, thu nhỏ theo độ cao | 0,5 m | — | 105,6 m | 0,0–105,6 m | 24,0–105,6 m | 76,0–105,6 m |
+| Camera | Cách chạy | Người | Người quá to dưới | Người đủ to tới | Không vật cản | Cột điện phân phối (14 m) | Cây (15 m) | Nhà dân (25 m) | Cột 500 kV (66 m) |
+|---|---|---|---|---|---|---|---|---|---|
+| 4K | Toàn ảnh 1280 | 0,5 m | 9,4 m | 52,8 m | 9,4–52,8 m | 24,0–52,8 m | 25,0–52,8 m | 35,0–52,8 m | **không có dải** |
+| 4K | Toàn ảnh 1280 | 1,0 m | 18,8 m | 105,6 m | 18,8–105,6 m | 24,0–105,6 m | 25,0–105,6 m | 35,0–105,6 m | 76,0–105,6 m |
+| 4K | Cắt ô 1:1 | 0,5 m | 28,2 m | 211,2 m | 28,2–120,0 m | 28,2–120,0 m | 28,2–120,0 m | 35,0–120,0 m | 76,0–120,0 m |
+| 4K | Cắt ô 1:1 | 1,0 m | 56,3 m | 422,4 m | 56,3–120,0 m | 56,3–120,0 m | 56,3–120,0 m | 56,3–120,0 m | 76,0–120,0 m |
+| 4K | Cắt ô, thu nhỏ theo độ cao | 0,5 m | — | 211,2 m | 0,0–120,0 m | 24,0–120,0 m | 25,0–120,0 m | 35,0–120,0 m | 76,0–120,0 m |
+| 1080p | Toàn ảnh 1280 | 0,5 m | 9,4 m | 52,8 m | 9,4–52,8 m | 24,0–52,8 m | 25,0–52,8 m | 35,0–52,8 m | **không có dải** |
+| 1080p | Cắt ô 1:1 | 0,5 m | 14,1 m | 105,6 m | 14,1–105,6 m | 24,0–105,6 m | 25,0–105,6 m | 35,0–105,6 m | 76,0–105,6 m |
+| 1080p | Cắt ô, thu nhỏ theo độ cao | 0,5 m | — | 105,6 m | 0,0–105,6 m | 24,0–105,6 m | 25,0–105,6 m | 35,0–105,6 m | 76,0–105,6 m |
 
 Mô hình gốc có dải hẹp và thấp hơn hẳn (người cần ≥ 23 px vào mạng khi chạy toàn ảnh): 4K toàn ảnh, người 0,5 m, chỉ tới 18,4 m; cắt ô tới 28,2 m. Không cấu hình nào của mô hình gốc có dải bay qua cột 500 kV, và với người 0,5 m cũng không qua được cột điện phân phối khi chạy toàn ảnh (`flight_band.csv`).
 
 ## Nhận xét
 
-1. **Đề xuất cho cấu hình của hệ thống (4K, cắt ô, thu nhỏ theo độ cao, mô hình chính): bay 24–120 m ở vùng có lưới điện phân phối, 76–120 m khi có đường dây 500 kV**, với người 0,5 m và khoảng an toàn giả định 10 m. Trong dải này người luôn đủ to (tới 211,2 m) và không bao giờ quá to (thu nhỏ theo độ cao). Cận trên do trần 120 m quyết định, không phải do mô hình.
+1. **Đề xuất cho cấu hình của hệ thống (4K, cắt ô, thu nhỏ theo độ cao, mô hình chính): bay 24–120 m ở vùng có lưới điện phân phối, 25–120 m khi có cây, 35–120 m khi có nhà dân, 76–120 m khi có đường dây 500 kV**, với người 0,5 m và khoảng an toàn giả định 10 m. Trong dải này người luôn đủ to (tới 211,2 m) và không bao giờ quá to (thu nhỏ theo độ cao). Cận trên do trần 120 m quyết định, không phải do mô hình.
 2. **Chạy toàn ảnh làm dải bay hẹp nhất:** người 0,5 m chỉ đủ to tới 52,8 m với mọi camera, nên **không vượt được đường dây 500 kV** (cận dưới 76,0 m). Đây là thêm một lý do để cắt ô trên ảnh độ phân giải cao.
 3. **Cắt ô không thu nhỏ có một cận dưới do mô hình:** trên 4K, dưới 28,2 m người 0,5 m vượt 45 px, mô hình chính nhận kém (`size_threshold.md`). Bay thấp không phải lúc nào cũng tốt hơn; thu nhỏ theo độ cao gỡ được ràng buộc này.
 4. **Camera 1080p cắt ô** cho dải hẹp hơn 4K (người đủ to tới 105,6 m thay vì 211,2 m), nhưng vẫn qua được đường dây 500 kV với trần 120 m.
@@ -44,7 +43,7 @@ Mô hình gốc có dải hẹp và thấp hơn hẳn (người cần ≥ 23 px 
 
 ## Giới hạn
 
-- Độ cao nhà dân và cây chưa có nguồn nên chưa tính; ở đô thị, nhà cao tầng có thể là vật cản cao nhất.
+- Nhà dân 25 m là ngưỡng áp dụng điều khoản phòng cháy của TCVN 13967:2024, không phải chiều cao đo được; nhà cao tầng (chung cư) không tính. Cây 15 m là cận trên của trung mộc theo quy định một tỉnh; cây đại mộc có thể cao hơn.
 - Chiều dài cột điện không phải chiều cao trên mặt đất; cột 500 kV là số của Mỹ.
 - Khoảng an toàn 10 m là giả định; trần 120 m chưa xác nhận là quy định quốc gia của Việt Nam.
 - Dải nhận tốt đo trên SeaDronesSee (biển); trên ảnh lũ dải tốt nhất của mô hình chính là 11–32 px (`flood_by_video.md`), hẹp hơn.

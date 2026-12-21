@@ -274,16 +274,16 @@ Flight band of the main model (Figure 7.9).
 
 **Table D.19.** Flight band of the main model by camera and processing, 82° diagonal field of view, nadir view (`flight_band.md`). "Too large below" and "large enough up to" come from the good range of Section 7.1.7 (tiling 6–45 px, full image 8–45 px at the network input). A calculation, not checked on a real flight.
 
-| Camera | Processing | Person | Too large below | Large enough up to | No obstacle | Distribution poles (14 m) | 500 kV towers (66 m) |
-|---|---|---|---|---|---|---|---|
-| 4K | Full image at 1280 | 0.5 m | 9.4 m | 52.8 m | 9.4–52.8 m | 24.0–52.8 m | **no band** |
-| 4K | Full image at 1280 | 1.0 m | 18.8 m | 105.6 m | 18.8–105.6 m | 24.0–105.6 m | 76.0–105.6 m |
-| 4K | Tiles of 640 at 1:1 | 0.5 m | 28.2 m | 211.2 m | 28.2–120.0 m | 28.2–120.0 m | 76.0–120.0 m |
-| 4K | Tiles of 640 at 1:1 | 1.0 m | 56.3 m | 422.4 m | 56.3–120.0 m | 56.3–120.0 m | 76.0–120.0 m |
-| 4K | Tiles, downscaled by altitude | 0.5 m | — | 211.2 m | 0.0–120.0 m | 24.0–120.0 m | 76.0–120.0 m |
-| 1080p | Full image at 1280 | 0.5 m | 9.4 m | 52.8 m | 9.4–52.8 m | 24.0–52.8 m | **no band** |
-| 1080p | Tiles of 640 at 1:1 | 0.5 m | 14.1 m | 105.6 m | 14.1–105.6 m | 24.0–105.6 m | 76.0–105.6 m |
-| 1080p | Tiles, downscaled by altitude | 0.5 m | — | 105.6 m | 0.0–105.6 m | 24.0–105.6 m | 76.0–105.6 m |
+| Camera | Processing | Person | Too large below | Large enough up to | No obstacle | Distribution poles (14 m) | Trees (15 m) | Houses (25 m) | 500 kV towers (66 m) |
+|---|---|---|---|---|---|---|---|---|---|
+| 4K | Full image at 1280 | 0.5 m | 9.4 m | 52.8 m | 9.4–52.8 m | 24.0–52.8 m | 25.0–52.8 m | 35.0–52.8 m | **no band** |
+| 4K | Full image at 1280 | 1.0 m | 18.8 m | 105.6 m | 18.8–105.6 m | 24.0–105.6 m | 25.0–105.6 m | 35.0–105.6 m | 76.0–105.6 m |
+| 4K | Tiles of 640 at 1:1 | 0.5 m | 28.2 m | 211.2 m | 28.2–120.0 m | 28.2–120.0 m | 28.2–120.0 m | 35.0–120.0 m | 76.0–120.0 m |
+| 4K | Tiles of 640 at 1:1 | 1.0 m | 56.3 m | 422.4 m | 56.3–120.0 m | 56.3–120.0 m | 56.3–120.0 m | 56.3–120.0 m | 76.0–120.0 m |
+| 4K | Tiles, downscaled by altitude | 0.5 m | — | 211.2 m | 0.0–120.0 m | 24.0–120.0 m | 25.0–120.0 m | 35.0–120.0 m | 76.0–120.0 m |
+| 1080p | Full image at 1280 | 0.5 m | 9.4 m | 52.8 m | 9.4–52.8 m | 24.0–52.8 m | 25.0–52.8 m | 35.0–52.8 m | **no band** |
+| 1080p | Tiles of 640 at 1:1 | 0.5 m | 14.1 m | 105.6 m | 14.1–105.6 m | 24.0–105.6 m | 25.0–105.6 m | 35.0–105.6 m | 76.0–105.6 m |
+| 1080p | Tiles, downscaled by altitude | 0.5 m | — | 105.6 m | 0.0–105.6 m | 24.0–105.6 m | 25.0–105.6 m | 35.0–105.6 m | 76.0–105.6 m |
 
 **Table D.20.** Main model, people of 8–16 px, by frame resolution. Detected / people = operating recall.
 
