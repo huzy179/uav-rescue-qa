@@ -41,3 +41,23 @@ def test_clahe_manh_hon_khi_clip_lon_hon() -> None:
 def test_cach_la_bi_tu_choi() -> None:
     with pytest.raises(ValueError):
         enhance(DARK, "sharpen")
+
+
+def test_do_sang_trong_box_va_cat_mep() -> None:
+    from tools.recall_by_brightness import box_brightness
+
+    img = np.zeros((20, 20, 3), dtype=np.uint8)
+    img[:, 10:] = 255
+    lum = box_brightness(img, np.array([[0, 0, 10, 10], [10, 0, 20, 10], [25, 25, 30, 30]], dtype=float))
+    assert lum[0] == 0 and lum[1] == 255 and np.isnan(lum[2])
+
+
+def test_khop_tham_lam_moi_nhan_mot_box_va_bo_conf_thap() -> None:
+    from tools.recall_by_brightness import bin_counts, matched_gt
+
+    gt = np.array([[0, 0, 10, 10], [50, 50, 60, 60]], dtype=float)
+    preds = np.array([[0, 0, 10, 10], [1, 1, 10, 10], [50, 50, 60, 60]], dtype=float)
+    hit = matched_gt(preds, np.array([0.9, 0.8, 0.1]), gt, 0.25, 0.5)
+    assert hit.tolist() == [True, False]
+    tp, n = bin_counts([hit], [np.array([0, 2])], 3)
+    assert tp.tolist() == [[1, 0, 0]] and n.tolist() == [[1, 0, 1]]
