@@ -1,0 +1,11 @@
+# V6 tăng cường lúc suy luận (TTA "ultra", tools/run_tta.py) với E2c toàn ảnh 1280 trên VisDrone val; so với E2ctta-none_visdrone
+# (cùng công cụ, cùng phiên). Chạy: .venv/bin/python tools/run_tta.py --config <file này> --device 0 (docs/results/tta.md).
+source: data/processed/visdrone/images/val
+model: runs/train/E2c_s0/weights/best.pt
+tta: ultra
+imgsz: 1280
+imgsz_up: 1600
+merge_iou: 0.7
+conf: 0.001
+max_det: 1000
+output: runs/visdrone/E2ctta-ultra
