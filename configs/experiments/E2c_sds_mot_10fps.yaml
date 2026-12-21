@@ -1,0 +1,14 @@
+# V5: E2c cấu hình cuối (cắt ô 640, thu nhỏ về 10 px theo độ cao, độ cao từ telemetry) trên SeaDronesSee-MOT lấy
+# 10 khung/giây (tools/sds_mot_subsample.py --step 3). Chạy từng đoạn, ghi đè --source, --altitude-csv, --output:
+#   for c in data/processed/sds_mot_10fps/*/; do n=$(basename $c); .venv/bin/python scripts/run_tiled.py \
+#     --config configs/experiments/E2c_sds_mot_10fps.yaml --source $c/frames --altitude-csv $c/altitude.csv \
+#     --output runs/sds_mot_fusion/det/$n --device 0; done
+# Gộp nhiều khung chấm bằng tools/temporal_fusion.py (docs/results/temporal_fusion.md).
+model: runs/train/E2c_s0/weights/best.pt
+tile: 640
+overlap: 0.2
+imgsz: 640
+conf: 0.001
+max_det: 1000
+no_images: true
+target_person_px: 10
