@@ -51,3 +51,12 @@ def test_xa_qua_alpha_thi_khong_ghep_moi_khung_mot_box() -> None:
 def test_lay_mau_thua_theo_so_khung() -> None:
     names = ["000010.jpg", "000002.jpg", "000000.jpg", "000001.jpg", "000003.jpg"]
     assert pick_frames(names, 3) == ["000000.jpg", "000003.jpg"]
+
+
+def test_dem_nguoi_bi_sot_co_thay_o_khung_truoc() -> None:
+    from tools.miss_persistence import persistence
+
+    hits = [{1: True, 2: False}, {1: False, 2: False}, {1: False}]
+    # có mặt 5 lần; sót 4 lần; nhìn lại 1 khung: chỉ lần sót của 1 ở khung 1 được thấy trước đó.
+    assert persistence(hits, 1) == (5, 4, 1)
+    assert persistence(hits, 2) == (5, 4, 2)
