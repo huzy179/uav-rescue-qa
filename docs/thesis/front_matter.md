@@ -21,6 +21,7 @@ I would like to thank my supervisor for the guidance and advice given throughout
 | AP, AP50 | Average precision; average precision at IoU 0.5 |
 | C2A | Disaster image dataset with pasted people (Nihal et al., 2024) |
 | CI | Confidence interval |
+| CLAHE | Contrast-limited adaptive histogram equalisation |
 | CMC | Camera motion compensation |
 | COCO | Common Objects in Context dataset |
 | CPU, GPU | Central processing unit, graphics processing unit |

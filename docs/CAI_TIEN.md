@@ -37,6 +37,8 @@ Trạng thái: **Đã làm** (có mã và kết quả), **Đã làm, tuỳ chọ
 
 - **Vấn đề.** Lúc viết mục này tập test lũ chưa gán nhãn. Dự kiến các nhiễu riêng của lũ (loá nắng, nước đục, rác trôi, nhoè) làm giảm recall; sẽ đo bằng `eval/recall_by_tag.py` theo thẻ ảnh.
 - **Đề xuất (cần GPU):** tăng cường dữ liệu mô phỏng nhiễu lũ khi huấn luyện (loá, đổi màu nước sang phù sa, mờ chuyển động); thêm HydroVigilance (cấu hình `E2d_s0.yaml` có sẵn). Kiểm chứng trên tập lũ **sau khi khoá**, mỗi cấu hình một lần; không chọn tham số trên tập lũ.
+- **Đã thử, bỏ: tăng sáng, tăng tương phản cả khung** (V3, `tools/enhance_images.py`, `enhance.md`). Chọn trên VisDrone val và SeaDronesSee val. CLAHE làm hại, càng mạnh càng hại: recall dưới 8 px trên VisDrone val giảm 0,028, 0,061, 0,085 ở ngưỡng cắt 1, 2, 3. Gamma 0,8 là biến thể duy nhất giữ được AP50 chung, nhưng không tăng AP người nhỏ. Tập lũ chạy một lần: không chỉ số nào khác có ý nghĩa ở IoU 0,5, còn AP dưới 8 px ở IoU 0,3 giảm 0,034. Người ở vùng tối khó hơn trên VisDrone (recall 0,573 so với 0,693), nhưng tăng sáng không cứu được; trên tập lũ người ở vùng tối không bị bỏ sót nhiều hơn (0,237 so với 0,213). Không đưa vào pipeline.
+- **Đề xuất (cần GPU):** tăng cường độ sáng khi huấn luyện, hoặc mô-đun tăng sáng học cùng detector (IA-YOLO); kiểm chứng như trên.
 
 ### 1.4. Ngưỡng tin cậy
 

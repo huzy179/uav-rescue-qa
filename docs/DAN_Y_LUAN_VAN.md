@@ -85,6 +85,7 @@ Nháp 7/11: `docs/luan_van/chuong5.md`. Đã viết đủ RQ1a–d (phần SeaDr
 | | RQ1g dải cỡ người nhận tốt / kém / không nhận, tỉ lệ khung, người rất to | `size_threshold.md` (quyển tiếng Anh mục 7.1.7, bảng 7.14–7.16) | **Có**, sơ bộ (V1) |
 | | RQ1h ghép hai mô hình theo cỡ người | `size_ensemble.md` (mục 7.1.7, bảng 7.17) | **Có** (V4; tập lũ chạy một lần) |
 | | Chữ đè (thuộc RQ1e), dải bay theo vật cản (mục 7.5.4) | `flood_text_overlay.md`, `flight_band.md` (bảng 7.33) | **Có** (V2, V7) |
+| | Tăng sáng cả khung (thuộc RQ1e, mục 7.1.5) | `enhance.md` | **Có** (V3; kết quả âm, tập lũ chạy một lần) |
 | 5.2 Câu hỏi 2 | RQ2a, RQ2b nén mô hình, cấu hình tốt nhất | Bảng tốc độ, hiệu độ chính xác theo cặp, biên Pareto trên T4 (`rq2_t4.md`); ngưỡng conf riêng cho INT8 (`int8_conf.md`) | **Đã có** (8/11) |
 | | RQ2c thiết bị yếu | Giả lập thời gian thiết bị, hiệu chỉnh từ RQ2 (ước lượng, bảng riêng; mô phỏng `rq3_device.yaml`, `rq2_t4.md` kết quả 4) | **Đã có** (8/11, mô phỏng) |
 | | Đổi cỡ khung trên GPU (sau RQ2b) | Thời gian chặng chuẩn bị khung và so cặp độ chính xác trên SeaDronesSee val (`gpu_resize.md`, sơ bộ trên máy cá nhân) | **Đã có** (10/11, sơ bộ) |

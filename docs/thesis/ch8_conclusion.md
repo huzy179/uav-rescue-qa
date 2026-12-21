@@ -40,4 +40,4 @@ In addition: a complete system from video to map, simulators for flight, network
 - Reduce the false alarms of fine-tuned models on flood images: a confidence threshold chosen on a separate flood set, or flood images without people as negative training examples.
 - Resize frames on the GPU of the edge device, the slowest stage of the selected configuration.
 - Choose one model per frame from the expected person size given by altitude, and calibrate the confidence scales of the two models before combining them.
-- Try enhancement of dark regions and fusion over several frames, with parameters chosen outside the flood test set; combine thermal and colour images; coordinate several UAVs.
+- Instead of fixed brightening, which did not help, train with brightness augmentation or an enhancement module learned jointly with the detector [@liu2022iayolo]; try fusion over several frames, with parameters chosen outside the flood test set; combine thermal and colour images; coordinate several UAVs.

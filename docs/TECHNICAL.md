@@ -194,6 +194,8 @@ Tầng phát hiện mịn nhất là P3, **stride 8**: mỗi ô trên bản đ�
 2. **Gán nhãn khi huấn luyện.** Bộ gán nhãn chọn các ô "dương" cho mỗi box; box rất nhỏ có rất ít ô ứng viên, nên tín hiệu học yếu. STAL được thiết kế để giảm vấn đề này.
 3. **IoU khắc nghiệt với box nhỏ** (mục 5.2): box dự đoán đúng chỗ nhưng lệch 2 px vẫn bị tính là sai.
 
+**[Đã có, không dùng]** Tăng sáng cả khung trước khi phát hiện (`tools/enhance_images.py`: CLAHE kênh L hoặc gamma, ghi bản sao tập ảnh để chạy lại nguyên script đã khoá; `tools/recall_by_brightness.py`: recall vận hành theo độ sáng vùng người; `docs/results/enhance.md`). Biến đổi độ sáng điểm ảnh không thêm thông tin mà mất ở lớp lấy mẫu xuống: CLAHE còn khuếch đại nhiễu và vân nước, nên recall người nhỏ giảm; gamma nhẹ gần như không đổi gì. Không đưa vào pipeline.
+
 ### 3.3. imgsz và letterbox
 
 Khi gọi `model.predict(img, imgsz=N)`, ultralytics thu ảnh sao cho **cạnh dài bằng N**, giữ tỉ lệ, rồi đệm viền xám cho chia hết cho stride lớn nhất (letterbox; với ảnh đơn và mô hình `.pt` dùng chế độ "rect", đệm tối thiểu). Box dự đoán được quy đổi ngược về toạ độ ảnh gốc. Vì vậy:
