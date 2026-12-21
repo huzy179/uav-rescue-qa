@@ -1,6 +1,6 @@
 # Bằng chứng từ tài liệu cho các vấn đề luận văn đã đo
 
-Mỗi mục: vấn đề, luận văn đo được gì (số chép từ `docs/results/` và quyển tiếng Anh), tài liệu nói gì, phân tích (khớp hay khác, nói thế nào khi bị hỏi). Thông tin xuất bản đã đối chiếu trên Crossref. **Chín trên mười bài đã đọc toàn văn** (bản arXiv); phần "Đọc toàn văn" ở mỗi mục ghi số mục, bảng của bài để tra lại. Riêng `wang2021aitod` (AI-TOD bản ICPR) không có bản mở (Semantic Scholar ghi CLOSED, không có trên arXiv): chỉ dùng phần mô tả AI-TOD trong mục 3 của bài NWD (`xu2022nwd`, cùng nhóm tác giả). Số liệu của các bài chỉ ghi ở tài liệu này, không đưa vào quyển vì khác tập dữ liệu và chỉ số. Khoá BibTeX ở `docs/thesis/references.bib`; quyển dùng các nguồn này ở mục 7.7.
+Mỗi mục: vấn đề, luận văn đo được gì (số chép từ `docs/results/` và quyển tiếng Anh), tài liệu nói gì, phân tích (khớp hay khác, nói thế nào khi bị hỏi). Thông tin xuất bản đã đối chiếu trên Crossref. **Mọi nguồn đã đọc toàn văn** (bản arXiv hoặc bản của nhà xuất bản); phần "Đọc toàn văn" ở mỗi mục ghi số mục, bảng của bài để tra lại. Riêng `wang2021aitod` (AI-TOD bản ICPR) không có bản mở (Semantic Scholar ghi CLOSED, không có trên arXiv): chỉ dùng phần mô tả AI-TOD trong mục 3 của bài NWD (`xu2022nwd`, cùng nhóm tác giả). Số liệu của các bài chỉ ghi ở tài liệu này, không đưa vào quyển vì khác tập dữ liệu và chỉ số. Khoá BibTeX ở `docs/thesis/references.bib`; quyển dùng các nguồn này ở mục 7.7.
 
 ## 1. IoU quá khắt khe với người vài pixel
 
@@ -132,12 +132,21 @@ Mỗi mục: vấn đề, luận văn đo được gì (số chép từ `docs/re
 - *Mục 6 (hướng tương lai, "độ đo phù hợp"):* chấm nhiều ngưỡng IoU 0,5–0,95 là **quá khắt khe** với vật cực nhỏ; trong một số bối cảnh, ưu tiên là **nhận ra vật và biết vị trí gần đúng**, có thể mượn cách đo của đếm đám đông. Đây là chỗ dựa trực tiếp cho việc luận văn báo thêm IoU 0,3 và đo câu hỏi 3 bằng **số người được cảnh báo** cùng vùng tìm kiếm, thay vì chỉ AP.
 - *Giới hạn:* SODA-D là ảnh lái xe, SODA-A là ảnh vệ tinh Google Earth với box xoay; không có ảnh UAV nghiêng hay người dưới nước. Không chép số AP.
 
+## 9. INT8 nén độ tin cậy, mất recall người nhỏ ở cùng ngưỡng
+
+- **Luận văn đo:** TensorRT INT8 so với PyTorch trên VisDrone, toàn ảnh: AP50 chỉ giảm 0,021, nhưng recall ở conf 0,25 giảm 0,130, ở người dưới 8 px mất một nửa (0,217 → 0,108). Recall tối đa gần như giữ (0,477 → 0,461); phân vị 99 của conf từ 0,639 xuống 0,492. INT8 hiệu chỉnh trên ô cắt từ ảnh val VisDrone và AFO, không có ảnh nước riêng; chưa thử ngưỡng riêng cho INT8 (`rq2_t4.md`).
+- **Tài liệu (đã đọc toàn văn cả ba):**
+  - **Ngo và cộng sự (2026, *Drones* 10(2):146, `ngo2026drowning`, có bình duyệt; cứu nạn trên biển bằng UAV ở Quảng Ninh, YOLOv8s, TensorRT INT8 trên Jetson AGX Xavier).** Mục 3.1, Hình 7–8: chuyển sang INT8, mAP@0,5 gần như giữ, nhưng **ngưỡng conf tối ưu F1 tụt** (khoảng 0,31 ở FP32 xuống khoảng 0,236 ở INT8); họ **chọn ngưỡng riêng cho từng bản** trên tập val rồi đóng băng. Mục 3.2: ở ngưỡng cao, bản INT8 tụt F1 dốc hơn, "lệch hiệu chỉnh nhỏ thường gặp của lượng tử hoá sau huấn luyện". Mục 2.4: hiệu chỉnh INT8 bằng tập **khớp điều kiện triển khai** (độ cao, trạng thái biển, góc nắng) "để giảm lệch lượng tử hoá với mục tiêu tí hon", và đặt yêu cầu mAP và AP vật nhỏ không lệch quá 1–2 điểm, nếu không thì mở rộng tập hiệu chỉnh hoặc quay về FP16. *Lưu ý:* bài không chia kết quả theo cỡ, và có chỗ tự mâu thuẫn (mục 3.2 ghi đỉnh F1 ở conf 0,35–0,45). Chỉ dùng cho ý "INT8 dời phân bố độ tin cậy, phải chọn lại ngưỡng".
+  - **Tài liệu AMD Vitis AI, mục lượng tử hoá (`amd_vitisai_quant`, tài liệu của hãng):** "một vấn đề thường gặp" với YOLO ONNX là độ chính xác giảm mạnh sau INT8, biểu hiện là **bỏ sót và độ tin cậy thấp hơn**; nguyên nhân nêu là phần hậu xử lý ghép độ tin cậy (0–1) và toạ độ box (hàng trăm pixel) vào một tensor, nên một thang INT8 chung làm mất độ chính xác của độ tin cậy; cách sửa là để phần hậu xử lý ở số thực. Luận văn chưa kiểm tra engine TensorRT của mình có ghép như vậy không, nên đây là **cơ chế khả dĩ**, không phải nguyên nhân đã chứng minh.
+  - **Johannsen (2026, khoá luận cử nhân, Đại học Leiden, `johannsen2026int8`; chưa bình duyệt).** YOLOv11n trên XS-VID (vật trung bình 10,6 px), lượng tử hoá sau huấn luyện bằng ONNX Runtime (không phải TensorRT), hiệu chỉnh MinMax 500 khung. Bảng 2, mục 5.4: AP chung giảm khoảng một phần mười, còn AP vật dưới 12 px giảm khoảng một phần ba; mục 2.5 giải thích bằng lượng tử hoá kích hoạt theo cả tensor: vài giá trị lớn của nền làm thang rộng ra, tín hiệu yếu của vật nhỏ chỉ còn vài mức. Mục 4.7 và 6.1: ngưỡng ByteTrack chọn cho FP32 có thể bất lợi cho INT8 vì INT8 có thể cho độ tin cậy thấp hơn (họ **không đo** điều này). *Lưu ý:* khoá luận cử nhân, có lỗi phương pháp tự nhận (AMP khác nhau giữa các cấu hình, QAT kém hơn PTQ, chưa đo được tốc độ INT8); chỉ dùng làm bằng chứng phụ, ghi rõ là khoá luận.
+- **Phân tích:** ba nguồn cùng hướng với luận văn: INT8 làm **dời độ tin cậy xuống** trong khi thứ tự giữa các box (AP) gần như giữ, nên ngưỡng chọn cho mô hình số thực cắt mất phát hiện; vật nhỏ, tín hiệu yếu, chịu nặng hơn. Phần **mới** của luận văn là đo đúng chỉ số vận hành (recall ở ngưỡng cố định) theo cỡ người vào mạng, và thấy AP che mất hiện tượng. Hai việc nên làm nếu dùng INT8, đều có tiền lệ ở Ngo và cộng sự: chọn ngưỡng riêng cho INT8 trên tập val, và hiệu chỉnh bằng ảnh có nước đúng độ cao bay (luận văn hiệu chỉnh trên tập không có ảnh nước riêng, đã ghi ở hạn chế).
+- **Không dùng:** một bản arXiv năm 2026 về theo dõi người trên Raspberry Pi (arXiv:2607.16282) cho thấy cách hiệu chỉnh mặc định có thể làm mất một nửa độ chính xác; chưa bình duyệt, dữ liệu thực lấy từ kênh video quân sự, không cần thiết cho luận điểm.
+
 ## Chưa tìm được bằng chứng
 
-- **INT8 làm mất recall người nhỏ ở cùng ngưỡng tin cậy** (luận văn: AP gần như không đổi nhưng recall vận hành dưới 8 px mất một nửa, `rq2_t4.md`): Jacob và cộng sự (2018, CVPR) là nền tảng của lượng tử hoá nguyên, nhưng tóm tắt không nói về vật nhỏ hay độ tin cậy. Chưa có nguồn nói riêng điều này; giữ là phát hiện của luận văn.
 - **Độ cao nhà và cây đo thực tế ở vùng lũ:** vẫn dùng ngưỡng quy định (`flight_band.md`).
 
-## Nguồn (đã đối chiếu Crossref; đọc toàn văn bản arXiv, trừ `wang2021aitod`)
+## Nguồn (đã đối chiếu Crossref; đọc toàn văn, trừ `wang2021aitod`)
 
 | Khoá | Bài | DOI |
 |---|---|---|
@@ -151,3 +160,6 @@ Mỗi mục: vấn đề, luận văn đo được gì (số chép từ `docs/re
 | `yang2019clusdet` | Yang et al., Clustered Object Detection in Aerial Images, ICCV 2019 | 10.1109/ICCV.2019.00840 |
 | `feng2024framot` | Feng et al., Towards Frame Rate Agnostic Multi-object Tracking, IJCV 132(5), 2024 | 10.1007/s11263-023-01943-2 |
 | `cheng2023sodsurvey` | Cheng et al., Towards Large-Scale Small Object Detection: Survey and Benchmarks, TPAMI 2023 | 10.1109/TPAMI.2023.3290594 |
+| `ngo2026drowning` | Ngo et al., UAV-Based Visual Detection and Tracking of Drowning Victims in Maritime Rescue Operations, Drones 10(2):146, 2026 | 10.3390/drones10020146 |
+| `amd_vitisai_quant` | AMD, Vitis AI documentation, Model Quantization | (trang web) |
+| `johannsen2026int8` | Johannsen, Efficient Small-Object Video Detection via Quantization-Aware Training, khoá luận cử nhân, Leiden University, 2026 | (không có DOI) |
