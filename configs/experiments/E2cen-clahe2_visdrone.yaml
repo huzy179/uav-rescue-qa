@@ -1,0 +1,9 @@
+# V3 tăng sáng cả khung (CLAHE kênh L, clip 2, lưới 8) rồi E2c toàn ảnh 1280 trên VisDrone val; ảnh tạo bằng tools/enhance_images.py
+# vào data/processed/enhance/clahe2/visdrone_val (xem docs/results/enhance.md). So với E2cen-none_visdrone (cùng ghi lại JPEG).
+source: data/processed/enhance/clahe2/visdrone_val
+model: runs/train/E2c_s0/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/visdrone/E2cen-clahe2

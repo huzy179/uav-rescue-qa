@@ -1,0 +1,13 @@
+# V3 tăng sáng cả khung (gamma 0,8) rồi E2c cắt ô 640 thu nhỏ về 10 px theo độ cao (cấu hình cuối) trên SeaDronesSee val;
+# ảnh tạo bằng tools/enhance_images.py vào data/processed/enhance/gamma08/sds_val. So với E2cen-none_sds_tiled_px10.
+source: data/processed/enhance/gamma08/sds_val
+model: runs/train/E2c_s0/weights/best.pt
+tile: 640
+overlap: 0.2
+imgsz: 640
+conf: 0.001
+max_det: 1000
+no_images: true
+altitude_csv: data/processed/sds_det/meta_val.csv
+target_person_px: 10
+output: runs/sds_det/E2cen-gamma08_tiled_px10
