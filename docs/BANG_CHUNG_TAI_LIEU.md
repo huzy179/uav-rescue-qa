@@ -1,6 +1,6 @@
 # Bằng chứng từ tài liệu cho các vấn đề luận văn đã đo
 
-Mỗi mục: vấn đề, luận văn đo được gì (số chép từ `docs/results/` và quyển tiếng Anh), tài liệu nói gì, phân tích (khớp hay khác, nói thế nào khi bị hỏi). Nội dung bài báo chỉ lấy từ **tóm tắt** (arXiv) và thông tin xuất bản đã đối chiếu trên Crossref; chưa đọc toàn văn, nên không trích số liệu trong bài ngoài số ghi ngay trong tóm tắt. Khoá BibTeX ở `docs/thesis/references.bib`; quyển dùng các nguồn này ở mục 7.7.
+Mỗi mục: vấn đề, luận văn đo được gì (số chép từ `docs/results/` và quyển tiếng Anh), tài liệu nói gì, phân tích (khớp hay khác, nói thế nào khi bị hỏi). Nội dung bài báo lấy từ **tóm tắt** (arXiv) và thông tin xuất bản đã đối chiếu trên Crossref; riêng **SNIP và FraMOT đã đọc toàn văn** (mục 2 và 7, có ghi số mục, bảng của bài). Các bài còn lại chưa đọc toàn văn, nên không trích số liệu trong bài ngoài số ghi ngay trong tóm tắt. Khoá BibTeX ở `docs/thesis/references.bib`; quyển dùng các nguồn này ở mục 7.7.
 
 ## 1. IoU quá khắt khe với người vài pixel
 
@@ -13,6 +13,17 @@ Mỗi mục: vấn đề, luận văn đo được gì (số chép từ `docs/re
 - **Luận văn đo:** cắt ô, mô hình chính tốt ở 6–45 px vào mạng, không nhận dưới 4 px và từ 181 px; mô hình gốc ngược lại, tốt ở 45–256 px. Ghép ở T = 45 px nâng AP50 của mô hình chính trên tập lũ từ 0,1482 lên 0,1681 (có ý nghĩa), vẫn dưới mô hình gốc 0,2688 (`size_threshold.md`, `size_ensemble.md`).
 - **Tài liệu:** Singh và Davis (2018, CVPR, `singh2018snip`) cho thấy CNN "không bền với thay đổi cỡ", đề xuất huấn luyện và chạy ở **cùng dải cỡ**, và SNIP chỉ lan truyền ngược gradient của vật có cỡ hợp với từng mức phân giải. Yu và cộng sự (2020, TinyPerson, `yu2020scalematch`, đã có) cùng kết luận về lệch cỡ giữa dữ liệu.
 - **Phân tích:** đây là chỗ dựa mạnh nhất cho đóng góp 2. Ý "mỗi mô hình một dải cỡ, đưa người về đúng dải" chính là tinh thần SNIP, nhưng làm ở mức hệ thống (thu nhỏ theo độ cao, ghép hai mô hình đã huấn luyện sẵn) chứ không đổi cách huấn luyện. Nên nói rõ là kế thừa ý tưởng SNIP, phần mới là đo dải cỡ có kiểm soát theo px vào mạng và dùng độ cao bay để chọn cỡ.
+
+
+**Đọc toàn văn SNIP (Singh & Davis, CVPR 2018, arXiv:1711.08189v2):**
+
+- *Mục 3 (phân loại ImageNet ở nhiều độ phân giải):* ảnh thu nhỏ rồi phóng lại 224 px cho mạng huấn luyện ở 224 px: chênh độ phân giải giữa huấn luyện và chạy càng lớn thì độ chính xác càng giảm (Hình 4a). Mạng chuyên cho ảnh nhỏ (đổi stride, CNN-S) tốt hơn mạng gốc, nhưng **tinh chỉnh mạng đã huấn luyện ở độ phân giải cao trên ảnh nhỏ phóng to (CNN-B-FT) còn tốt hơn mạng chuyên**. Ý nghĩa cho luận văn: thay kiến trúc cho vật nhỏ (đầu P2) không chắc hơn việc tinh chỉnh mô hình có sẵn bằng dữ liệu đúng cỡ; khớp với kết quả đầu P2 không khác mô hình chính trên tập lũ, còn dữ liệu là yếu tố lớn nhất.
+- *Mục 5 ("Data Variation or Correct Scale?", Bảng 1, vật < 32 px trên COCO):* (i) huấn luyện ở độ phân giải lớn hơn chỉ lợi chút ít vì **vật vừa và lớn bị phóng "quá to để phân loại đúng"**; (ii) bộ phát hiện chỉ học vật nhỏ (bỏ vật > 80 px, khoảng 30% số vật) **kém hẳn**, vì mất đa dạng về dáng và hình thức; (iii) huấn luyện đa tỉ lệ (MST) cũng bị vật quá nhỏ và quá lớn kéo xuống. Kết luận của bài: phải huấn luyện với vật **ở cỡ phù hợp** mà vẫn giữ nhiều đa dạng nhất có thể.
+  - Khớp với luận văn ở cả hai chiều: người quá to vào mạng làm mô hình chính hỏng (từ 181 px không nhận ai, từ 362 px tách người thành nhiều box), và tinh chỉnh trên dữ liệu gần như toàn người nhỏ (VisDrone) làm mất khả năng với người to.
+- *Mục 6.1 và 7.1 (cách SNIP chạy):* mỗi độ phân giải có một **dải cỡ hợp lệ** (trên ảnh gốc: [0, 80] px ở 1400×2000, [40, 160] ở 800×1200, [120, ∞) ở 480×800, chồng nhau 40 px). Khi suy luận, **chỉ giữ box nằm trong dải của từng độ phân giải, đổi về toạ độ gốc rồi gộp bằng soft-NMS**; dải suy luận chọn trên tập minival.
+  - Đây là tiền lệ gần nhất của **ghép hai mô hình theo cỡ** (giữ box của mô hình chính dưới T, của mô hình gốc từ T, gộp bỏ trùng; T chọn trên SeaDronesSee val, không chọn trên tập lũ). Khác biệt: SNIP dùng **một** mô hình trên **nhiều tỉ lệ ảnh** và phải huấn luyện lại; luận văn dùng **hai** mô hình có sẵn trên **một** tỉ lệ, không huấn luyện lại, và còn dùng **độ cao bay** để đưa người vào dải (thu nhỏ theo độ cao) thay cho chạy cả kim tự tháp ảnh. Vì vậy nên trình bày ghép hai mô hình là **áp dụng ý của SNIP ở mức suy luận**, không phải ý mới.
+- *Mục 6.2:* SNIP chỉ cắt các mảnh 1000×1000 phủ vật nhỏ, "không tính toán ở nơi không có vật nhỏ"; *mục 8 (kết luận)* nêu hướng bỏ tính toán ở phần lớn ảnh độ phân giải cao. Cùng ý với cắt ô có chọn lọc (mục 6 dưới đây).
+- *Giới hạn khi so sánh:* SNIP đo trên COCO (ảnh thường, vật < 32 px là "nhỏ"), bộ phát hiện hai giai đoạn (R-FCN, Faster R-CNN); không có ảnh hàng không, không có người vài pixel. Không chép số mAP của bài vào quyển vì khác tập dữ liệu và chỉ số.
 
 ## 3. Tinh chỉnh tăng recall người nhỏ nhưng mất người to
 
@@ -43,6 +54,19 @@ Mỗi mục: vấn đề, luận văn đo được gì (số chép từ `docs/re
 - **Luận văn đo:** ở 2 khung/giây, IoU trung vị giữa box của cùng một người ở hai khung xử lý liền nhau là 0,46, 0,53 và 0,05 trên ba đoạn, so với 0,93, 0,94 và 0,84 ở 30 khung/giây. ByteTrack tạo vết mới gần như mỗi khung (v21: 314 lần khớp, 299 mã khác nhau) và chỉ cảnh báo 2 trong 19 người, nhóm theo mặt đất được 12 (`sds_mot_confirm.md`).
 - **Tài liệu:** Feng và cộng sự (2024, IJCV, `feng2024framot`) thấy độ chính xác của **mọi** bộ theo vết tiên tiến "giảm mạnh khi tần số khung đầu vào thay đổi", và lập bài toán theo vết không phụ thuộc tần số khung. Wang và cộng sự (2025, `wang2025middtd`, đã có) dùng toạ độ thế giới ở 30 khung/giây.
 - **Phân tích:** khớp và củng cố đóng góp 3: luận văn không phát hiện ra hiện tượng này lần đầu, nhưng đo nó ở đúng chế độ của thiết bị biên trên UAV (2 khung/giây, có telemetry) và cho thấy toạ độ mặt đất tránh được vấn đề mà không cần huấn luyện lại bộ theo vết. Feng và cộng sự giải bằng học (mô-đun liên kết biết tần số khung); luận văn giải bằng hình học.
+
+
+**Đọc toàn văn FraMOT (Feng và cộng sự, IJCV 2024, arXiv:2209.11404):**
+
+- *Cách đo (mục 5.1):* lấy MOT17 và MOT20 (camera cố định hoặc cầm tay, người đi bộ), lấy mẫu lại từ 25 khung/giây xuống 12,5; 6,25; 3,125; 1,5625; 1; 0,722 và 0,5 khung/giây. Mức 2 khung/giây của luận văn nằm giữa hai mức 3,125 và 1,5625 của bài.
+- *ByteTrack (Hình 1, Hình 6, mục 5.3):* mạnh nhất ở tần số khung bình thường nhưng **tụt mạnh khi tần số thấp "do chuyển động kém tin cậy"**. Phụ lục A: ở tần số thấp, box của cùng một người ở hai khung liền nhau **không còn chồng lên nhau nhiều**, trong khi ở tần số bình thường khoảng cách lớn như vậy thường nghĩa là hai người khác nhau. Hình 9: số ứng viên phải so khi ghép tăng mạnh theo hệ số lấy mẫu, nhất là ở cảnh đông (MOT20).
+  - Khớp trực tiếp với đo của luận văn: ở 2 khung/giây, IoU trung vị giữa box cùng một người ở hai khung xử lý là 0,46, 0,53 và 0,05 (so với 0,93, 0,94, 0,84 ở 30 khung/giây), và ByteTrack tạo mã mới gần như mỗi khung (v21, ngưỡng 0,1: 314 lần ghép, 299 ID khác nhau; `sds_mot_confirm.md`). Cả cảnh đông v21 cũng là nơi ByteTrack kém nhất, giống nhận xét về MOT20.
+- *Mục 5.4.3:* bài thử thêm trường hợp **mất khung ngẫu nhiên do mạng không ổn định** (khoảng cách trung bình 628 ms). Gần với thiết bị biên bỏ khung khi quá tải (luận văn đo ở mô phỏng thiết bị).
+- *Mục 2.1 (bối cảnh công nghiệp):* nhiều ứng dụng chủ động chạy tần số khung thấp để đổi lấy thông lượng. Đây là đúng tình huống của UAV có máy tính yếu; luận văn có thể dẫn để biện minh vì sao 2 khung/giây là chế độ thực tế chứ không phải cấu hình kém.
+- *Cách giải khác nhau:* FraMOT **học** một mô-đun liên kết biết tần số khung (FAAM), dựa nhiều hơn vào **đặc trưng hình thức** khi tần số thấp (mục 1: ở tần số thấp hình thức quan trọng hơn chuyển động), và huấn luyện theo chu kỳ (PTS). Luận văn **không học**: chiếu box xuống mặt đất bằng telemetry rồi nhóm theo vị trí, nên chuyển động của UAV không còn làm lệch liên kết.
+  - Điểm mạnh của cách luận văn: không cần dữ liệu theo vết để huấn luyện, chạy với người vài pixel. Còn việc đặc trưng hình thức của người vài pixel quá nghèo để nhận lại người là **suy luận của luận văn, bài không đo**.
+  - Điểm yếu: phụ thuộc chất lượng GPS và telemetry (một người bị tách thành nhiều cụm khi GPS trôi, mục 7.3.2 của quyển).
+- *Giới hạn khi so sánh:* bài dùng người đi bộ cỡ lớn, camera mặt đất, độ đo HOTA/MOTA; luận văn dùng UAV, người nhỏ, và đo số người được cảnh báo. Không chép số HOTA/MOTA của bài vào quyển.
 
 ## 8. Cái khó nằm ở cỡ nhỏ, không riêng gì người
 
