@@ -133,7 +133,7 @@ Số ô mỗi khung tăng theo độ cao (30 m: 2 ô, 50 m: 6, 100 m: 24) vì ba
 - Thời gian đo trên một đoạn video 4K, 100 khung, một lần chạy mỗi biến thể; INT8 hiệu chỉnh trên một tập nhỏ không gồm ảnh nước.
 - Độ chính xác của SeaDronesSee val có 1.055 người và gần như không có người dưới 16 px, nên câu hỏi "INT8 mất gì ở người nhỏ" chỉ trả lời được trên VisDrone. Chưa chạy trên tập ảnh lũ (chờ khoá).
 - Phần thiết bị yếu là mô phỏng: hồ sơ Jetson nhân một tỉ lệ công bố cho YOLO26n, dùng chung cho cả phần chạy trên CPU (thu nhỏ khung), điều chưa kiểm chứng; detector giả có recall độc lập giữa các khung.
-- Recall vận hành của INT8 tính ở cùng ngưỡng 0,25 như các biến thể khác; chưa thử ngưỡng riêng cho INT8.
+- Recall vận hành của INT8 tính ở cùng ngưỡng 0,25 như các biến thể khác. Ngưỡng riêng cho INT8 đã thử sau ở `int8_conf.md`: ngưỡng 0,15 chọn trên SeaDronesSee val đưa hiệu recall dưới 8 px trên VisDrone test-dev (toàn ảnh) từ −0,109 về −0,033, precision không khác có ý nghĩa.
 
 ## Tái lập
 
