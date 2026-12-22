@@ -5,7 +5,7 @@ Mục tiêu: trong khoảng 6 phút, hội đồng thấy ba điều:
 - hệ thống chạy trọn từ UAV tới đội cứu hộ;
 - mọi thứ trên màn hình đều kiểm chứng được.
 
-Lệnh và cấu hình: README (mục Demo bảo vệ), TECHNICAL mục 14. Lời nói cả buổi (slide và demo): `docs/THUYET_TRINH.md` tiếng Việt, cũng nằm trong ghi chú người nói của `runs/slides/FloodEye_defence.pptx`; bản tiếng Anh dự phòng `docs/THUYET_TRINH_EN.md`.6.
+Lệnh và cấu hình: README (mục Demo bảo vệ), TECHNICAL mục 14. Lời nói cả buổi (slide và demo): `docs/THUYET_TRINH.md` tiếng Việt, cũng nằm trong ghi chú người nói của `runs/slides/FloodEye_defence.pptx`; bản tiếng Anh dự phòng `docs/THUYET_TRINH_EN.md` (chưa cập nhật theo bộ 21 slide).
 
 ## Nguyên tắc
 
@@ -84,7 +84,7 @@ Phím: → tiếp, ← lùi (theo mạch dưới đây), 0–9 nhảy thẳng t�
 | 10. Thước pixel (12/12) | 0:50 | Phím cách: người SeaDronesSee thu nhỏ dần 64 → 4 px, gần 2 giây mỗi mức; phím cách lần nữa để dừng; ↑ ↓ đổi mức, R từ đầu | Cùng một người, chọn theo nhãn (cạnh ngắn gần 64 px nhất), thu nhỏ cả khung như bay cao dần, mô hình chạy thật ở từng mức (tính sẵn bằng `./run.sh lam-thuoc-px`). Mô hình gốc mất người này từ 16 px, mô hình chính vẫn thấy tới 4 px: **chỉ là một người**, nên chỉ vào đường cong bên phải (recall đo trên nhiều người: 4–6 px chỉ khoảng một phần tư trên SeaDronesSee, ảnh lũ còn ít hơn). Kết: dưới 8 px vào mạng thì không dùng được (`flood_by_video.md`). Góc phải ghi hệ số thu nhỏ khung (từ 12/12 không ghi độ cao tương đương: khung này chụp bằng camera nghiêng nên quy đổi chỉ gần đúng, và độ cao ở mức 4 px vượt xa độ cao bay thực tế) |
 | 6. Cắt sóng | 1:15 | Phím cách cắt sóng khi bản đồ đã có vài điểm, để kẹt vài cảnh báo, phím cách nối lại | Không cảnh báo nào mất. Điểm vàng trên bản đồ là gửi bù. 37 cảnh báo không phải 37 người: 12 người, 13 nhầm, 12 lặp. Đường truyền là công tắc giả, hàng đợi là mã thật trên drone |
 | 5. Chỉ huy cứu hộ | 0:50 | Phím cách, mời một thầy cô khác bấm vào ảnh cần cử thuyền, 20 giây. Phím cách để chốt sớm | 12 cảnh báo đầu theo thời gian (không chọn): 7 người, 1 báo lại, 4 báo nhầm. Đây là lý do mỗi cảnh báo kèm ảnh cắt. Luận văn không đo người loại đúng được bao nhiêu |
-| 7. Giới hạn (ngoài mạch từ 12/12, phím 7) | 0:30 | Đọc từng dòng | Slide 18 đã nói giới hạn; chỉ mở khi còn giờ |
+| 7. Giới hạn (ngoài mạch từ 12/12, phím 7) | 0:30 | Đọc từng dòng | Slide 19 đã nói giới hạn; chỉ mở khi còn giờ |
 | 8. Còn người này? | 0:30 | Để chạy 12 giây, im lặng ở câu cuối | Mô hình gốc bỏ sót người mở màn, sau tinh chỉnh thấy. Nhưng 42 người trong ảnh vẫn chưa được thấy: đó là việc tiếp theo |
 | *Ngoài mạch, mở bằng phím số khi được hỏi* | | | |
 | 2. So mô hình | 0:30, bỏ được | Kéo thanh; đổi sang khung bỏ sót nhiều nhất | Khung bình thường hai mô hình gần ngang (6 và 5 trên 21) |
@@ -173,6 +173,8 @@ Bản 4/11 (hồ sơ chưa hiệu chỉnh, không có thời gian thu nhỏ khun
 - Không nói đoạn SDS v21 là tập test lũ: nó thuộc tập val của SeaDronesSee.
 - Không trình bày chuyến quét Hồ Tây như số liệu: ảnh tổng hợp, telemetry mô phỏng, phát hiện giả; toạ độ đặt trên Hồ Tây chỉ để bản đồ nền là mặt nước.
 - Không nói ảnh tập lũ được chọn vì đẹp: nói quy tắc chọn.
+- Không nói tăng cường lúc suy luận (TTA) đang chạy trên UAV hay ở trạm mặt đất: chỉ đo ngoài pipeline (`tools/run_tta.py`), đề xuất cho trạm, chưa cài. Thời gian 89,47 so với 15,86 ms là máy phát triển, chỉ so tương đối.
+- Không nói tăng sáng hay gộp nhiều khung "không có tác dụng" chung chung: nói đúng phạm vi đã đo (tăng sáng cả khung bằng CLAHE và gamma; gộp 2 khung quá khứ ở 10 khung/giây trên SeaDronesSee-MOT, sơ bộ, hầu như không có người dưới 16 px).
 - Không nói vị trí trên bản đồ khi chạy video lũ là nơi quay: telemetry giả lập, drone đặt ở một điểm cố định; cũng không lấy số cảnh báo của lần chạy đó làm kết quả (số chính ở `flood.md`).
 
 ## Trả lời câu hỏi "nếu… thì sao" ngay tại chỗ
@@ -194,6 +196,9 @@ Nói rõ đây là mô phỏng, một seed, phát hiện giả theo recall đo �
 | Ba câu hỏi nghiên cứu có ít không? | Ba câu là mức thường gặp ở luận văn thạc sĩ; mỗi câu chia thành các câu hỏi con đo được, nối bằng luận điểm dữ liệu bay giúp cả ba khâu | TONG_QUAN 1.3 |
 | Tập test lũ 188 khung có đủ không? | 509 người, khoảng tin cậy bootstrap theo 9 nguồn nên rộng; một nguồn chiếm 241 người; đã ghi là giới hạn | `flood.md`, `flood_truoc_khoa.md` |
 | Sao mô hình tinh chỉnh lại kém mô hình gốc trên ảnh lũ? | Chỉ kém về AP50: tinh chỉnh tăng recall người dưới 16 px có ý nghĩa nhưng precision giảm (0,287 so với 0,615), báo nhầm dồn ở video 480p và đám đông; mô hình gốc mạnh hơn rõ với người to. Trên SeaDronesSee cũng vậy. Hướng sửa: ngưỡng hoặc mẫu âm cho cảnh lũ, chọn trên tập lũ khác | `flood.md`, CAI_TIEN 1.0 |
+| Cô góp ý tăng sáng vùng không phát hiện được: đã thử chưa? | Đã thử, kết quả âm (slide 13). CLAHE càng mạnh càng mất người nhỏ: recall dưới 8 px trên VisDrone val giảm 0,028, 0,061, 0,085 ở ba mức; gamma 0,8 không đổi gì có ý nghĩa trên tập lũ ở IoU 0,5. Trên ảnh lũ người ở vùng tối không bị sót nhiều hơn (0,237 so với 0,213). Hướng tiếp: tăng cường độ sáng lúc huấn luyện hoặc mô-đun học cùng bộ phát hiện | `enhance.md`, CAI_TIEN 1.3 |
+| Giảm tốc video, xử lý dày và gộp nhiều khung? | Đã thử ở 10 khung/giây trên 23 chuỗi SeaDronesSee-MOT, gộp 2 khung quá khứ (slide 13). AP50 +0,026 không có ý nghĩa; ở cùng precision recall −0,030. Người bị sót thường bị sót liên tục: chỉ 0,162 số lần sót đã được thấy ở khung trước. Sơ bộ, hầu như không có người dưới 16 px | `temporal_fusion.md`, CAI_TIEN 1.7 |
+| Kỹ thuật nào khác giúp người nhỏ? | Tăng cường lúc suy luận (lật + thêm lượt 1600 px): AP50 dưới 8 px trên VisDrone val +0,040; tập lũ 0,148 → 0,177, có ý nghĩa. Nhưng ở cùng precision recall tập lũ chỉ +0,026, không có ý nghĩa, và chậm (89,47 so với 15,86 ms/ảnh, máy phát triển). Không bật trên UAV; đề xuất cho trạm, chưa cài | `tta.md`, CAI_TIEN 1.2 |
 | Một khung không có nhãn thì sao không sửa? | Tập đã khoá trước khi chạy mô hình; sửa sau khi xem kết quả là chỉnh dữ liệu theo mô hình. Giữ số tập khoá làm số chính, báo thêm số bỏ khung đó; kết luận không đổi | `flood.md` |
 | Ảnh lũ trong demo có phải chọn khung đẹp? | Không: ba quy tắc ghi trước khi khoá (mục "Quy tắc chọn khung"), có một khung mô hình làm sai | Tài liệu này |
 | Telemetry trong demo là thật hay giả? | Thật (metadata drone SeaDronesSee); video lũ YouTube không có telemetry, nên thu nhỏ theo độ cao chỉ đánh giá trên SDS | ROADMAP #13 |

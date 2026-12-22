@@ -1,10 +1,10 @@
 # Lời thuyết trình bảo vệ (tiếng Việt)
 
-Dùng cùng `runs/slides/FloodEye_defence.pptx` (20 slide chính và 10 slide dự phòng sau slide cảm ơn, chữ trên slide tiếng Anh) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 20 phút: slide khoảng 14 phút 20 giây, demo khoảng 6 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của slide đó (sửa ở đây rồi dựng lại slide). Chỉ dẫn thao tác trong ngoặc vuông. Bản tiếng Anh cùng nội dung: `THUYET_TRINH_EN.md`.
+Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 10 slide dự phòng sau slide cảm ơn, chữ trên slide tiếng Anh) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của slide đó (sửa ở đây rồi dựng lại slide). Chỉ dẫn thao tác trong ngoặc vuông. Bản tiếng Anh cùng nội dung: `THUYET_TRINH_EN.md`.
 
 Số chép từ quyển (`docs/thesis/`, chương 7, 8) và `docs/DEMO_BAO_VE.md`, không thêm số mới; ở đây dùng dấu phẩy thập phân như tài liệu tiếng Việt, trên slide là dấu chấm. Thuật ngữ theo `THUAT_NGU.md`; tên tiếng Anh trong ngoặc là chữ hội đồng đang thấy trên slide. Ba điều không nói: thiết bị biên "theo kịp" hay "thời gian thực"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
 
-Thiếu giờ: bỏ slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 21–30 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
+Thiếu giờ: bỏ slide 13 (nói một câu: "tăng sáng và gộp khung không giúp; tăng cường lúc suy luận giúp nhưng quá chậm cho UAV"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–31 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
 
 ## Slide 1
 
@@ -85,9 +85,16 @@ Còn vì sao bỏ sót: phần lớn người bị bỏ sót nhỏ hơn 16 pixel
 
 [0:50] Từ ngưỡng đó em ra quy tắc bay, bằng đúng công thức camera của pipeline, với người rộng 0,5 mét.
 Muốn người đạt ít nhất 8 pixel khi vào mạng: nếu chạy toàn ảnh ở 1280 thì camera 4K, 1080p hay 720p đều chỉ bay được tới 52,8 mét. Camera tốt bị bỏ phí. Cắt ô giữ nguyên độ phân giải thì camera 4K bay được tới 158,4 mét.
-Nhưng cắt ô tốn thêm tính toán, và câu hỏi 2 ngay sau đây cho thấy tốc độ là giới hạn. Đó là lý do pipeline thu nhỏ theo độ cao bay: giữ người trong dải mạng thấy tốt, không tốn ô cho người đã đủ to. Quy tắc này chưa kiểm bằng chuyến bay thật.
+Nhưng cắt ô tốn thêm tính toán, và câu hỏi 2 sẽ cho thấy tốc độ là giới hạn. Đó là lý do pipeline thu nhỏ theo độ cao bay: giữ người trong dải mạng thấy tốt, không tốn ô cho người đã đủ to. Quy tắc này chưa kiểm bằng chuyến bay thật.
 
 ## Slide 13
+
+[0:45] Trước khi sang tốc độ, em xin nói ba cách khác em đã thử để thấy thêm người nhỏ. Mỗi cách đều chọn biến thể trên tập val của VisDrone và SeaDronesSee, rồi chạy tập lũ đúng một lần.
+Thứ nhất, tăng sáng cả khung, theo góp ý tăng sáng vùng không phát hiện được. CLAHE càng mạnh càng hại: recall người dưới 8 pixel trên VisDrone val giảm tới 0,085. Gamma 0,8 không đổi gì có ý nghĩa trên tập lũ. Và trên ảnh lũ, người ở vùng tối không bị sót nhiều hơn: 0,237 so với 0,213. Nên em không dùng.
+Thứ hai, gộp kết quả của vài khung liền trước, chạy ở 10 khung mỗi giây trên SeaDronesSee-MOT. Không giúp, vì người bị sót thường bị sót liên tục: chỉ 0,162 số lần bỏ sót là người đó đã được thấy ở khung xử lý trước. Đây là kết quả sơ bộ, và các chuỗi này hầu như không có người dưới 16 pixel.
+Thứ ba, tăng cường lúc suy luận: lật ngang và chạy thêm một lượt ở 1600 pixel rồi gộp box. Cách này có giúp: AP50 của mô hình chính trên tập lũ tăng từ 0,148 lên 0,177, có ý nghĩa. Nhưng mỗi khung phải chạy bốn lần, 89,47 so với 15,86 mili giây trên máy phát triển, và ở cùng precision thì recall trên tập lũ chỉ tăng 0,026, không có ý nghĩa. Trên UAV đã không cấu hình nào đạt 8 khung mỗi giây, nên em đề xuất dùng nó ở trạm mặt đất, nhìn lại những khung đã có cảnh báo; phần này chưa làm.
+
+## Slide 14
 
 [1:00] Câu hỏi 2: tốc độ.
 Em không có Jetson, nên tốc độ được đo trên GPU T4 của Kaggle và chỉ dùng để so sánh tương đối.
@@ -95,41 +102,41 @@ TensorRT FP16 nhanh hơn PyTorch từ 1,833 đến 3,028 lần, gần như khôn
 Cấu hình được chọn là FP16 kèm thu nhỏ theo độ cao bay: 11,58 khung mỗi giây ở p95, recall vận hành 0,580, cao nhất trên biên Pareto.
 Với Jetson, em chỉ có ước lượng từ mô phỏng thời gian: khoảng 4 khung mỗi giây ở độ cao 30 đến 50 mét, thấp hơn mức 8 khung mỗi giây cần khi bay thấp. Vì vậy em không khẳng định thiết bị biên theo kịp.
 
-## Slide 14
+## Slide 15
 
 [1:00] Câu hỏi 3: xác nhận, trên một chuỗi video thật có telemetry.
 Ở 2 khung mỗi giây, xác nhận theo toạ độ mặt đất cảnh báo được 12 trên 19 người; ByteTrack chỉ được 2.
 Nhưng em muốn nói rõ đánh đổi. Ở 10 khung mỗi giây, ByteTrack bắt kịp, 12 so với 13 trên 26 người, và chỉ có 2 cảnh báo nhầm trên 39, trong khi gom theo mặt đất có 44 nhầm trên 78.
 Như vậy lợi thế của cách gom theo mặt đất chỉ có khi xử lý ít khung. Cái giá của nó là cảnh báo lặp và cảnh báo nhầm; trạm mặt đất giảm bớt bằng cách gộp cảnh báo thành sự cố.
 
-## Slide 15
+## Slide 16
 
 [0:45] Khi mất sóng thì sao?
 Mọi cảnh báo được ghi vào hàng đợi gửi trên đĩa trước, rồi gửi lại với thời gian chờ tăng gấp đôi sau mỗi lần lỗi. Em thêm thăm dò đường truyền: khi còn cảnh báo chờ và đã 2 giây không gửi được gì, UAV thử gói cũ nhất; nếu gói đó qua được thì gửi ngay cả hàng đợi.
 Trong mô phỏng, có thăm dò thì không mất cảnh báo nào, ở mọi kịch bản mất gói và mất sóng. Độ trễ lớn nhất cũng giảm mạnh, ví dụ từ 41,167 xuống 8,333 giây khi mất một nửa số gói.
 Độ trễ còn lại chính là thời gian mất sóng. Thầy cô sẽ thấy điều này trực tiếp trong demo.
 
-## Slide 16
+## Slide 17
 
 [0:40] Ở trạm mặt đất, cảnh báo của cùng một người được gộp thành sự cố: cảnh báo mới trong vòng 5 mét và 300 giây thì nhập vào sự cố gần nhất. Không cảnh báo nào bị bỏ, nên gộp sai chỉ làm bản đồ kém gọn chứ không làm mất người.
 Mỗi sự cố có điểm ưu tiên là tổng các phần có giải thích [chỉ cột bên phải]: người điều phối xem ảnh cắt và gắn thẻ dưới nước thì cộng 3, trên mái cộng 0,5; cộng độ tin cậy cao nhất; cộng 0,5 cho mỗi drone thêm cùng thấy; cộng 0,5 cho mỗi sự cố mở khác trong 30 mét, tối đa 4; và chờ càng lâu càng được cộng, tối đa 2 điểm sau 600 giây.
 Trọng số cố định, không học, vì không có dữ liệu cứu hộ thật để học; đổi lại, người điều phối thấy được vì sao sự cố này đứng trên sự cố kia. Quanh mỗi sự cố là vùng tìm 95%; đội cứu hộ nhận khoảng cách, hướng, thứ tự nên đi và file GPX cho máy định vị cầm tay.
 
-## Slide 17
+## Slide 18
 
 [0:30] Em đã đối chiếu 23 yêu cầu ở chương 3 với bằng chứng.
 17 yêu cầu đạt. 3 chức năng cho người điều phối đã có nhưng chưa thử với lực lượng cứu hộ. 2 yêu cầu đạt một phần: chạy được trên Jetson, và độ chính xác với người nhỏ nhất. Còn 1 yêu cầu, tốc độ trên thiết bị biên, chưa kiểm chứng được vì không có Jetson.
 
-## Slide 18
+## Slide 19
 
 [0:50] Tóm lại các đóng góp: một tập test lũ đã khoá, đánh giá theo cỡ người; thu nhỏ theo độ cao bay trong pipeline thiết bị biên, đo cùng lúc độ chính xác và khối lượng tính; và phép đo so sánh xác nhận theo toạ độ mặt đất với theo dõi trên ảnh khi xử lý ít khung. Kèm theo là một hệ thống trọn vẹn từ video tới bản đồ, cùng các bộ mô phỏng.
 Các giới hạn là có thật: tập lũ nhỏ và một người gán nhãn, chưa bay thật và chưa có Jetson, và phần lớn câu hỏi 3 dựa trên mô phỏng.
-Hướng tiếp theo: đo trên Jetson thật, mở rộng tập lũ có telemetry, và giảm báo nhầm trên ảnh lũ.
+Hướng tiếp theo: đo trên Jetson thật, mở rộng tập lũ có telemetry, giảm báo nhầm trên ảnh lũ, và cho trạm mặt đất nhìn lại khung có cảnh báo bằng tăng cường lúc suy luận.
 Bây giờ em xin demo hệ thống.
 
-## Slide 19
+## Slide 20
 
-[Chuyển sang màn trình chiếu `http://127.0.0.1:8600`, phím F toàn màn hình. Mạch: màn 0, 1, 9, 10, 6, 5, 8 (màn 7 Giới hạn mở bằng phím 7 nếu còn giờ, vì slide 18 đã nói giới hạn); phím → sang màn tiếp, phím cách là hành động chính. Thao tác chi tiết ở `docs/DEMO_BAO_VE.md`.]
+[Chuyển sang màn trình chiếu `http://127.0.0.1:8600`, phím F toàn màn hình. Mạch: màn 0, 1, 9, 10, 6, 5, 8 (màn 7 Giới hạn mở bằng phím 7 nếu còn giờ, vì slide 19 đã nói giới hạn); phím → sang màn tiếp, phím cách là hành động chính. Thao tác chi tiết ở `docs/DEMO_BAO_VE.md`.]
 
 [Màn 0, khoảng 0:35. Im vài giây, rồi phím cách.] Đây là một người. Chỉ 7,9 nhân 14,1 pixel trên ảnh UAV. Người này có diện tích nhãn trung vị trong khung, em không chọn tay. [Phím cách: máy quay lùi ra.]
 
@@ -147,50 +154,50 @@ Bây giờ em xin demo hệ thống.
 
 [Màn 8, khoảng 0:30. Để chạy 12 giây, im lặng ở câu cuối.] Mô hình gốc bỏ sót người mà ta thấy lúc mở đầu; sau tinh chỉnh thì mô hình thấy. Nhưng 42 người trong ảnh này vẫn chưa được thấy. Đó là việc tiếp theo.
 
-[Quay về PowerPoint, sang slide 20.]
+[Quay về PowerPoint, sang slide 21.]
 
-## Slide 20
+## Slide 21
 
 [0:20] Em xin cảm ơn thầy cô. Tóm lại mỗi câu hỏi một ý: dữ liệu huấn luyện quan trọng nhất, tinh chỉnh giúp thấy người nhỏ nhưng báo nhầm nhiều hơn trên cảnh lũ; FP16 kèm thu nhỏ theo độ cao bay là cấu hình tốt nhất, còn tốc độ trên Jetson mới là ước lượng; và khi xử lý ít khung, xác nhận theo toạ độ mặt đất thấy được nhiều người hơn, còn hàng đợi gửi kèm thăm dò đường truyền không làm mất cảnh báo nào. Em xin lắng nghe câu hỏi của hội đồng.
 [Để slide này trong lúc hỏi đáp; câu hỏi dễ gặp ở `docs/DEMO_BAO_VE.md`.]
 
-## Slide 21
+## Slide 22
 
 [Dự phòng. Mở khi được hỏi số cụ thể trên tập lũ.] Đọc hai dòng mô hình gốc và mô hình chính. Nhấn mạnh: khoảng tin cậy rộng vì chỉ có 9 nguồn; tinh chỉnh tăng recall ở nhóm dưới 16 pixel, còn AP50 thì mô hình gốc cao nhất ở mọi cách tính.
 
-## Slide 22
+## Slide 23
 
 [Dự phòng. Mở khi được hỏi video nào bắt được người.] Mô hình chính thấy nhiều nhất ở video Huế, 0,471; cắt ô lên 0,588. Thấp nhất ở Washington, 0,094: video có người to nhất, và ở đây mô hình gốc thấy nhiều hơn hẳn, 0,321. Video Thái Nguyên 480p có người nhỏ nhất và báo nhầm nhiều nhất, phần lớn do khung đám đông thiếu nhãn. Một video có 241 trên 509 người, và bốn video có từ 5 người trở xuống, nên số từng video chỉ để minh hoạ.
 
-## Slide 23
+## Slide 24
 
 [Dự phòng. Mở khi được hỏi vì sao chọn FP16 mà không chọn INT8.] INT8 nhanh nhất khi chạy toàn ảnh nhưng recall vận hành thấp hơn. Cấu hình được chọn là FP16 thu nhỏ về 10 pixel: 11,58 khung mỗi giây ở p95, recall vận hành 0,580, AP50 0,534, cao nhất trên biên Pareto. Cắt ô ở độ phân giải gốc vừa chậm vừa kém hơn.
 
-## Slide 24
+## Slide 25
 
 [Dự phòng. Mở khi được hỏi thiết bị yếu có dùng được không.] Đây là mô phỏng, cấu hình Jetson là ước lượng, không phải số đo. Ở 30 mét, Orin NX và Orin Nano Super chỉ xử lý được 240 khung trong 60 giây, tỉ lệ bỏ sót 0,067. Ở 100 mét, Nano Super xử lý 160 khung mà vẫn không bỏ sót ai. Tức là thiết bị yếu thiếu đúng lúc bay thấp; chỗ chậm nhất là thu nhỏ khung 4K trên CPU.
 
-## Slide 25
+## Slide 26
 
 [Dự phòng. Mở khi được hỏi chi tiết mất mạng.] Không thăm dò, kịch bản mất một nửa số gói kèm mất sóng từ giây 20 đến 35 có tỉ lệ cảnh báo mất trung bình 0,033; có thăm dò thì 0 ở mọi dòng. Độ trễ trung vị đôi khi tăng nhẹ khi thăm dò, nhưng độ trễ lớn nhất luôn giảm.
 
-## Slide 26
+## Slide 27
 
 [Dự phòng. Mở khi được hỏi cảnh báo thật trông thế nào.] Đây là 12 cảnh báo đầu tiên theo thời gian trên chuỗi v21, không chọn: 7 lần đầu thấy một người, 1 cảnh báo lặp, 4 cảnh báo nhầm, và cả 4 cảnh báo nhầm đều là box nằm trên thuyền.
 
-## Slide 27
+## Slide 28
 
 [Dự phòng. Mở khi được hỏi nên bay cao bao nhiêu.] Trong mô phỏng, mô hình chính không bỏ sót ai từ 80 mét trở lên; bay thấp là điểm yếu, vì người ra khỏi khung nhanh hơn nên được thấy ít lần hơn. Mô hình gốc thì bỏ sót nhiều ở mọi độ cao, nặng nhất khi bay cao (0,967 ở 160 mét), vì người quá nhỏ với nó.
 
-## Slide 28
+## Slide 29
 
 [Dự phòng. Mở khi được hỏi mất ack thì sao.] Mỗi cảnh báo gồm hai gói cùng mã: gói toạ độ gửi trước, ảnh cắt chỉ gửi sau khi toạ độ được ack. Mất sóng thì gói nằm trong hàng đợi trên đĩa. Mất ack thì UAV gửi lại, trạm thấy mã đã có thì bỏ qua, nên mỗi cảnh báo được ghi đúng một lần.
 
-## Slide 29
+## Slide 30
 
 [Dự phòng. Mở khi được hỏi triển khai.] Trên UAV là pipeline Python với YOLO26 và hàng đợi SQLite; ở mặt đất là một máy tính thường chạy trạm bằng FastAPI và SQLite, bản đồ Leaflet đóng gói sẵn nên chạy không cần internet. Hai phía chỉ dùng chung lược đồ bản tin; trạm không cần GPU, không cài PyTorch.
 
-## Slide 30
+## Slide 31
 
 [Dự phòng. Mở khi được hỏi vị trí tính thế nào.] Từ toạ độ pixel, độ cao, góc nhìn của camera và hướng bay, em chiếu xuống mặt nước coi là phẳng. Sai số GPS, độ cao và hướng được lan truyền thành sai số vị trí; vùng tìm 95% có bán kính 2,448 lần sai số 1σ. Giả định: camera nhìn thẳng xuống, mặt nước phẳng, ống kính không méo.
 
@@ -199,7 +206,7 @@ Bây giờ em xin demo hệ thống.
 Trả lời ngắn trước, rồi mở slide dự phòng nếu cần. Bảng câu hỏi gốc và nguồn ở `docs/DEMO_BAO_VE.md` (mục "Câu hỏi dễ gặp").
 
 **Không có Jetson thì sao gọi là thiết bị biên?**
-Em đo trên GPU T4 và chỉ dùng để so thứ hạng giữa các cấu hình. Thời gian trên Jetson là ước lượng từ mô phỏng thời gian, có ghi rõ giả định và đặt ở bảng riêng. Em không khẳng định thiết bị biên theo kịp; đo trên Jetson thật là việc đầu tiên trong hướng phát triển. [Slide 24]
+Em đo trên GPU T4 và chỉ dùng để so thứ hạng giữa các cấu hình. Thời gian trên Jetson là ước lượng từ mô phỏng thời gian, có ghi rõ giả định và đặt ở bảng riêng. Em không khẳng định thiết bị biên theo kịp; đo trên Jetson thật là việc đầu tiên trong hướng phát triển. [Slide 25]
 
 **Người bao nhiêu pixel thì máy thấy ổn định?**
 Tính theo pixel mạng thực sự thấy: dưới 8 pixel thì không dùng được; trên ảnh lũ tốt nhất ở 11 đến 32 pixel, recall 0,319 đến 0,379; trên SeaDronesSee thu nhỏ có kiểm soát, recall từ 0,5 trở lên trong dải 8 đến 45 pixel. Quy tắc "ổn định" là recall điểm từ 0,5 trở lên liền mạch; em đặt sau khi đã thấy đường cong SeaDronesSee, trước khi tính phần tập lũ, và có ghi điều đó. [Slide 11, màn 10]
@@ -225,6 +232,15 @@ Tập đã khoá trước khi chạy mô hình. Sửa nhãn sau khi xem kết qu
 **Ảnh trong demo có phải chọn khung đẹp không?**
 Không. Ba quy tắc chọn khung được ghi trước khi khoá tập: khung nhiều người nhỏ nhất, khung tiêu biểu, và khung mô hình sai nhiều nhất. Có một khung mô hình làm sai rõ.
 
+**Cô góp ý tăng sáng vùng không phát hiện được, em đã thử chưa?**
+Đã thử, kết quả âm. CLAHE ở ba mức và gamma 0,8, 0,6, chọn trên tập val. CLAHE càng mạnh càng mất người nhỏ: recall dưới 8 pixel trên VisDrone val giảm 0,028, 0,061, 0,085. Gamma 0,8 không đổi gì có ý nghĩa trên tập lũ ở IoU 0,5. Trên VisDrone, người ở vùng tối khó hơn thật (0,573 so với 0,693) nhưng không cách tăng sáng nào giúp họ; trên ảnh lũ, vùng tối không phải nơi bị sót nhiều (0,237 so với 0,213). Hướng đúng hơn là tăng cường độ sáng lúc huấn luyện hoặc mô-đun tăng sáng học cùng bộ phát hiện như IA-YOLO, cần huấn luyện lại. [Slide 13]
+
+**Giảm tốc video, xử lý dày hơn và gộp nhiều khung thì sao?**
+Em đã chạy mô hình chính ở 10 khung mỗi giây trên cả 23 chuỗi SeaDronesSee-MOT, gộp box của 2 khung xử lý trước theo khoảng cách tâm, chỉ dùng khung quá khứ để vẫn chạy được thời gian thực. Chọn trên 12 chuỗi train, kiểm trên 11 chuỗi val: AP50 tăng 0,026 không có ý nghĩa, còn ở cùng precision thì recall giảm 0,030. Lý do: người bị sót thường bị sót liên tục, chỉ 0,162 số lần sót là đã được thấy ở khung trước. Sơ bộ, vì các chuỗi này hầu như không có người dưới 16 pixel. Thông tin nhiều khung nên đưa vào trong mạng, cần huấn luyện lại. [Slide 13]
+
+**Còn kỹ thuật nào khác giúp phát hiện người nhỏ?**
+Tăng cường lúc suy luận: lật ngang và thêm một lượt ở 1600 pixel. Trên VisDrone val, AP50 dưới 8 pixel tăng 0,040; trên tập lũ AP50 tăng từ 0,148 lên 0,177, có ý nghĩa, cao hơn ghép hai mô hình nhưng vẫn dưới mô hình gốc. Một phần recall tăng là do thêm box: ở cùng precision recall tập lũ chỉ tăng 0,026, không có ý nghĩa. Và chậm: 89,47 so với 15,86 mili giây mỗi ảnh trên máy phát triển. Nên không bật trên UAV, mà đề xuất cho trạm mặt đất. [Slide 13]
+
 **Vì sao pipeline dùng ngưỡng 0,1 mà chấm điểm ở 0,25?**
 Ngưỡng thấp để giảm bỏ sót; báo nhầm thêm ra được lọc bởi xác nhận nhiều khung, vì báo nhầm hiếm khi lặp lại ở cùng một vị trí mặt đất qua nhiều khung. Ngưỡng 0,25 là ngưỡng chung để so recall vận hành giữa các mô hình. Em đã thử ngưỡng riêng theo cỡ box, không giúp.
 
@@ -232,10 +248,10 @@ Ngưỡng thấp để giảm bỏ sót; báo nhầm thêm ra được lọc b�
 Các khung cùng một video chung cảnh và độ cao, nên lỗi của mô hình trên chúng tương quan. Coi chúng độc lập thì khoảng tin cậy hẹp giả. Vì vậy với SeaDronesSee và tập lũ, em lấy mẫu lại theo video, tức theo nguồn.
 
 **Vì sao không dùng ByteTrack?**
-Ở 2 khung mỗi giây, box của cùng một người ở hai khung liền nhau gần như không chồng nhau, nên ByteTrack tạo track mới gần như mỗi khung. Gom theo vị trí mặt đất thì xác nhận được 12 trên 19 người, ByteTrack 2. Nhưng ở 10 khung mỗi giây ByteTrack lại tốt hơn vì ít báo nhầm, nên lựa chọn phụ thuộc nhịp xử lý. [Slide 14]
+Ở 2 khung mỗi giây, box của cùng một người ở hai khung liền nhau gần như không chồng nhau, nên ByteTrack tạo track mới gần như mỗi khung. Gom theo vị trí mặt đất thì xác nhận được 12 trên 19 người, ByteTrack 2. Nhưng ở 10 khung mỗi giây ByteTrack lại tốt hơn vì ít báo nhầm, nên lựa chọn phụ thuộc nhịp xử lý. [Slide 15]
 
 **Sao có nhiều cảnh báo lặp?**
-GPS của drone trôi làm một người tách thành nhiều cụm trên mặt đất. Trạm gộp các cảnh báo gần nhau thành một sự cố, không bỏ cảnh báo nào. [Slide 16]
+GPS của drone trôi làm một người tách thành nhiều cụm trên mặt đất. Trạm gộp các cảnh báo gần nhau thành một sự cố, không bỏ cảnh báo nào. [Slide 17]
 
 **Kết quả mô phỏng có đáng tin không?**
 Mô phỏng chạy đúng mã thật của pipeline; chỉ thay video và bộ phát hiện. Bộ phát hiện giả lập theo recall đã đo theo cỡ người, cộng báo nhầm ngẫu nhiên. Nhưng em cũng ghi một ví dụ mô phỏng sai: đếm người theo nhóm tốt hơn trong mô phỏng mà kém trên video thật, vì mô phỏng không tách một người thành nhiều cụm khi GPS trôi. Vì vậy em luôn ghi rõ chữ "mô phỏng".
@@ -253,4 +269,4 @@ Mỗi khối là một interface có bản giả, nên test chạy không cần 
 Đây là giới hạn em đã ghi: đường truyền UAV và trạm chưa xác thực, chưa mã hoá; trạm chưa có phân quyền và chưa có thời hạn lưu ảnh cắt người. Ảnh lũ có bản quyền nên chỉ công bố nhãn và nguồn, không phát hành lại ảnh. Mô hình chính kế thừa giới hạn phi thương mại của AFO.
 
 **Nếu có thêm thời gian, em làm gì trước?**
-Đo trên Jetson thật, cả điện năng và nhiệt; mở rộng tập lũ bằng video có telemetry để đánh giá thu nhỏ theo độ cao trên cảnh lũ; và giảm báo nhầm của mô hình đã tinh chỉnh trên ảnh lũ.
+Đo trên Jetson thật, cả điện năng và nhiệt; mở rộng tập lũ bằng video có telemetry để đánh giá thu nhỏ theo độ cao trên cảnh lũ; giảm báo nhầm của mô hình đã tinh chỉnh trên ảnh lũ; và cho trạm mặt đất nhìn lại khung có cảnh báo bằng tăng cường lúc suy luận.
