@@ -5,7 +5,7 @@ Mục tiêu: trong khoảng 6 phút, hội đồng thấy ba điều:
 - hệ thống chạy trọn từ UAV tới đội cứu hộ;
 - mọi thứ trên màn hình đều kiểm chứng được.
 
-Lệnh và cấu hình: README (mục Demo bảo vệ), TECHNICAL mục 14. Lời nói cả buổi (slide và demo): `docs/THUYET_TRINH.md` tiếng Việt, cũng nằm trong ghi chú người nói của `runs/slides/FloodEye_defence.pptx`; bản tiếng Anh dự phòng `docs/THUYET_TRINH_EN.md` (chưa cập nhật theo bộ 21 slide).
+Lệnh và cấu hình: README (mục Demo bảo vệ), TECHNICAL mục 14. Lời nói cả buổi (slide và demo): `docs/THUYET_TRINH.md` tiếng Việt, cũng nằm trong ghi chú người nói của `runs/slides/FloodEye_defence.pptx`; bản tiếng Anh dự phòng `docs/THUYET_TRINH_EN.md` (cùng 31 mục).
 
 ## Nguyên tắc
 
