@@ -25,6 +25,7 @@ Ai làm thị giác máy tính hay UAV cũng hiểu; vẫn giải thích một l
 | precision | precision | Trong các box mô hình báo, tỉ lệ đúng là người |
 | recall | recall | Trong số người thật, tỉ lệ được mô hình tìm thấy |
 | tăng tương phản cục bộ (CLAHE) | contrast-limited adaptive histogram equalisation (CLAHE) | Cân bằng lược đồ độ sáng theo từng ô nhỏ của ảnh, có ngưỡng cắt để không khuếch đại nhiễu quá mức (`enhance.md`) |
+| tăng cường lúc suy luận (TTA) | test-time augmentation (TTA) | Dự đoán thêm trên ảnh đã biến đổi (lật, đổi cỡ) rồi gộp box (`tta.md`) |
 | làm sáng gamma | gamma correction | Ánh xạ độ sáng theo luỹ thừa; số mũ nhỏ hơn 1 làm sáng vùng tối nhiều hơn vùng sáng |
 | AP, AP50, AP50:95 | average precision | Chỉ số tổng hợp precision và recall trên mọi ngưỡng conf; AP50 là AP ở IoU 0,5; AP50:95 là trung bình ở IoU 0,5–0,95 |
 | báo nhầm | false positive, false alarm | Mô hình báo có người nhưng không có |

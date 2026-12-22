@@ -83,7 +83,7 @@ Nháp 7/11: `docs/luan_van/chuong5.md`. Đã viết đủ RQ1a–d (phần SeaDr
 | | RQ1e nhiễu của cảnh lũ | recall theo thẻ ảnh trên tập lũ (`flood.md`) | **Có** (24/11; không đo được ảnh hưởng riêng) |
 | | RQ1f chuyển sang cảnh lũ | `sds_det.md`, `E2c.md`, `E3.md`, `flood.md` | **Có** (24/11; thứ hạng trên lũ giống SeaDronesSee) |
 | | RQ1g dải cỡ người nhận tốt / kém / không nhận, tỉ lệ khung, người rất to | `size_threshold.md` (quyển tiếng Anh mục 7.1.7, bảng 7.14–7.16) | **Có**, sơ bộ (V1) |
-| | RQ1h ghép hai mô hình theo cỡ người | `size_ensemble.md` (mục 7.1.7, bảng 7.17) | **Có** (V4; tập lũ chạy một lần) |
+| | RQ1h ghép hai mô hình theo cỡ người | `size_ensemble.md` (mục 7.1.7, bảng 7.17); TTA `tta.md` (V6, mục 7.1.7) | **Có** (V4, V6; tập lũ chạy một lần mỗi kỹ thuật) |
 | | Chữ đè (thuộc RQ1e), dải bay theo vật cản (mục 7.5.4) | `flood_text_overlay.md`, `flight_band.md` (bảng 7.33) | **Có** (V2, V7) |
 | | Tăng sáng cả khung (thuộc RQ1e, mục 7.1.5) | `enhance.md` | **Có** (V3; kết quả âm, tập lũ chạy một lần) |
 | 5.2 Câu hỏi 2 | RQ2a, RQ2b nén mô hình, cấu hình tốt nhất | Bảng tốc độ, hiệu độ chính xác theo cặp, biên Pareto trên T4 (`rq2_t4.md`); ngưỡng conf riêng cho INT8 (`int8_conf.md`) | **Đã có** (8/11) |

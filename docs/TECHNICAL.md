@@ -208,6 +208,8 @@ Video 3840 px với imgsz 1280 bị thu 3 lần: người 25 px còn 8,4 px, kho
 
 Thu ảnh lớn hơn (1920, 3840) giữ được người nhưng chi phí tăng theo bình phương: 3840 tốn khoảng 36 lần so với 640.
 
+**[Đã có, tuỳ chọn]** Tăng cường lúc suy luận (`tools/run_tta.py`, `docs/results/tta.md`): dự đoán thêm ở cỡ vào 1600 (người to thêm 1,25 lần trong mạng) và trên ảnh lật ngang, gộp bằng NMS. Theo công thức trên, phóng to là phần giúp người nhỏ; TTA có sẵn của Ultralytics lại thu nhỏ (0,83, 0,67) nên làm hại người nhỏ. Bốn lần dự đoán mỗi ảnh nên chỉ hợp ở trạm mặt đất, không bật trên UAV.
+
 ### 3.4. Đầu dò P2
 
 `yolo26-p2.yaml` có sẵn trong ultralytics: thêm tầng phát hiện ở **stride 4**. Người 8 px giờ chiếm 2×2 ô thay vì một ô. Cái giá:
