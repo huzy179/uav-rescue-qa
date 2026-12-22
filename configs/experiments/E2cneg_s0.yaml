@@ -1,0 +1,12 @@
+# V6 mẫu âm, seed 0: như E2cctl_s0 (tinh chỉnh tiếp E2c 10 epoch, VisDrone + AFO) cộng khung lũ không người làm nền:
+# khung train mà E2c báo box ở conf 0,25 và học viên đã duyệt là không người (tools/flood_negatives.py build). docs/results/hard_negatives.md.
+train: [data/processed/visdrone/images/train, data/processed/afo/images/train, data/processed/flood_neg/train_negatives.txt]
+val: [data/processed/visdrone/images/val, data/processed/afo/images/val]
+model: runs/train/E2c_s0/weights/best.pt
+imgsz: 1280
+epochs: 10
+batch: 4
+seed: 0
+scale: 0.5
+workers: 8
+output: runs/train/E2cneg_s0

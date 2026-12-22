@@ -1,0 +1,13 @@
+# V6 mẫu âm, nhánh đối chứng, seed 0: tinh chỉnh tiếp E2c (best.pt) 10 epoch trên đúng dữ liệu của E2c (VisDrone + AFO), không mẫu âm.
+# Tách tác dụng của việc huấn luyện thêm khỏi tác dụng của mẫu âm (E2cneg_s0). Chạy trên RTX 5060 (8 GB, batch 4), không phải Kaggle:
+# khung lũ không được đưa lên mạng (docs/results/hard_negatives.md).
+train: [data/processed/visdrone/images/train, data/processed/afo/images/train]
+val: [data/processed/visdrone/images/val, data/processed/afo/images/val]
+model: runs/train/E2c_s0/weights/best.pt
+imgsz: 1280
+epochs: 10
+batch: 4
+seed: 0
+scale: 0.5
+workers: 8
+output: runs/train/E2cctl_s0
