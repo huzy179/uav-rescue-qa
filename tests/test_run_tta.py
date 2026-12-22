@@ -30,3 +30,13 @@ def test_gop_bo_trung_giu_box_khac() -> None:
     assert confs.tolist() == [0.8, 0.4]
     boxes, confs = merge([a, b_other], [np.array([0.8]), np.array([0.4])], 0.7, 1)
     assert confs.tolist() == [0.8]
+
+
+def test_matched_precision_dung_lai_quy_tac_chon_nguong() -> None:
+    from tools.matched_precision import GRID, select_threshold
+
+    import pandas as pd
+
+    assert GRID[0] == 0.1 and GRID[-1] == 0.6
+    table = pd.DataFrame({"threshold": [0.2, 0.3, 0.4], "recall": [0.8, 0.7, 0.6], "precision": [0.6, 0.7, 0.8]})
+    assert select_threshold(table, 0.0, 0.7, "precision", 0.25) == 0.3
