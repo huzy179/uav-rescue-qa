@@ -1,0 +1,17 @@
+# V6 mẫu âm, lịch 2, nhánh đối chứng, không mẫu âm. Tinh chỉnh tiếp E2c (best.pt) bằng tools/finetune.py: AdamW lr0 1e-4, không warmup, cos,
+# 10 epoch, batch 4 (RTX 5060). Lịch 1 (E2cctl_s0, training/train.py, AdamW tự chọn lr 0,002 + 3 epoch warmup) kéo mAP50 val
+# từ 0,782 xuống 0,766; lịch 2 đạt nếu nhánh đối chứng không thấp hơn 0,782 trên val (docs/results/hard_negatives.md).
+train: [data/processed/visdrone/images/train, data/processed/afo/images/train]
+val: [data/processed/visdrone/images/val, data/processed/afo/images/val]
+model: runs/train/E2c_s0/weights/best.pt
+imgsz: 1280
+epochs: 10
+batch: 4
+seed: 0
+optimizer: AdamW
+lr0: 0.0001
+lrf: 0.01
+warmup_epochs: 0.0
+scale: 0.5
+workers: 8
+output: runs/train/E2cctl2_s0
