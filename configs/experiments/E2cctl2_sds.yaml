@@ -1,0 +1,8 @@
+# V6 lịch 2 nhánh đối chứng (cũng là nhánh đối chứng của V19), trên SeaDronesSee val toàn ảnh 1280: như E2c_sds.yaml, trọng số E2cctl2_s0 (docs/results/hard_negatives.md, scale_match.md).
+source: data/processed/sds_det/images/val
+model: runs/train/E2cctl2_s0/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/sds_det/E2cctl2
