@@ -1,0 +1,8 @@
+# V12: E2c toàn ảnh 1280 trên SeaDronesSee-MOT 2 khung/giây, 23 đoạn có độ cao thật (tools/size_select_altitude.py prepare).
+source: data/processed/sds_mot_det/images
+model: runs/train/E2c_s0/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/sds_mot_det/E2c
