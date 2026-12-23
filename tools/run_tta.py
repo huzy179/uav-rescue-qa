@@ -13,6 +13,9 @@ Mã đã khoá (6cb6b0e), nên đây là bản sao gọn của `scripts/run_base
 Box của các lần dự đoán được ghép rồi lọc trùng bằng NMS không phân lớp (--merge-iou, mặc định 0,7 như Ultralytics),
 giữ tối đa --max-det box. ``infer_ms`` gồm mọi lần dự đoán và bước gộp của một ảnh.
 
+--save-passes (mặc định tắt, V13): ghi thêm box của từng lượt, chưa gộp, vào ``passes/<k>/boxes.csv`` và
+``per_image.csv`` (k theo thứ tự lượt trong PASSES), để gộp lại bằng cách khác với ``tools/box_merge.py``.
+
 Ví dụ:
     .venv/bin/python tools/run_tta.py --source data/processed/visdrone/images/val \\
         --model runs/train/E2c_s0/weights/best.pt --tta flip --output runs/visdrone/E2ctta-flip --device 0
@@ -78,6 +81,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--device", default=None, help="Thiết bị")
     parser.add_argument("--max-frames", type=int, default=None, help="Giới hạn số ảnh")
     parser.add_argument("--output", type=Path, required=True, help="Thư mục kết quả")
+    parser.add_argument("--save-passes", action="store_true", help="Ghi thêm box từng lượt, chưa gộp")
     return parse_args_with_config(parser)
 
 
@@ -94,6 +98,8 @@ def main() -> None:
                                   verbose=False, augment=args.tta == "ultra")
     box_records: list[dict[str, Any]] = []
     image_records: list[dict[str, Any]] = []
+    n_passes = len(PASSES[args.tta])
+    pass_boxes: list[list[dict[str, Any]]] = [[] for _ in range(n_passes)]
     warmed = False
     for name, frame in iter_frames(args.source, max_frames=args.max_frames):
         if not warmed:
@@ -110,11 +116,22 @@ def main() -> None:
             all_confs.append(result.boxes.conf.cpu().numpy())
         boxes, confs = merge(all_boxes, all_confs, args.merge_iou, args.max_det)
         infer_ms = (time.perf_counter() - start) * 1000.0
+        if args.save_passes:
+            for k in range(n_passes):
+                pass_boxes[k].extend(box_rows(name, METHOD, args.imgsz, all_boxes[k], all_confs[k]))
         box_records.extend(box_rows(name, METHOD, args.imgsz, boxes, confs))
         image_records.append({"image": name, "method": METHOD, "imgsz": args.imgsz, "n_persons": len(confs),
                               "infer_ms": round(infer_ms, 2)})
     boxes_df, images_df = write_csvs(args.output, box_records, image_records)
     print_and_save_summary(args.output, summarize(boxes_df, images_df))
+    if args.save_passes:
+        for k in range(n_passes):
+            counts: dict[str, int] = {}
+            for r in pass_boxes[k]:
+                counts[r["image"]] = counts.get(r["image"], 0) + 1
+            (args.output / "passes" / str(k)).mkdir(parents=True, exist_ok=True)
+            write_csvs(args.output / "passes" / str(k), pass_boxes[k],
+                       [{**r, "n_persons": counts.get(r["image"], 0)} for r in image_records])
     print(f"{args.tta}: {len(image_records)} ảnh. Kết quả lưu tại: {args.output}")
 
 

@@ -79,6 +79,10 @@ Các kỹ thuật tiền xử lý và hậu xử lý rẻ đã thử gần hết
 | **V17. Trạm mặt đất xem lại ảnh cắt** | Cảnh báo nhầm nhiều (44/78 ở 10 khung/giây); TTA quá chậm cho UAV nhưng hợp với trạm (`tta.md`) | Công cụ mới, đánh giá ngoài pipeline (trạm đã khoá): chạy lại mô hình chính kèm TTA, hoặc mô hình gốc, trên ảnh cắt của mỗi cảnh báo, rồi lọc cảnh báo không còn người. Đếm cảnh báo nhầm bị loại và cảnh báo đúng bị mất trên v21, so với nhãn cảnh báo đã có (`sds_mot_confirm.md`). Ngưỡng chọn trên các đoạn train | GPU vài phút, một ngày | `alert_verify.md` |
 | **V18. Thêm hai seed cho mô hình chính** (CAI_TIEN 1.5) | Hiệu nhỏ có thể nằm trong dao động giữa các seed | Kaggle, VisDrone + AFO như E2c | Kaggle, khoảng 2 × 9 giờ | `E2c.md` mục seed |
 
+**Trạng thái.**
+- **V12: đã thử, không bật** (`size_select_altitude.md`). SeaDronesSee-MOT: AP50 không khác mô hình chính (−0,006), hơn mô hình gốc +0,101 có ý nghĩa; chỉ 0,150 số khung chọn mô hình gốc. Ngoại lệ khoá mã: công cụ mới `tools/size_select_altitude.py` kèm test.
+- **V13 phần ghép hai mô hình: đã thử, không bật** (`box_merge.md`). Weighted NMS IoU 0,5 chọn trên hai tập val. SeaDronesSee-MOT: hơn mô hình chính +0,0973 có ý nghĩa nhưng không hơn ghép T = 45 có ý nghĩa; VisDrone test-dev: kém ghép T = 45 −0,0061 có ý nghĩa. Phần TTA chờ GPU. Ngoại lệ khoá mã: công cụ mới `tools/box_merge.py` kèm test, tuỳ chọn `--save-passes` (mặc định tắt) trong `tools/run_tta.py`.
+
 **Thứ tự đề xuất.**
 1. Làm xong V6 mẫu âm.
 2. V12 và V13: rẻ, không đụng tập lũ.
