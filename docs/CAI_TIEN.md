@@ -144,3 +144,4 @@ Trạng thái: **Đã làm** (có mã và kết quả), **Đã làm, tuỳ chọ
 3. ~~Phóng to khi người dưới 8 px và lượt toàn ảnh cho người to~~ (cả hai kết quả âm: `upscale_small.md`, `full_pass.md`).
 4. ~~Đồng bộ thời gian metadata gimbal~~ (kết quả âm, `georef_sync.md`); còn lại ở mục 3.6: góc nhìn thật từng camera.
 5. Lấy mẫu C2A một phần (mục 1.1): chỉ khi còn khoảng 10 giờ GPU sau mục 1 và 2.
+6. Kế hoạch sau rà soát V1–V11 (ROADMAP mục 1.6): chọn mô hình theo độ cao (V12), cách gộp box (V13), tập lũ v2 (V14), dán người nhỏ lên nền lũ (V15), dữ liệu tìm kiếm cứu nạn công khai (V16), trạm xem lại ảnh cắt để lọc cảnh báo nhầm (V17), thêm seed (V18). Sau hai nhánh mẫu âm của V6 không chạy thêm cấu hình nào trên tập lũ đã khoá.

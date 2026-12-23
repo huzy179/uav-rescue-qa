@@ -57,6 +57,43 @@ Bước (2) đã có công trình trước (#19). Phần mới: dải cỡ **đo
 
 Cắt theo thứ tự: V6 → V5 → V3 → V7. Giữ V1, V2, V4, V8, V9.
 
+### 1.6. Kế hoạch tiếp theo (rà soát sau V1–V11)
+
+**Rà soát.** Điểm yếu lớn nhất còn lại theo thứ tự:
+1. Báo nhầm của mô hình tinh chỉnh trên cảnh lũ: precision 0,287 so với 0,615 (`flood.md`).
+2. Tập lũ nhỏ (188 khung, 9 nguồn). Nó cũng đã được dùng cho khá nhiều cấu hình sau khi khoá: tăng sáng, TTA, ghép hai mô hình, sắp tới thêm hai nhánh mẫu âm. Mỗi cấu hình chạy một lần, nhưng càng nhiều cấu hình thì càng dễ bị nói là chọn ngầm trên tập test.
+3. Người dưới 8 px vẫn gần như không thấy.
+4. Cảnh báo nhầm ở trạm: ở 10 khung/giây, gom theo mặt đất có 44 cảnh báo nhầm trên 78 (`sds_mot_confirm.md`).
+
+Các kỹ thuật tiền xử lý và hậu xử lý rẻ đã thử gần hết; phần lớn cho kết quả âm. Kết luận chính "dữ liệu quan trọng nhất" chỉ ra hướng còn lại: dữ liệu đúng miền (cảnh lũ, người nhỏ) và cách đánh giá chắc hơn.
+
+**Quy tắc thêm.** Sau hai nhánh mẫu âm của V6, không chạy thêm cấu hình nào trên tập lũ đã khoá. Kỹ thuật mới kiểm chứng trên VisDrone test-dev, SeaDronesSee và tập lũ v2 (V14). Quyển ghi rõ tập lũ đã khoá được dùng cho bao nhiêu cấu hình.
+
+| Việc | Căn cứ | Cách làm | Chi phí | Đầu ra |
+|---|---|---|---|---|
+| **V12. Chọn mô hình theo độ cao** (bản rẻ của V4, CAI_TIEN 1.6) | Ghép hai mô hình tăng AP50 tập lũ nhưng chạy gấp đôi suy luận | Theo cỡ người dự kiến từ độ cao: dưới ngưỡng thì dùng mô hình chính, trên ngưỡng thì dùng mô hình gốc. Ngưỡng 45 px lấy từ V4, không chọn lại. Đo lại trên dự đoán đã lưu của SeaDronesSee 4K có độ cao; so với mô hình chính và với ghép hai mô hình | CPU, nửa ngày; không thêm suy luận trên UAV | `size_select_altitude.md` |
+| **V13. Cách gộp box** | Gộp bằng NMS bỏ thông tin của các box trùng. WBF lấy trung bình có trọng số (Solovyev và cộng sự 2021); nhưng một nghiên cứu 2026 về suy luận cắt ô (arXiv 2611.12657) thấy với YOLO bước gộp quyết định nhiều nhất, và WBF hại ở cảnh đông người | Thay NMS bằng weighted NMS hoặc WBF cho ghép hai mô hình và TTA, trên box đã lưu (TTA cần lưu box từng lượt). Chọn trên VisDrone val và SeaDronesSee val, kiểm trên VisDrone test-dev. **Không** chạy tập lũ đã khoá | CPU và vài phút GPU, một ngày | `box_merge.md` |
+| **V14. Tập lũ v2** | Khoảng tin cậy rộng vì chỉ 9 nguồn; tập đã khoá đã dùng nhiều lần | Video lũ mới, chưa mô hình nào chạy, chưa ai xem box. Không dùng 4 video giữ riêng của V6, vì học viên đã thấy box mô hình khi duyệt. Gán nhãn theo `LABELING.md`, khoá bằng mã băm trước khi chạy mô hình. Dùng để kiểm chứng V6, V15, V16 | Học viên gán nhãn, vài giờ cho khoảng 150–200 khung | `LABELING.md` mục mới, `flood_v2.md` |
+| **V15. Dán người nhỏ lên nền lũ** | Dữ liệu là đòn bẩy lớn nhất; thiếu người nhỏ trong cảnh lũ. Dán ít lần mỗi ảnh tốt hơn dán nhiều (Kisantal và cộng sự 2019); copy-paste cho người trong ảnh UAV tìm kiếm cứu nạn (VTSaR) | Nền là khung lũ đã duyệt không người (V6). Người cắt từ VisDrone và AFO train, dán ở cỡ 6–24 px, hoà biên nhẹ. Tinh chỉnh theo lịch 2 của V6, dùng chung nhánh đối chứng `E2cctl2_s0` | RTX 5060, khoảng 1–2 giờ; công cụ mới | `copy_paste.md` |
+| **V16. Thêm dữ liệu tìm kiếm cứu nạn công khai** | Dữ liệu quan trọng nhất (RQ1f); thêm C2A làm hại người nhỏ vì người cỡ lớn chiếm ưu thế (`E2e.md`) | HERIDAL, SARD, phần ảnh màu của WiSARD, TinyPerson; **kiểm giấy phép trước**. Lấy mẫu có kiểm soát để giữ tỉ lệ người nhỏ như E2c. Kiểm như V15 | Kaggle (dữ liệu công khai), khoảng 10 giờ | `sar_data.md` |
+| **V17. Trạm mặt đất xem lại ảnh cắt** | Cảnh báo nhầm nhiều (44/78 ở 10 khung/giây); TTA quá chậm cho UAV nhưng hợp với trạm (`tta.md`) | Công cụ mới, đánh giá ngoài pipeline (trạm đã khoá): chạy lại mô hình chính kèm TTA, hoặc mô hình gốc, trên ảnh cắt của mỗi cảnh báo, rồi lọc cảnh báo không còn người. Đếm cảnh báo nhầm bị loại và cảnh báo đúng bị mất trên v21, so với nhãn cảnh báo đã có (`sds_mot_confirm.md`). Ngưỡng chọn trên các đoạn train | GPU vài phút, một ngày | `alert_verify.md` |
+| **V18. Thêm hai seed cho mô hình chính** (CAI_TIEN 1.5) | Hiệu nhỏ có thể nằm trong dao động giữa các seed | Kaggle, VisDrone + AFO như E2c | Kaggle, khoảng 2 × 9 giờ | `E2c.md` mục seed |
+
+**Thứ tự đề xuất.**
+1. Làm xong V6 mẫu âm.
+2. V12 và V13: rẻ, không đụng tập lũ.
+3. V17: trả lời trực tiếp chuyện cảnh báo nhầm của RQ3.
+4. V14: điều kiện để kiểm chứng V15 và V16 trên cảnh lũ.
+5. V15.
+6. V18 và V16 chạy trên Kaggle song song khi có giờ.
+
+**Không làm, chỉ ghi vào hướng phát triển.**
+- **Đổi cách gán nhãn huấn luyện cho vật nhỏ** (NWD, RFLA, SimD, RFAssigner): phải sửa bộ gán nhãn bên trong Ultralytics; mức tăng đã báo đều đo trên AI-TOD với detector khác, chưa có bằng chứng độc lập trên YOLO mới.
+- **Tìm vùng rồi phóng to** (CZDet, ESOD): phải sửa kiến trúc hoặc huấn luyện thêm lớp vùng; trên UAV, thu nhỏ theo độ cao đã giải phần lớn bài toán chọn tỉ lệ.
+- **Tự gán nhãn giả trên video lũ không nhãn** (RoyChowdhury và cộng sự 2019): nhãn giả nhiễu đúng ở người nhỏ, mà người nhỏ là thứ cần học.
+- **Ảnh nhiệt**: không có dữ liệu lũ ảnh nhiệt.
+- **Sửa mã đã khoá** (số luồng OpenCV, sự cố đã đóng vẫn nhận cảnh báo): để sau bảo vệ.
+
 ---
 
 ## 2. Cấu trúc mã
