@@ -1,0 +1,8 @@
+# V6 mẫu âm, nhánh đối chứng (không mẫu âm), trên SeaDronesSee val: như E2c_sds.yaml, trọng số E2cctl_s0 (docs/results/hard_negatives.md).
+source: data/processed/sds_det/images/val
+model: runs/train/E2cctl_s0/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/sds_det/E2cctl

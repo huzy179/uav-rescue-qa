@@ -1,0 +1,8 @@
+# V6 mẫu âm, nhánh mẫu âm, trên VisDrone test-dev: như E2c_visdrone-testdev.yaml, trọng số E2cneg_s0 (docs/results/hard_negatives.md).
+source: data/processed/visdrone/images/test-dev
+model: runs/train/E2cneg_s0/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/visdrone-testdev/E2cneg
