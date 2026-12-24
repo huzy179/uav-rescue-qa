@@ -1,10 +1,10 @@
 # Lời thuyết trình bảo vệ (tiếng Việt)
 
-Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 10 slide dự phòng sau slide cảm ơn, chữ trên slide tiếng Anh) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của slide đó (sửa ở đây rồi dựng lại slide). Chỉ dẫn thao tác trong ngoặc vuông. Bản tiếng Anh cùng nội dung: `THUYET_TRINH_EN.md`.
+Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 11 slide dự phòng sau slide cảm ơn, chữ trên slide tiếng Anh) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của slide đó (sửa ở đây rồi dựng lại slide). Chỉ dẫn thao tác trong ngoặc vuông. Bản tiếng Anh cùng nội dung: `THUYET_TRINH_EN.md`.
 
 Số chép từ quyển (`docs/thesis/`, chương 7, 8) và `docs/DEMO_BAO_VE.md`, không thêm số mới; ở đây dùng dấu phẩy thập phân như tài liệu tiếng Việt, trên slide là dấu chấm. Thuật ngữ theo `THUAT_NGU.md`; tên tiếng Anh trong ngoặc là chữ hội đồng đang thấy trên slide. Ba điều không nói: thiết bị biên "theo kịp" hay "thời gian thực"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
 
-Thiếu giờ: bỏ slide 13 (nói một câu: "tăng sáng và gộp khung không giúp; tăng cường lúc suy luận giúp nhưng quá chậm cho UAV"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–31 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
+Thiếu giờ: bỏ slide 13 (nói một câu: "tăng sáng và gộp khung không giúp; tăng cường lúc suy luận giúp nhưng quá chậm cho UAV"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–32 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
 
 ## Slide 1
 
@@ -201,6 +201,14 @@ Bây giờ em xin demo hệ thống.
 
 [Dự phòng. Mở khi được hỏi vị trí tính thế nào.] Từ toạ độ pixel, độ cao, góc nhìn của camera và hướng bay, em chiếu xuống mặt nước coi là phẳng. Sai số GPS, độ cao và hướng được lan truyền thành sai số vị trí; vùng tìm 95% có bán kính 2,448 lần sai số 1σ. Giả định: camera nhìn thẳng xuống, mặt nước phẳng, ống kính không méo.
 
+## Slide 32
+
+[Dự phòng. Mở khi được hỏi có kết hợp hai mô hình không, có thử WBF không, hay có huấn luyện thêm cho người nhỏ dưới nước không.] Mô hình chính giỏi người nhỏ, mô hình gốc giỏi người to, nên em thử bốn cách kết hợp.
+Thứ nhất, ghép theo cỡ: box dưới 45 pixel vào mạng lấy từ mô hình chính, từ 45 pixel lấy từ mô hình gốc. Trên tập lũ AP50 tăng từ 0,1482 lên 0,1681, có ý nghĩa, nhưng vẫn dưới mô hình gốc, và phải chạy hai mô hình, nên chỉ hợp ở trạm.
+Thứ hai, bản rẻ: mỗi khung chỉ chạy một mô hình, chọn theo cỡ người dự kiến từ độ cao bay. Trên SeaDronesSee-MOT không khác mô hình chính, vì chỉ 0,150 số khung bay đủ thấp để chọn mô hình gốc.
+Thứ ba, gộp hết box của hai mô hình bằng weighted NMS, có so với WBF. Recall tăng mạnh nhưng precision giảm, và không hơn ghép theo cỡ có ý nghĩa. WBF kém nhất trên VisDrone đông người, vì nó hạ điểm của người chỉ một mô hình thấy, mà người nhỏ thường chỉ mô hình chính thấy.
+Thứ tư, dạy mô hình chính thấy người dưới nước nhỏ hơn, theo Scale Match và SNIP: ghép lưới ảnh AFO thu nhỏ để người dưới nước vào mạng còn 5,2 đến 14,7 pixel thay vì 14,7 đến 35,7 (phân vị 10 đến 90). Quy tắc quyết định ghi trước khi huấn luyện; không chạy trên tập lũ đã khoá. [Đang chạy; điền kết quả khi có.]
+
 ## Hỏi đáp dự kiến
 
 Trả lời ngắn trước, rồi mở slide dự phòng nếu cần. Bảng câu hỏi gốc và nguồn ở `docs/DEMO_BAO_VE.md` (mục "Câu hỏi dễ gặp").
@@ -240,6 +248,12 @@ Em đã chạy mô hình chính ở 10 khung mỗi giây trên cả 23 chuỗi S
 
 **Còn kỹ thuật nào khác giúp phát hiện người nhỏ?**
 Tăng cường lúc suy luận: lật ngang và thêm một lượt ở 1600 pixel. Trên VisDrone val, AP50 dưới 8 pixel tăng 0,040; trên tập lũ AP50 tăng từ 0,148 lên 0,177, có ý nghĩa, cao hơn ghép hai mô hình nhưng vẫn dưới mô hình gốc. Một phần recall tăng là do thêm box: ở cùng precision recall tập lũ chỉ tăng 0,026, không có ý nghĩa. Và chậm: 89,47 so với 15,86 mili giây mỗi ảnh trên máy phát triển. Nên không bật trên UAV, mà đề xuất cho trạm mặt đất. [Slide 13]
+
+**Có thử WBF hay gộp box kiểu khác không?**
+Có. Em gộp hợp box của hai mô hình bằng NMS, weighted NMS và WBF, chọn trên tập val của VisDrone và SeaDronesSee, chọn được weighted NMS ở IoU 0,5. Trên SeaDronesSee-MOT nó hơn mô hình chính 0,0973 có ý nghĩa, nhưng do đổi precision lấy recall (precision 0,6435 xuống 0,4954), và không hơn ghép theo cỡ có ý nghĩa; trên VisDrone test-dev còn kém ghép theo cỡ 0,0061. WBF kém nhất ở cảnh đông, đúng như nghiên cứu 2026 về suy luận cắt ô. Em không bật. [Slide 32]
+
+**Sao không chọn mô hình theo độ cao cho rẻ?**
+Em đã thử: mỗi khung một mô hình, chọn theo cỡ người dự kiến từ độ cao, ngưỡng 45 pixel lấy nguyên từ lần ghép theo cỡ. Trên SeaDronesSee-MOT không khác mô hình chính (−0,006). Bay tìm kiếm thường đủ cao nên quy tắc gần như luôn chọn mô hình chính; người to trên UAV đã được xử lý bằng thu nhỏ theo độ cao. [Slide 32]
 
 **Vì sao pipeline dùng ngưỡng 0,1 mà chấm điểm ở 0,25?**
 Ngưỡng thấp để giảm bỏ sót; báo nhầm thêm ra được lọc bởi xác nhận nhiều khung, vì báo nhầm hiếm khi lặp lại ở cùng một vị trí mặt đất qua nhiều khung. Ngưỡng 0,25 là ngưỡng chung để so recall vận hành giữa các mô hình. Em đã thử ngưỡng riêng theo cỡ box, không giúp.

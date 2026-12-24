@@ -1,10 +1,10 @@
 # Lời thuyết trình bảo vệ (tiếng Anh)
 
-Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 10 slide dự phòng sau slide cảm ơn) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Bản chính là tiếng Việt `THUYET_TRINH.md` (được chép vào ghi chú người nói của slide); bản này cùng nội dung, cùng số mục `## Slide N`, để dự phòng nếu phải nói tiếng Anh. Sửa bản Việt thì sửa bản này theo. Chỉ dẫn thao tác trong ngoặc vuông, tiếng Việt; lời nói tiếng Anh, số dùng dấu chấm thập phân như quyển và slide.
+Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 11 slide dự phòng sau slide cảm ơn) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Bản chính là tiếng Việt `THUYET_TRINH.md` (được chép vào ghi chú người nói của slide); bản này cùng nội dung, cùng số mục `## Slide N`, để dự phòng nếu phải nói tiếng Anh. Sửa bản Việt thì sửa bản này theo. Chỉ dẫn thao tác trong ngoặc vuông, tiếng Việt; lời nói tiếng Anh, số dùng dấu chấm thập phân như quyển và slide.
 
 Số chép từ quyển (`docs/thesis/`, chương 7, 8, phụ lục D) và `docs/DEMO_BAO_VE.md`; không thêm số mới. Thuật ngữ theo cột tiếng Anh của `THUAT_NGU.md`. Ba điều không nói: thiết bị biên "keeps up" hay "real time"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
 
-Thiếu giờ: bỏ slide 13 (nói một câu: "Brightening and fusing frames did not help; test-time augmentation helps but is too slow for the drone"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–31 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
+Thiếu giờ: bỏ slide 13 (nói một câu: "Brightening and fusing frames did not help; test-time augmentation helps but is too slow for the drone"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–32 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
 
 ## Slide 1
 
@@ -201,6 +201,14 @@ Now let me show you the system.
 
 [Dự phòng. Mở khi được hỏi vị trí tính thế nào.] From the pixel coordinates, the altitude, the camera's field of view and the heading, I project onto the water surface, assumed flat. GPS, altitude and heading errors are propagated into a position error; the 95 percent search area has a radius of 2.448 times the 1σ error. Assumptions: the camera looks straight down, the water is flat, and the lens has no distortion.
 
+## Slide 32
+
+[Backup. Open if asked whether the two models were combined, whether WBF was tried, or whether the model was trained on smaller swimmers.] The main model is strong on small people and the base model on large people, so I tried four ways to use both.
+First, combining by size: boxes below 45 pixels at the network input come from the main model, boxes from 45 pixels from the base model. On the flood set AP50 rises from 0.1482 to 0.1681, significant, but stays below the base model, and it needs two models per frame, so it suits only the ground station.
+Second, the cheap version: one model per frame, chosen from the person size expected at the flight altitude. On SeaDronesSee-MOT it does not differ from the main model, because only 0.150 of the frames are flown low enough to choose the base model.
+Third, merging all boxes of both models with weighted NMS, compared with WBF. Recall rises strongly but precision falls, and it is not significantly better than combining by size. WBF was the weakest on crowded VisDrone, because it lowers the score of people seen by only one model, and small people are usually seen only by the main model.
+Fourth, teaching the main model smaller swimmers, following Scale Match and SNIP: tiling downscaled AFO images so that swimmers enter the network at 5.2 to 14.7 pixels instead of 14.7 to 35.7 (10th to 90th percentile). The decision rule was fixed before training; it is not run on the locked flood set. [In progress; fill in the result when available.]
+
 ## Hỏi đáp dự kiến
 
 Trả lời ngắn trước, rồi mở slide dự phòng nếu cần. Bảng câu hỏi gốc và nguồn ở `docs/DEMO_BAO_VE.md` (mục "Câu hỏi dễ gặp"); thứ tự câu hỏi như bản Việt.
@@ -240,6 +248,12 @@ I ran the main model at 10 frames per second on all 23 SeaDronesSee-MOT sequence
 
 **Which other techniques help detect small people?**
 Test-time augmentation: a horizontal flip and an extra pass at 1600 pixels. On VisDrone validation, AP50 below 8 pixels rises by 0.040; on the flood set, AP50 rises from 0.148 to 0.177, significantly, more than combining two models but still below the base model. Part of the higher recall comes from extra boxes: at the same precision, flood recall rises by only 0.026, not significantly. And it is slow: 89.47 against 15.86 milliseconds per image on the development machine. So it is not enabled on the drone, but proposed for the ground station. [Slide 13]
+
+**Did you try WBF or other ways to merge boxes?**
+Yes. I merged the union of both models' boxes with NMS, weighted NMS and WBF, chose on VisDrone and SeaDronesSee validation, and weighted NMS at IoU 0.5 was selected. On SeaDronesSee-MOT it beats the main model by 0.0973, significant, but by trading precision for recall (precision 0.6435 to 0.4954), and it is not significantly better than combining by size; on VisDrone test-dev it is 0.0061 worse than combining by size. WBF was the weakest in crowded scenes, as a 2026 study of sliced inference also found. Not enabled. [Slide 32]
+
+**Why not choose the model from the altitude, which is cheaper?**
+I tried it: one model per frame, chosen from the expected person size, with the 45-pixel threshold taken unchanged from the size combination. On SeaDronesSee-MOT it does not differ from the main model (−0.006). Search flights are usually high enough that the rule almost always picks the main model, and large people on the UAV are already handled by altitude-based downscaling. [Slide 32]
 
 **Why does the pipeline use a threshold of 0.1 but evaluate at 0.25?**
 The low threshold reduces misses; the extra false alarms are filtered by multi-frame confirmation, because false alarms rarely repeat at the same ground position over several frames. The threshold of 0.25 is a common threshold for comparing operating recall between models. I also tried thresholds by box size; they did not help.
