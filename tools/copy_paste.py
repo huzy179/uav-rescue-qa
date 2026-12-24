@@ -199,6 +199,11 @@ def yolo_lines(boxes: list[Box], width: int, height: int) -> str:
 def cmd_review(args: argparse.Namespace) -> None:
     manifest = read_csv(args.out / "manifest.csv")
     picked = pick_backgrounds(manifest, "train", args.n_train, args.seed) + pick_backgrounds(manifest, "heldout", None, args.seed)
+    name = "review_v15.html"
+    if args.recheck:  # lượt soi lại: chỉ khung đã chọn "không người"
+        done = read_review(args.recheck)
+        picked = [n for n in picked if done.get(n) == "khong_nguoi"]
+        name = "review_v15_recheck.html"
     boxes = {}
     for spec in args.boxes:
         split, path = spec.split("=", 1)
@@ -207,9 +212,10 @@ def cmd_review(args: argparse.Namespace) -> None:
     items = [{"image": n, "src": f"{by_name[n]['split']}/images/{n}", "video": by_name[n]["video"], "split": by_name[n]["split"],
               "boxes": boxes.get(by_name[n]["split"], {}).get(n, [])} for n in picked]
     html = REVIEW_HTML.replace("__DATA__", json.dumps(items)).replace("__CONF__", str(args.conf)).replace("Duyệt mẫu âm", "Duyệt nền lũ (V15)")
-    (args.out / "review_v15.html").write_text(html, encoding="utf-8")
-    (args.out / "v15_pick.txt").write_text("\n".join(picked) + "\n", encoding="utf-8")
-    print(f"{len(items)} khung cần duyệt ({dict(Counter(i['split'] for i in items))}) → {args.out / 'review_v15.html'}")
+    (args.out / name).write_text(html, encoding="utf-8")
+    if not args.recheck:
+        (args.out / "v15_pick.txt").write_text("\n".join(picked) + "\n", encoding="utf-8")
+    print(f"{len(items)} khung cần duyệt ({dict(Counter(i['split'] for i in items))}) → {args.out / name}")
 
 
 def cmd_build(args: argparse.Namespace) -> None:
@@ -267,6 +273,7 @@ def parse_args() -> argparse.Namespace:
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--boxes", nargs="*", default=[], help="split=boxes.csv để vẽ box gợi ý")
     r.add_argument("--conf", type=float, default=0.25, help="Ngưỡng conf của box gợi ý")
+    r.add_argument("--recheck", type=Path, default=None, help="review.csv của lượt đầu: dựng trang soi lại chỉ gồm khung không người")
     b = sub.add_parser("build", help="Dựng ảnh dán người nhỏ lên nền đã duyệt")
     b.add_argument("--neg", type=Path, required=True, help="Thư mục flood_neg (manifest.csv, review.csv, v15_pick.txt)")
     b.add_argument("--split", choices=["train", "heldout"], required=True)
