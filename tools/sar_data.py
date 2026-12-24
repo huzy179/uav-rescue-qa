@@ -109,6 +109,12 @@ def median_net_px(yolo: list[tuple[float, float, float, float]], w: int, h: int,
     return short[n // 2] if n % 2 else (short[n // 2 - 1] + short[n // 2]) / 2
 
 
+def heridal_place(stem: str) -> str:
+    """Mã địa điểm trong tên ảnh HERIDAL ('test_BLI_0001' → 'BLI'); không khớp thì trả nguyên tên."""
+    m = re.match(r"^(?:train|test|val)_([A-Za-z]+)_", stem)
+    return m.group(1).upper() if m else stem
+
+
 def wisard_meta(yaml_text: str) -> dict[str, str]:
     """Đọc các dòng 'Khoá: giá trị' của file metadata WiSARD (không cần thư viện yaml); khoá viết thường."""
     out = {}
@@ -228,7 +234,7 @@ def cmd_convert_heridal(args: argparse.Namespace) -> None:
             w, h = image_size(img)
         split = "test" if "test" in str(img.relative_to(args.src)).lower() else "train"
         yolo = to_yolo(boxes, w, h)
-        rows.append({"image": f"heridal_{img.stem}.jpg", "source": "heridal", "group": img.stem, "split": split,
+        rows.append({"image": f"heridal_{img.stem}.jpg", "source": "heridal", "group": heridal_place(img.stem), "split": split,
                      "width": w, "height": h, "n_persons": len(yolo),
                      "median_net_px": round(median_net_px(yolo, w, h, args.imgsz), 3), "md5": md5_file(img),
                      "_src": img, "_yolo": yolo})
@@ -289,12 +295,13 @@ def cmd_split_sample(args: argparse.Namespace) -> None:
     for name, d in sources.items():
         rows = read_manifest(d / "manifest.csv")
         if name == "heridal" and args.heridal_test_split:
-            held = {r["group"] for r in rows if r["split"] == "test"}
+            is_held = [r["split"] == "test" for r in rows]  # phần test của tác giả, đã bỏ trùng với train
         else:
             held = split_groups([r["group"] for r in rows], args.heldout_frac, args.seed)
-        for r in rows:
+            is_held = [r["group"] in held for r in rows]
+        for r, h in zip(rows, is_held):
             r["_dir"] = d
-            (held_rows if r["group"] in held else train_rows).append(r)
+            (held_rows if h else train_rows).append(r)
     per_source = args.n // len(sources)
     picked = []
     for i, name in enumerate(sources):

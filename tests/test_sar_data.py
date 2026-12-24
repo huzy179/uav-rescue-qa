@@ -7,6 +7,7 @@ import pytest
 from tools.sar_data import (
     dedupe,
     eligible,
+    heridal_place,
     is_night,
     median_net_px,
     read_yolo,
@@ -78,3 +79,8 @@ def test_dieu_kien_nguoi_nho_va_bo_trung() -> None:
             {"image": "t3", "md5": "y", "split": "test"}]
     keep, n_dup = dedupe(rows)
     assert n_dup == 1 and [r["image"] for r in keep] == ["t2", "t3"]
+
+
+def test_ma_dia_diem_heridal() -> None:
+    assert heridal_place("test_BLI_0001") == "BLI" and heridal_place("train_gor_0120") == "GOR"
+    assert heridal_place("anh_khac") == "anh_khac"
