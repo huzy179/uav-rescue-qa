@@ -1,0 +1,8 @@
+# V15 dán người nhỏ lên nền lũ, trên khung lũ giữ riêng (không nhãn, đếm báo nhầm): như E2cctl2_floodneg-heldout.yaml, trọng số E2ccp2_s0.
+source: data/processed/flood_neg/heldout/images
+model: runs/train/E2ccp2_s0/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/flood_neg/E2ccp2_heldout

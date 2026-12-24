@@ -1,0 +1,12 @@
+# V15 dán người nhỏ lên nền lũ (tools/copy_paste.py), trên SeaDronesSee val, cắt ô 640 thu nhỏ về 10 px theo độ cao (cấu hình cuối): như runs/sds_det/E2c_tiled_px10, trọng số E2ccp2_s0 (docs/results/copy_paste.md).
+source: data/processed/sds_det/images/val
+model: runs/train/E2ccp2_s0/weights/best.pt
+tile: 640
+overlap: 0.2
+imgsz: 640
+conf: 0.001
+max_det: 1000
+no_images: true
+altitude_csv: data/processed/sds_det/meta_val.csv
+target_person_px: 10
+output: runs/sds_det/E2ccp2_tiled_px10

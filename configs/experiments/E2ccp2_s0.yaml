@@ -1,0 +1,15 @@
+# V15 dán người nhỏ lên nền lũ đã duyệt (tools/copy_paste.py, 1.000 ảnh, seed 0) thêm vào dữ liệu nhánh đối chứng V6 lịch 2; tinh chỉnh tiếp E2c bằng tools/finetune.py, AdamW lr0 1e-4, không warmup, 10 epoch, batch 4 (docs/results/copy_paste.md).
+train: [data/processed/visdrone/images/train, data/processed/afo/images/train, data/processed/flood_cp/train/images]
+val: [data/processed/visdrone/images/val, data/processed/afo/images/val]
+model: runs/train/E2c_s0/weights/best.pt
+imgsz: 1280
+epochs: 10
+batch: 4
+seed: 0
+optimizer: AdamW
+lr0: 0.0001
+lrf: 0.01
+warmup_epochs: 0.0
+scale: 0.5
+workers: 8
+output: runs/train/E2ccp2_s0
