@@ -1,6 +1,6 @@
 # Mẫu âm từ khung lũ không người (V6, phần còn lại)
 
-**Đang làm. Phần dưới ghi kế hoạch, cố định trước khi huấn luyện và trước khi xem số báo nhầm của mô hình mới.**
+**Dừng, kết quả âm về cách tinh chỉnh tiếp.** Cả hai lịch tinh chỉnh tiếp đều kéo mAP50 val của nhánh đối chứng xuống dưới mô hình chính (0,782): lịch 1 còn 0,766, lịch 2 còn 0,77729. Theo quy tắc ghi trước, nhánh mẫu âm không huấn luyện, không chạy test-dev. Phần dưới giữ nguyên kế hoạch đã ghi trước khi huấn luyện.
 
 ROADMAP V6, góp ý của cô "sử dụng thêm các kỹ thuật để tăng khả năng detect". Phần TTA xong ở `tta.md`.
 
@@ -42,6 +42,13 @@ Giữ lịch này thì cả hai nhánh đều kém E2c, nên mẫu âm dù có g
 `tools/finetune.py` (công cụ mới; `train.py` đã khoá) giống `train.py`, nhưng đặt optimizer tường minh: AdamW lr0 1e-4 (1/20 mức tự chọn), không warmup, lịch cos, 10 epoch. Hai nhánh là `E2cctl2_s0.yaml` và `E2cneg2_s0.yaml`.
 
 **Quy tắc, ghi trước khi có kết quả:** lịch 2 đạt nếu mAP50 val cuối của nhánh đối chứng không thấp hơn 0,782. Không đạt thì dừng và ghi kết quả âm về cách tinh chỉnh, không thử tiếp trên test-dev.
+
+**Kết quả lịch 2: không đạt.** mAP50 val gộp VisDrone + AFO của `E2cctl2_s0` qua 10 epoch: 0,77509, 0,77521, 0,77121, 0,77604, 0,77564, 0,77708, 0,77673, 0,77674, 0,7776, 0,77729 (`runs/train/E2cctl2_s0/results.csv`). Cuối 0,77729, cao nhất 0,7776, đều dưới 0,782. Lr nhỏ, không warmup đã tránh cú tụt của lịch 1 (0,705 ở epoch 3), nhưng 10 epoch tinh chỉnh tiếp từ mô hình đã hội tụ vẫn không giữ được mức của nó.
+
+Hệ quả:
+- Nhánh mẫu âm (`E2cneg2_s0`) không huấn luyện; không cần duyệt khung nữa cho việc này.
+- Hướng còn lại cho báo nhầm trên cảnh lũ: thêm mẫu âm ngay từ lần huấn luyện đầy đủ (Kaggle, như E2c, cùng số epoch) thay vì tinh chỉnh tiếp; hoặc lọc ở trạm (V17).
+- `E2cctl2_s0` vẫn dùng làm nhánh đối chứng cho V19 (`scale_match.md`), vì V19 so hai nhánh cùng lịch; dự đoán của nó trên test-dev chạy cho V19, không phải để tiếp tục V6.
 
 ## Đo và quy tắc quyết định (cố định trước)
 

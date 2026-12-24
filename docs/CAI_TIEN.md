@@ -10,7 +10,7 @@ Trạng thái: **Đã làm** (có mã và kết quả), **Đã làm, tuỳ chọ
 ### 1.0. Mô hình tinh chỉnh báo nhầm nhiều trên ảnh lũ
 
 - **Vấn đề.** Trên tập lũ đã khoá, E2c có recall người < 8 px và 8–16 px cao hơn mô hình gốc có ý nghĩa nhưng AP50 thấp hơn (0,148 so với 0,269; bỏ khung thiếu nhãn 0,233 so với 0,286), vì precision ở conf 0,25 chỉ 0,287 so với 0,615 (`flood.md`). Báo nhầm dồn ở video 480p Thái Nguyên và hai video không có người.
-- **Đề xuất (sau bảo vệ):** chọn ngưỡng tin cậy cho cảnh lũ trên một tập lũ riêng có nhãn (không dùng tập test đã khoá); hoặc thêm khung lũ không có người làm mẫu âm khi huấn luyện. Kiểm chứng trên một tập lũ mới, vì tập hiện tại đã dùng để đánh giá.
+- **Đề xuất (sau bảo vệ):** chọn ngưỡng tin cậy cho cảnh lũ trên một tập lũ riêng có nhãn (không dùng tập test đã khoá); hoặc thêm khung lũ không có người làm mẫu âm khi huấn luyện. Đã thử tinh chỉnh tiếp có mẫu âm (V6): dừng trước khi huấn luyện nhánh mẫu âm, vì nhánh đối chứng tinh chỉnh tiếp đã kéo mAP50 val xuống 0,77729, dưới 0,782 (`hard_negatives.md`); mẫu âm phải đưa vào lần huấn luyện đầy đủ. Kiểm chứng trên một tập lũ mới, vì tập hiện tại đã dùng để đánh giá.
 - **Trạng thái.** Đề xuất, chưa làm.
 
 ### 1.1. Mô hình chính yếu với người to (bay thấp)
@@ -146,4 +146,4 @@ Trạng thái: **Đã làm** (có mã và kết quả), **Đã làm, tuỳ chọ
 3. ~~Phóng to khi người dưới 8 px và lượt toàn ảnh cho người to~~ (cả hai kết quả âm: `upscale_small.md`, `full_pass.md`).
 4. ~~Đồng bộ thời gian metadata gimbal~~ (kết quả âm, `georef_sync.md`); còn lại ở mục 3.6: góc nhìn thật từng camera.
 5. Lấy mẫu C2A một phần (mục 1.1): chỉ khi còn khoảng 10 giờ GPU sau mục 1 và 2.
-6. Kế hoạch sau rà soát V1–V11 (ROADMAP mục 1.6): chọn mô hình theo độ cao (V12), cách gộp box (V13), tập lũ v2 (V14), dán người nhỏ lên nền lũ (V15), dữ liệu tìm kiếm cứu nạn công khai (V16), trạm xem lại ảnh cắt để lọc cảnh báo nhầm (V17), thêm seed (V18). V12, V13 (phần ghép hai mô hình) đã thử, không bật. Sau hai nhánh mẫu âm của V6 không chạy thêm cấu hình nào trên tập lũ đã khoá.
+6. Kế hoạch sau rà soát V1–V11 (ROADMAP mục 1.6): chọn mô hình theo độ cao (V12), cách gộp box (V13), tập lũ v2 (V14), dán người nhỏ lên nền lũ (V15), dữ liệu tìm kiếm cứu nạn công khai (V16), trạm xem lại ảnh cắt để lọc cảnh báo nhầm (V17), thêm seed (V18). V12, V13 (phần ghép hai mô hình) đã thử, không bật. Không chạy thêm cấu hình nào trên tập lũ đã khoá.

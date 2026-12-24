@@ -31,3 +31,10 @@
 
   Kể cả khi đạt, đổi mô hình của cấu hình cuối là quyết định của học viên (ROADMAP mục 6), và cần kiểm trên tập lũ v2 (V14).
 - **Không** chạy trên tập lũ đã khoá.
+
+## Bổ sung trước khi có kết quả
+
+Ghi sau khi nhánh đối chứng huấn luyện xong, trước khi nhánh ghép lưới xong và trước khi chạy dự đoán của nhánh nào. Nhánh đối chứng `E2cctl2_s0` có mAP50 val cuối 0,77729, dưới mô hình chính E2c (0,782): lịch 2 không đạt quy tắc của V6 (`hard_negatives.md`). So với nhánh đối chứng vẫn là phép so có kiểm soát (cùng lịch, cùng seed), nhưng một nhánh hơn nhánh đối chứng vẫn có thể kém E2c. Vì vậy:
+- báo thêm so cặp nhánh ghép lưới với E2c trên SeaDronesSee val (cấu hình cuối), VisDrone test-dev và AFO test;
+- nhánh ghép lưới chỉ là ứng viên thay mô hình chính nếu, ngoài ba điều kiện trên, AP50 trên SeaDronesSee val (cấu hình cuối) và AP50 dưới 8 px trên VisDrone test-dev **không thấp hơn E2c có ý nghĩa**;
+- nếu nhánh ghép lưới hơn nhánh đối chứng mà không đạt điều kiện so với E2c, kết luận là ghép lưới có tác dụng nhưng phải đưa vào một lần huấn luyện đầy đủ (Kaggle) mới dùng được.

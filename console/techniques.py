@@ -284,7 +284,7 @@ TECHNIQUES: list[dict[str, Any]] = [
         "docs": ["docs/results/size_select_altitude.md"],
     },
     {
-        "id": "mau_am", "stage": "detect", "name": "Mẫu âm từ khung lũ không người (V6)", "group": "huan_luyen", "status": "dang_do",
+        "id": "mau_am", "stage": "detect", "name": "Mẫu âm từ khung lũ không người (V6)", "group": "huan_luyen", "status": "da_bo",
         "papers": [{"cite": "Khai thác mẫu âm, cách làm phổ biến trong phát hiện vật", "idea": "Thêm ảnh nền không có vật để giảm báo nhầm."}],
         "ours": "Khung từ 13 video lũ mới, học viên duyệt là không người, thêm vào dữ liệu; tinh chỉnh tiếp với lr nhỏ (lịch 2) so với nhánh đối chứng cùng lịch. Bốn video giữ riêng để đếm báo nhầm.",
         "gain": "Nhắm thẳng điểm yếu đo được trên tập lũ (precision 0,287). Lịch 1 (lr tự chọn kèm warmup) kéo mô hình xuống nên đổi sang lịch 2.",
@@ -296,8 +296,9 @@ TECHNIQUES: list[dict[str, Any]] = [
         ],
         "numbers": [
             {"text": "Lịch 1 kéo mAP50 val từ 0,782 xuống 0,766, bỏ", "doc": "docs/results/hard_negatives.md"},
+            {"text": "Lịch 2 (lr 1e-4, không warmup): nhánh đối chứng cuối 0,77729, vẫn dưới 0,782, nên dừng theo quy tắc ghi trước", "doc": "docs/results/hard_negatives.md"},
         ],
-        "remember": "Đang chờ duyệt nhãn; mọi tham số ghi trước khi huấn luyện.",
+        "remember": "Kết quả âm về cách tinh chỉnh tiếp: 10 epoch từ mô hình đã hội tụ không giữ được mAP50 val; mẫu âm phải đưa vào lần huấn luyện đầy đủ.",
         "remember_doc": "",
         "files": ["tools/flood_negatives.py", "tools/finetune.py"],
         "docs": ["docs/results/hard_negatives.md"],
