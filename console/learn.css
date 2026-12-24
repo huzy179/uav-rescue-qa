@@ -484,3 +484,54 @@ b.num.masked::after { content: ""; }
 .lbody { overflow: hidden; }
 #page-learn .docwrap { min-width: 0; flex: 1; }
 .doc .md { font-size: 17px; line-height: 1.75; max-width: 720px; }
+
+/* ---------- Lộ trình học: một trang mở đầu, một thanh ở đáy ---------- */
+.lnav .navsep { margin: 0 4px 0 14px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .5px; }
+#lPath { overflow-y: auto; display: none; } #lPath.on { display: block; }
+.art.wide { max-width: 820px; }
+.pstart { display: flex; align-items: center; gap: 28px; padding: 20px 24px; margin: 6px 0 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.pstart > div { flex: none; width: 150px; }
+.pstart .big { font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.pstart .lbl { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
+.pstart .track, .pathbar .track { height: 6px; background: var(--raised2); border-radius: 9999px; overflow: hidden; }
+.pstart .fill, .pathbar .fill { height: 100%; background: var(--mint); border-radius: 9999px; transition: width .3s; }
+.pstart .btn.big { margin-left: auto; text-align: left; line-height: 1.4; }
+.btn.primary { background: var(--mint); border-color: var(--mint); color: #fff; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.05); }
+.alldone { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; color: var(--mint); font-weight: 600; }
+.ppart { margin-top: 34px; }
+.ppart h2 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.ppart .pcount { font-size: 14px; font-weight: 500; color: var(--muted); }
+.psteps { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.prow { display: flex; align-items: center; gap: 12px; padding: 0 14px; border-top: 1px solid var(--line-soft); }
+.prow:first-child { border-top: 0; }
+.prow .kchk { --gc: var(--mint); }
+.prow.done .kchk { background: var(--mint); color: #fff; }
+.prow.cur { background: color-mix(in srgb, var(--mint) 8%, transparent); }
+.pgo { flex: 1; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 13px 0; border: 0; background: none; text-align: left; cursor: pointer; color: var(--text); font: inherit; }
+.pgo:hover b { color: var(--blue); text-decoration: underline; }
+.pgo .pn { flex: none; width: 28px; font-size: 14px; font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; }
+.pgo .ptx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pgo .ptx b { font-size: 16.5px; color: var(--ink); font-weight: 600; line-height: 1.4; }
+.pgo .ptx span { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.prow.done .ptx b { color: var(--muted); }
+.pgo .pnext { flex: none; font-size: 12.5px; font-weight: 700; color: #fff; background: var(--mint); border-radius: 9999px; padding: 3px 10px; }
+.reflist { padding-left: 20px; } .reflist li { margin: 6px 0; }
+/* Thanh lộ trình: luôn ở đáy khi đang ở một bước; nút chính "Xong, sang bước tiếp". */
+.pathbar { flex: none; display: flex; align-items: center; gap: 18px; padding: 10px 22px; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -4px 14px rgba(0,0,0,.06); }
+.pathbar[hidden] { display: none; }
+.pathbar .pb-all { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pathbar .pb-where { flex: 1; min-width: 0; max-width: 520px; }
+.pathbar .pb-t { font-size: 14.5px; color: var(--muted); margin-bottom: 5px; display: flex; align-items: center; gap: 4px; }
+.pathbar .pb-t b { color: var(--ink); }
+.pathbar .pb-ok { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; color: var(--mint); font-weight: 600; font-size: 13px; }
+.pathbar .pb-ok svg.i { width: 14px; height: 14px; }
+.pathbar .pb-d { font-size: 12px; color: var(--faint); margin-top: 4px; }
+.pathbar .pb-acts { margin-left: auto; display: flex; gap: 8px; }
+.pathbar .btn { font-size: 14.5px; padding: 9px 16px; }
+/* Khi đi theo lộ trình, nút chuyển bài riêng của từng màn bị ẩn để chỉ còn một cách đi tiếp. */
+#page-learn.pathon .art .pager, #page-learn.pathon .art .learned, #page-learn.pathon #lMap .dnav { display: none; }
+#page-learn .pstart .btn.big { font-size: 15.5px; line-height: 1.4; width: auto; height: auto; padding: 12px 20px; border-radius: 10px; white-space: normal; }
+#page-learn .pathbar .btn.primary, #page-learn .pathbar .btn { width: auto; height: auto; line-height: 1.3; border-radius: 9px; font-size: 14.5px; }
+.pathbar .pb-t { gap: 8px; } .pathbar .pb-name { color: var(--ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#page-learn.pathon #lMap .dhead .acts { display: none; }

@@ -217,10 +217,10 @@ document.addEventListener("keydown", (ev) => {
   if (!$("page-learn") || !$("page-learn").classList.contains("on")) return;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
   if (ev.key === "Escape") { $("lPanel").style.display = "none"; $("lDisp").hidden = true; hideTip(); if (typing) document.activeElement.blur(); }
-  // Mũi tên trái, phải: bài trước, bài tiếp trong "Kỹ thuật & paper".
-  if ($("lTech").classList.contains("on") && tech && !typing && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")) {
-    const order = [null, ...techOrder().map(t => t.id)], i = order.indexOf(techOn) + (ev.key === "ArrowRight" ? 1 : -1);
-    if (i >= 0 && i < order.length) showTech(order[i]);
+  // Mũi tên trái, phải: bước trước, bước tiếp của lộ trình (trừ màn thẻ, nơi mũi tên đổi thẻ). Không tự đánh dấu xong.
+  if (pathCur && pathCur !== "cards" && !typing && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")) {
+    const steps = pathSteps(), i = steps.findIndex(x => x.key === pathCur) + (ev.key === "ArrowRight" ? 1 : -1);
+    if (i >= 0 && i < steps.length) goStep(steps[i].key);
   }
   if (ev.key === "/" && !typing) { ev.preventDefault(); $("lFilter").focus(); }
   if (ev.key === "Enter" && ev.target.classList && ev.target.classList.contains("term")) showTermPanel(+ev.target.dataset.k);
@@ -440,6 +440,7 @@ function showStage(s) {
       prev ? el("button", { className: "btn", textContent: "← " + prev.title, onclick: () => showStage(prev) }) : el("span"),
       next ? el("button", { className: "btn primary", textContent: next.title + " →", onclick: () => showStage(next) }) : el("span")));
   markTerms(d);
+  syncPath("stage:" + s.id);
   requestAnimationFrame(() => d.querySelectorAll(".fill").forEach(f => (f.style.width = f.dataset.w)));
   d.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" });
 }
@@ -710,6 +711,7 @@ function finishTech() {
   $("tArt").scrollTop = 0;
   renderSide();
   onArtScroll();
+  syncPath("tech:" + (techOn || "_"));
 }
 async function renderTech() {
   tech = tech || await getJson("/api/learn/techniques");
@@ -747,13 +749,86 @@ async function renderKeep() {
   markTerms($("lKeep"));
 }
 
+// ---------------- Lộ trình học: một đường duy nhất qua mọi thứ cần học ----------------
+// Thay vì bảy mục ngang hàng, mọi nội dung cần học xếp thành một dãy bước có thứ tự. Trang "Lộ trình học" là trang
+// mở đầu; thanh ở đáy màn hình luôn cho biết đang ở bước mấy và có nút "Xong, sang bước tiếp", nên không phải tự
+// nhớ đã đọc tới đâu. Tài liệu, thuật ngữ, tìm kiếm là phần tra cứu, nằm ngoài lộ trình.
+// Dấu "xong" dùng chung với dấu sẵn có: khâu bản đồ (doneStages), bài kỹ thuật (techKnown); bước khác ở pathDone.
+let pathDone = new Set(store.get("pathDone", [])), pathCur = null;
+function pathSteps() {
+  const simple = (key, part, title, sub, open) => ({ key, part, title, sub, open, isDone: () => pathDone.has(key), setDone: (v) => { v ? pathDone.add(key) : pathDone.delete(key); store.set("pathDone", [...pathDone]); } });
+  const steps = [
+    simple("quest", 0, "Đồ án trả lời ba câu hỏi gì", "Ba câu hỏi nghiên cứu, các câu hỏi con và trạng thái", async () => { showView("lQuest"); await renderQuestions(); }),
+    simple("map", 0, "Bản đồ: dữ liệu đi qua sáu khâu", "Nhìn một lượt cả đường đi trước khi vào từng khâu", async () => { showView("lMap"); $("lMap").scrollTop = 0; }),
+    ...allStages.map(s => ({ key: "stage:" + s.id, part: 0, title: s.title.replace(/^\d+\.\s*/, ""), sub: s.summary,
+      open: async () => { showView("lMap"); showStage(s); },
+      isDone: () => doneStages.has(s.id), setDone: (v) => { v ? doneStages.add(s.id) : doneStages.delete(s.id); store.set("stages", [...doneStages]); } })),
+    simple("tech:_", 1, "Tổng quan kỹ thuật", "Cấu hình cuối kết hợp những kỹ thuật nào, theo đường đi của dữ liệu", async () => { techOn = null; showView("lTech"); await renderTech(); }),
+    ...techOrder().map(t => ({ key: "tech:" + t.id, part: 1, title: t.name, sub: tech.status[t.status], status: t.status,
+      open: async () => { techOn = t.id; showView("lTech"); await renderTech(); },
+      isDone: () => techKnown.has(t.id), setDone: (v) => { v ? techKnown.add(t.id) : techKnown.delete(t.id); store.set("techKnown", [...techKnown]); } })),
+    simple("keep", 2, "Những điều cần nhớ", "Luận điểm, số phải thuộc, giới hạn tự nói trước, quy tắc đo", async () => { showView("lKeep"); await renderKeep(); }),
+    simple("cards", 2, "Ôn thuật ngữ bằng thẻ", "Lật thẻ, phím cách để lật, mũi tên để đổi thẻ", async () => { renderCards(); showView("lCards"); }),
+  ];
+  steps.forEach((s, i) => (s.n = i + 1));
+  return steps;
+}
+const PARTS = ["Phần 1. Bức tranh chung", "Phần 2. Kỹ thuật và paper", "Phần 3. Ôn trước buổi bảo vệ"];
+async function goStep(key) { const s = pathSteps().find(x => x.key === key); if (s) { await s.open(); syncPath(key); } }
+// Gọi sau mỗi lần đổi màn: hiện thanh lộ trình nếu màn đó là một bước, ẩn nếu là màn tra cứu.
+function syncPath(key) {
+  pathCur = key;
+  const bar = $("lPathBar"), steps = pathSteps(), i = steps.findIndex(s => s.key === key);
+  $("page-learn").classList.toggle("pathon", i >= 0);
+  if (i < 0) { bar.hidden = true; return; }
+  const s = steps[i], prev = steps[i - 1], next = steps[i + 1], done = steps.filter(x => x.isDone()).length;
+  bar.hidden = false;
+  fill(bar,
+    el("button", { className: "pb-all", title: "Xem cả lộ trình", onclick: () => openPath() }, icon("map"), el("span", { textContent: "Lộ trình" })),
+    el("div", { className: "pb-where" },
+      el("div", { className: "pb-t" }, el("b", { textContent: `Bước ${s.n}/${steps.length}` }), el("span", { className: "pb-name", textContent: s.title }), s.isDone() ? el("span", { className: "pb-ok" }, icon("check"), "đã xong") : null),
+      el("div", { className: "track" }, el("div", { className: "fill", style: { width: (100 * done / steps.length) + "%" } })),
+      el("div", { className: "pb-d", textContent: `${PARTS[s.part]} · ${done}/${steps.length} bước đã xong` })),
+    el("div", { className: "pb-acts" },
+      prev ? el("button", { className: "btn", onclick: () => goStep(prev.key), title: prev.title }, "← Bước trước") : null,
+      next ? el("button", { className: "btn primary", title: "Đánh dấu bước này xong rồi sang: " + next.title, onclick: () => { s.setDone(true); goStep(next.key); } }, icon("check"), "Xong, sang bước " + next.n + " →")
+        : el("button", { className: "btn primary", onclick: () => { s.setDone(true); openPath(); } }, icon("check"), "Xong lộ trình")));
+}
+function openPath() { showView("lPath"); renderPath(); }
+function renderPath() {
+  const steps = pathSteps(), done = steps.filter(s => s.isDone()).length, firstTodo = steps.find(s => !s.isDone());
+  const row = (s) => el("li", { className: "prow" + (s.isDone() ? " done" : "") + (firstTodo === s ? " cur" : "") },
+    el("button", { className: "kchk", ariaPressed: String(s.isDone()), title: s.isDone() ? "Bỏ đánh dấu xong" : "Đánh dấu xong", onclick: () => { s.setDone(!s.isDone()); const y = $("lPath").scrollTop; renderPath(); $("lPath").scrollTop = y; } }, icon("check")),
+    el("button", { className: "pgo", onclick: () => goStep(s.key) },
+      el("span", { className: "pn", textContent: s.n }),
+      el("span", { className: "ptx" }, el("b", { textContent: s.title }), el("span", { textContent: s.sub })),
+      firstTodo === s ? el("span", { className: "pnext", textContent: "Tiếp theo" }) : null));
+  fill($("lPath"), el("article", { className: "art wide" },
+    el("h1", { textContent: "Lộ trình học" }),
+    el("p", { className: "lead", textContent: `Mọi thứ cần nắm về đồ án, xếp thành ${steps.length} bước. Đi lần lượt từ trên xuống: mỗi bước mở đúng trang cần đọc, thanh ở đáy màn hình có nút "Xong, sang bước tiếp". Tiến độ lưu trên máy này.` }),
+    el("div", { className: "pstart" },
+      el("div", {}, el("div", { className: "big", textContent: `${done}/${steps.length}` }), el("div", { className: "lbl", textContent: "bước đã xong" }),
+        el("div", { className: "track" }, el("div", { className: "fill", style: { width: (100 * done / steps.length) + "%" } }))),
+      firstTodo ? el("button", { className: "btn primary big", onclick: () => goStep(firstTodo.key) }, done ? `Tiếp tục: bước ${firstTodo.n}, ${firstTodo.title} →` : `Bắt đầu: bước 1, ${firstTodo.title} →`)
+        : el("span", { className: "alldone" }, icon("check"), "Đã xong cả lộ trình")),
+    ...PARTS.map((p, k) => { const list = steps.filter(s => s.part === k), d = list.filter(s => s.isDone()).length;
+      return el("section", { className: "ppart" }, el("h2", {}, p, el("span", { className: "pcount", textContent: `${d}/${list.length}` })), el("ol", { className: "psteps" }, ...list.map(row))); }),
+    el("section", { className: "ppart ref" }, el("h2", { textContent: "Tra cứu khi cần (ngoài lộ trình)" }),
+      el("ul", { className: "reflist" },
+        el("li", {}, el("button", { className: "tl", textContent: "Tài liệu", onclick: () => $("navRead").click() }), " Đọc nguyên văn mọi file trong docs/, có mục lục và thời gian đọc."),
+        el("li", {}, el("button", { className: "tl", textContent: "Thuật ngữ", onclick: () => $("navGloss").click() }), " Bảng mọi thuật ngữ và ký hiệu (docs/THUAT_NGU.md)."),
+        el("li", {}, el("b", { textContent: "Ô tìm" }), " ở góc phải, phím /: tìm một từ trong mọi tài liệu.")))));
+  markTerms($("lPath"));
+}
+
 // Địa chỉ #tech, #keep… mở thẳng một màn; nút Back của trình duyệt quay lại màn trước.
-const VIEW_HASH = { lMap: "ban-do", lTech: "ky-thuat", lKeep: "can-nho", lRead: "tai-lieu", lGloss: "thuat-ngu", lQuest: "cau-hoi", lCards: "the" };
+const VIEW_HASH = { lPath: "lo-trinh", lMap: "ban-do", lTech: "ky-thuat", lKeep: "can-nho", lRead: "tai-lieu", lGloss: "thuat-ngu", lQuest: "cau-hoi", lCards: "the" };
 async function openHash() {
   const id = Object.keys(VIEW_HASH).find(k => "#" + VIEW_HASH[k] === location.hash);
   if (!id || $(id).classList.contains("on")) return;
   showView(id);
-  if (id === "lTech") await renderTech();
+  if (id === "lPath") renderPath();
+  else if (id === "lTech") await renderTech();
   else if (id === "lKeep") await renderKeep();
   else if (id === "lQuest") await renderQuestions();
   else if (id === "lGloss") renderGlossary($("lFilter").value);
@@ -764,8 +839,11 @@ window.addEventListener("hashchange", openHash);
 function showView(id) {
   if (VIEW_HASH[id] && location.hash !== "#" + VIEW_HASH[id]) history.pushState(null, "", "#" + VIEW_HASH[id]);
   document.querySelectorAll(".lview").forEach(v => v.classList.toggle("on", v.id === id));
-  document.querySelectorAll(".lnav .nb[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
+  // Màn thuộc lộ trình thì nút "Lộ trình học" sáng; màn tra cứu thì nút của nó sáng.
+  const navOf = { lMap: "lPath", lTech: "lPath", lKeep: "lPath", lQuest: "lPath" }[id] || id;
+  document.querySelectorAll(".lnav .nb[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === navOf));
   $("lPanel").style.display = "none"; hideTip();
+  syncPath({ lMap: "map", lTech: "tech:" + (techOn || "_"), lKeep: "keep", lQuest: "quest", lCards: "cards" }[id] || null);
 }
 function applyTheme() {
   $("page-learn").classList.toggle("light", theme === "light");
@@ -792,13 +870,10 @@ async function init() {
   const navBtn = (view, ic, label, onclick) => el("button", { className: "nb", dataset: { view }, onclick }, icon(ic), el("span", { className: "lbl", textContent: label }));
   page.replaceChildren(
     el("div", { className: "lnav" },
-      navBtn("lMap", "map", "Bản đồ dự án", () => { showView("lMap"); }),
-      navBtn("lTech", "layers", "Kỹ thuật & paper", async () => { showView("lTech"); await renderTech(); }),
-      navBtn("lKeep", "pin", "Cần nhớ", async () => { showView("lKeep"); await renderKeep(); }),
-      navBtn("lRead", "book", "Đọc tài liệu", () => { if (!currentDoc) openDoc(docs[0].path); else showView("lRead"); }),
-      navBtn("lGloss", "gloss", "Thuật ngữ", async () => { await loadGlossary(); renderGlossary($("lFilter").value); showView("lGloss"); }),
-      navBtn("lQuest", "quiz", "Câu hỏi", () => { showView("lQuest"); renderQuestions(); }),
-      navBtn("lCards", "cards", "Thẻ ghi nhớ", () => { renderCards(); showView("lCards"); }),
+      navBtn("lPath", "map", "Lộ trình học", () => openPath()),
+      el("span", { className: "navsep", textContent: "Tra cứu" }),
+      Object.assign(navBtn("lRead", "book", "Tài liệu", () => { if (!currentDoc) openDoc(docs[0].path); else showView("lRead"); }), { id: "navRead" }),
+      Object.assign(navBtn("lGloss", "gloss", "Thuật ngữ", async () => { await loadGlossary(); renderGlossary($("lFilter").value); showView("lGloss"); }), { id: "navGloss" }),
       el("div", { className: "search" }, icon("search"),
         el("input", { id: "lFilter", type: "search", placeholder: "Tìm trong mọi tài liệu, Enter", ariaLabel: "Tìm trong mọi tài liệu",
           onkeydown: (ev) => { if (ev.key === "Enter") search(ev.target.value); },
@@ -810,7 +885,8 @@ async function init() {
           el("span", { className: "aa", textContent: "Aa" }), el("span", { className: "lbl", textContent: "Hiển thị" })),
         el("div", { className: "disp-pop", id: "lDisp", hidden: true }))),
     el("div", { className: "lbody" },
-      el("div", { className: "lview on", id: "lMap" }),
+      el("div", { className: "lview on", id: "lPath" }),
+      el("div", { className: "lview", id: "lMap" }),
       el("div", { className: "lview", id: "lRead" },
         el("div", { className: "dlist", id: "lDocList" }),
         el("div", { className: "docwrap" },
@@ -827,6 +903,7 @@ async function init() {
       el("div", { className: "lview", id: "lCards" }),
       el("div", { className: "lview", id: "lSearch" }),
       el("div", { className: "lview", id: "lSrc" })),
+    el("div", { className: "pathbar", id: "lPathBar", hidden: true }),
     el("div", { id: "lTip", role: "tooltip" }), el("div", { className: "panel", id: "lPanel", role: "dialog" }));
   applyTheme(); syncBody();
   [mapData, docs, tech] = await Promise.all([getJson("/api/learn/map"), getJson("/api/learn/docs"), getJson("/api/learn/techniques")]);
@@ -834,7 +911,7 @@ async function init() {
   await loadGlossary();
   renderDocList();
   renderMap();
-  if (location.hash && location.hash !== "#ban-do") await openHash(); else showView("lMap");
+  if (location.hash && location.hash !== "#lo-trinh") await openHash(); else openPath();
   // Thời gian đọc ước tính, tính sau khi trang đã hiện.
   for (const d of docs) d.minutes = minutes(await loadDoc(d.path));
   renderDocList();
