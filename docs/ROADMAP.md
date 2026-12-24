@@ -84,14 +84,15 @@ Các kỹ thuật tiền xử lý và hậu xử lý rẻ đã thử gần hết
 - **V12: đã thử, không bật** (`size_select_altitude.md`). SeaDronesSee-MOT: AP50 không khác mô hình chính (−0,006), hơn mô hình gốc +0,101 có ý nghĩa; chỉ 0,150 số khung chọn mô hình gốc. Ngoại lệ khoá mã: công cụ mới `tools/size_select_altitude.py` kèm test.
 - **V17: không đạt quy tắc, không bật** (`alert_verify.md`): mô hình gốc trên ảnh cắt 256 (imgsz 640, τ = 0,25 cố định trước) loại 51/60 cảnh báo nhầm trên SeaDronesSee-MOT nhưng cũng loại 26/68 cảnh báo đúng, số người được cảnh báo 33 → 23 (mất ở v21 10 khung/giây, v5, v13; giữ đủ 12 người ở v21 2 khung/giây); mô hình chính trên ảnh cắt phóng to loại 65/68 cảnh báo đúng. Sơ bộ. Ngoại lệ khoá mã: `tools/alert_verify.py` kèm test, đánh giá ngoài pipeline, không sửa `ground/`.
 - **V19: không đạt quy tắc, không dùng** (`scale_match.md`): ghép lưới AFO thu nhỏ dạy được người dưới nước nhỏ trên chính ảnh ghép (AFO test ghép lưới, AP50 dưới 8 px 0,0489 → 0,3636) nhưng không chuyển sang người nhỏ thật: SeaDronesSee val ở cấu hình cuối −0,0165 so với nhánh đối chứng, không có ý nghĩa (kiểm chính không đạt); AFO test −0,0162, thấp hơn có ý nghĩa; VisDrone test-dev dưới 8 px +0,0039, có ý nghĩa. Một seed, sơ bộ; không đưa vào lần huấn luyện đầy đủ. Ngoại lệ khoá mã: `tools/scale_match.py` kèm test, cấu hình mới; không chạy tập lũ.
+- **V15: không đạt quy tắc, không dùng** (`copy_paste.md`): 1.000 ảnh dán người VisDrone/AFO train (6–24 px vào mạng) lên 138 khung lũ đã duyệt không người, tinh chỉnh tiếp so với nhánh đối chứng cùng lịch. Ảnh dán kiểm tra AP50 0,1236 → 0,5926 (có ý nghĩa, nhưng cùng cách dán nên có thể chỉ học dấu vết dán) mà báo nhầm trên 156 khung lũ giữ riêng không người tăng 0,083 → 0,288 box mỗi khung (có ý nghĩa, trượt điều kiện 2); VisDrone test-dev dưới 8 px −0,0142 so với E2c (có ý nghĩa, trượt). SeaDronesSee val +0,0869 không có ý nghĩa, AFO test +0,0183 có ý nghĩa. Một seed, sơ bộ. Lượt duyệt nền đầu bị bấm đảo nhãn, đã đảo lại trước khi dựng ảnh. Ngoại lệ khoá mã: `tools/copy_paste.py` kèm test, cấu hình mới; không chạy tập lũ đã khoá.
 - **V13 phần ghép hai mô hình: đã thử, không bật** (`box_merge.md`). Weighted NMS IoU 0,5 chọn trên hai tập val. SeaDronesSee-MOT: hơn mô hình chính +0,0973 có ý nghĩa nhưng không hơn ghép T = 45 có ý nghĩa; VisDrone test-dev: kém ghép T = 45 −0,0061 có ý nghĩa. Phần TTA chờ GPU. Ngoại lệ khoá mã: công cụ mới `tools/box_merge.py` kèm test, tuỳ chọn `--save-passes` (mặc định tắt) trong `tools/run_tta.py`.
 
 **Thứ tự đề xuất.**
 1. ~~Làm xong V6 mẫu âm~~: dừng, lịch tinh chỉnh tiếp không giữ được mAP50 val (`hard_negatives.md`).
 2. V12 và V13: rẻ, không đụng tập lũ.
 3. ~~V17~~: không đạt, xem lại ảnh cắt bằng mô hình có sẵn làm mất người (`alert_verify.md`).
-4. V14: điều kiện để kiểm chứng V15 và V16 trên cảnh lũ.
-5. V15.
+4. V14: điều kiện để kiểm chứng V16 trên cảnh lũ.
+5. ~~V15~~: không đạt, dán người làm tăng báo nhầm trên cảnh lũ không người (`copy_paste.md`).
 6. V18 và V16 chạy trên Kaggle song song khi có giờ.
 
 **Không làm, chỉ ghi vào hướng phát triển.**

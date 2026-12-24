@@ -234,6 +234,9 @@ Không. Messmer và cộng sự năm 2022, Ahmed và Pizarro năm 2025 đã làm
 **Vì sao mô hình đã tinh chỉnh lại kém mô hình gốc trên ảnh lũ?**
 Chỉ kém về AP50. Tinh chỉnh tăng recall người dưới 16 pixel, nhưng precision giảm (0,287 so với 0,615), báo nhầm dồn ở video 480p và ở đám đông. Mô hình gốc thận trọng hơn và mạnh hơn rõ với người lớn. Hướng sửa: chọn ngưỡng riêng cho cảnh lũ trên một tập lũ khác, hoặc thêm ảnh lũ không có người làm mẫu âm. Mẫu âm đã thử một lần và dừng trước khi huấn luyện nhánh mẫu âm: riêng việc tinh chỉnh tiếp đã kéo mAP50 val từ 0,782 xuống 0,77729, nên cần huấn luyện lại từ đầu.
 
+**Không có người nhỏ trên cảnh lũ để học, sao không dán người vào ảnh lũ?**
+Em đã thử. Em dán người cắt từ VisDrone và AFO, 6 đến 24 pixel, lên 138 khung lũ thật đã duyệt không người, rồi tinh chỉnh tiếp, quy tắc ghi trước khi huấn luyện. Trên ảnh dán kiểm tra, AP50 từ 0,1236 lên 0,5926, nhưng ảnh kiểm tra dùng cùng cách dán nên có thể mô hình chỉ học dấu vết dán. Trên 156 khung lũ thật không người, báo nhầm tăng từ 0,083 lên 0,288 box mỗi khung, có ý nghĩa. Không đạt quy tắc, không dùng.
+
 **Khung có đám đông chưa gán nhãn, sao không sửa?**
 Tập đã khoá trước khi chạy mô hình. Sửa nhãn sau khi xem kết quả là chỉnh dữ liệu theo mô hình. Em giữ số của tập đã khoá làm số chính và báo thêm số khi bỏ khung đó; kết luận không đổi.
 

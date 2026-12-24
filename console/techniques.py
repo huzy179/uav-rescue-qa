@@ -373,6 +373,30 @@ TECHNIQUES: list[dict[str, Any]] = [
         "docs": ["docs/results/temporal_fusion.md"],
     },
     {
+        "id": "dan_nguoi", "stage": "detect", "name": "Dán người nhỏ lên nền lũ (V15)", "group": "huan_luyen", "status": "da_bo",
+        "papers": [
+            {"cite": "Kisantal và cộng sự 2019", "idea": "Cắt dán vật nhỏ tăng AP vật nhỏ; dán vài lần mỗi ảnh tốt hơn dán nhiều."},
+            {"cite": "Dwibedi và cộng sự 2017, Cut, Paste and Learn", "idea": "Trộn nhiều cách hoà biên để mô hình không học dấu vết dán."},
+        ],
+        "ours": "Cắt người VisDrone và AFO train, dán 2–6 người mỗi ảnh ở 6–24 px vào mạng lên khung lũ thật đã duyệt không người (mặt nạ elip, hoà Gauss hoặc Poisson); 1.000 ảnh, tinh chỉnh tiếp so với nhánh đối chứng cùng lịch.",
+        "gain": "Không có tập công khai nào có người nhỏ trên cảnh lũ; dán lên nền lũ thật thay vì thu nhỏ ảnh như V19. Kiểm thêm báo nhầm trên khung lũ giữ riêng không người.",
+        "combines": ["tinh_chinh", "mau_am", "khop_co"],
+        "steps": [
+            "Học viên duyệt khung lũ: chỉ giữ khung không người.",
+            "Cắt người nguồn, thu nhỏ về 6–24 px vào mạng, dán không chồng nhau.",
+            "Tinh chỉnh tiếp 10 epoch; kiểm trên ảnh dán kiểm tra, khung lũ không người, SeaDronesSee, VisDrone, AFO.",
+        ],
+        "numbers": [
+            {"text": "Ảnh dán kiểm tra: AP50 0,1236 → 0,5926 (cùng cách dán, có thể chỉ học dấu vết dán)", "doc": "docs/results/copy_paste.md"},
+            {"text": "Báo nhầm trên 156 khung lũ không người: 0,083 → 0,288 box mỗi khung (cao hơn có ý nghĩa)", "doc": "docs/results/copy_paste.md"},
+            {"text": "VisDrone test-dev dưới 8 px: −0,0142 so với E2c (thấp hơn có ý nghĩa)", "doc": "docs/results/copy_paste.md"},
+        ],
+        "remember": "Không đạt quy tắc ghi trước: tăng mạnh trên ảnh dán nhưng báo nhầm trên cảnh lũ thật tăng từ 0,083 lên 0,288 box mỗi khung.",
+        "remember_doc": "docs/results/copy_paste.md",
+        "files": ["tools/copy_paste.py"],
+        "docs": ["docs/results/copy_paste.md"],
+    },
+    {
         "id": "xem_lai", "stage": "ground", "name": "Trạm xem lại ảnh cắt của cảnh báo (V17)", "group": "tram", "status": "da_bo",
         "papers": [{"cite": "Cascade, kiểm tra hai tầng (Viola, Jones 2001)", "idea": "Tầng sau chậm hơn nhưng kỹ hơn, chỉ xem lại những gì tầng đầu báo."}],
         "ours": "Dựng lại đúng ảnh cắt 256 × 256 trạm nhận kèm mỗi cảnh báo, chạy mô hình có sẵn ở imgsz 640; không có box người conf ≥ 0,25 khớp box cảnh báo thì đánh dấu \"cần xem lại\". Ngưỡng cố định trước, đánh giá ngoài pipeline.",
