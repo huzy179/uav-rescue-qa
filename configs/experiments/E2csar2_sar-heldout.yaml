@@ -1,0 +1,8 @@
+# V16 kiểm cơ chế: ảnh tìm kiếm cứu nạn giữ riêng (HERIDAL phần test đã bỏ trùng + 20% chuyến bay WiSARD, tools/sar_data.py split-sample, seed 0), toàn ảnh 1280, trọng số E2csar2_s0 (docs/results/sar_data.md).
+source: data/processed/sar_mix/heldout/images
+model: runs/train/E2csar2_s0/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/sar-heldout/E2csar2

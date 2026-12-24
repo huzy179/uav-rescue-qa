@@ -1,0 +1,8 @@
+# V16 thêm dữ liệu tìm kiếm cứu nạn (tools/sar_data.py), trên AFO test: như E2c_afo.yaml, trọng số E2csar2_s0 (docs/results/sar_data.md).
+source: data/processed/afo/images/test
+model: runs/train/E2csar2_s0/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/afo/E2csar2
