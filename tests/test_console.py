@@ -132,3 +132,11 @@ def test_cau_hoi_nghien_cuu_doc_tu_tong_quan() -> None:
             # Mỗi câu hỏi con trỏ tới một khâu có trên bản đồ và tới file nguồn có thật.
             assert sub["id"].startswith(q["id"]) and sub["stage"] in stages, sub["id"]
             assert sub["kind"] in {"done", "tool", "wait"} and all(s["doc"] for s in sub["sources"]), sub["id"]
+
+
+def test_hieu_du_an_ky_thuat_va_can_nho() -> None:
+    client = TestClient(create_app(None))
+    data = client.get("/api/learn/techniques").json()
+    assert {"techniques", "status", "groups", "chain", "remember"} <= set(data)
+    assert data["chain"][0] in {t["id"] for t in data["techniques"]}
+    assert all(g["items"] for g in data["remember"])

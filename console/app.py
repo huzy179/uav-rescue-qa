@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 
 from console.errors import load_datasets, image_errors, list_runs, short_side, summarize
 from console.learn import asset_path, list_docs, load_glossary, project_map, read_doc, read_source, research_questions
+from console.techniques import techniques
 from console.report import ROOT as REPORTS, build_report
 from console.runs import RunManager, RunRequest, list_sources
 from console.sandbox import LIVE_PORT, SandboxManager, SandboxRequest, compare, list_devices
@@ -64,6 +65,11 @@ def create_app(
     @app.get("/api/learn/map")
     def learn_map() -> dict[str, Any]:
         return project_map()
+
+    @app.get("/api/learn/techniques")
+    def learn_techniques() -> dict[str, Any]:
+        """Kỹ thuật, paper gốc, cải tiến, số liệu; và các điều cần nhớ (console/techniques.py)."""
+        return techniques()
 
     @app.get("/api/learn/questions")
     def learn_questions() -> dict[str, Any]:

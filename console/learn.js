@@ -41,6 +41,8 @@ const ICONS = {
   code: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M10 12l-2 2 2 2M14 12l2 2-2 2"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',
   why: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
 };
 // replaceChildren không bỏ null như el(): lọc trước, nếu không sẽ hiện chữ "null".
@@ -355,6 +357,11 @@ function renderMap(keepDetail) {
           el("button", { className: "rqchip more", onclick: async () => { showView("lQuest"); await renderQuestions(rqFilter ? "RQ" + rqFilter.slice(-1) : null); } }, "Xem các câu hỏi con →"))),
       ring()),
     el("div", { className: "mapwrap" },
+      el("div", { className: "quick" },
+        el("button", { className: "qcard", onclick: async () => { showView("lTech"); await renderTech(); } }, el("div", { className: "ico" }, icon("layers")),
+          el("div", {}, el("b", { textContent: "Kỹ thuật & paper" }), el("span", { textContent: "Paper gốc, luận văn đổi gì, cải thiện gì, kết hợp gì, thuật toán, số liệu" }))),
+        el("button", { className: "qcard amber", onclick: async () => { showView("lKeep"); await renderKeep(); } }, el("div", { className: "ico" }, icon("pin")),
+          el("div", {}, el("b", { textContent: "Cần nhớ" }), el("span", { textContent: "Luận điểm, số phải thuộc, giới hạn tự nói trước; che số để tự kiểm tra" })))),
       el("div", { className: "sectionlabel", textContent: "Đường đi của dữ liệu" }),
       el("div", { className: "flow" }, ...flow),
       el("div", { className: "sectionlabel", style: { "margin-top": "26px" }, textContent: "Hai mảng nằm cạnh đường đi" }),
@@ -381,6 +388,15 @@ function quizItem(q, n) {
   box.append(btn, el("div", { className: "a" }, q.a, el("a", { className: "lk src", textContent: "Nguồn: " + q.doc, dataset: { doc: q.doc } })));
   return box;
 }
+// Kỹ thuật thuộc khâu này (console/techniques.py, khoá stage); bấm để mở màn Kỹ thuật & paper.
+function stageTech(id) {
+  if (!tech) return null;
+  const list = tech.techniques.filter(t => t.stage === id);
+  if (!list.length) return null;
+  return el("div", { className: "dcell wide" }, el("h4", {}, icon("layers"), `Kỹ thuật và paper ở khâu này (${list.length})`),
+    el("div", { className: "combo" }, ...list.map(t => el("button", { className: "stagechip " + STATUS_CLS[t.status], title: tech.status[t.status],
+      onclick: async () => { techOn = t.id; showView("lTech"); await renderTech(); } }, el("span", { className: "dot " + STATUS_CLS[t.status] }), t.name))));
+}
 function showStage(s) {
   const i = allStages.findIndex(x => x.id === s.id), prev = allStages[i - 1], next = allStages[i + 1];
   const done = doneStages.has(s.id);
@@ -404,6 +420,7 @@ function showStage(s) {
       el("div", { className: "dcell wide" }, el("h4", {}, icon("chart"), "Kết quả đã có"),
         s.metrics.length ? el("div", { className: "metrics" }, ...s.metrics.map(m => metricCard(m, s.color))) : null,
         el("ul", {}, ...s.results.map(r => el("li", {}, r.text + " ", el("a", { className: "lk", textContent: "→ " + r.doc.replace(/^docs\//, ""), dataset: { doc: r.doc } }))))),
+      stageTech(s.id),
       el("div", { className: "dcell wide" }, el("h4", {}, icon("quiz"), `Tự kiểm tra (${s.quiz.length} câu)`),
         el("div", { className: "quiz noterm" }, ...s.quiz.map((q, k) => quizItem(q, k + 1)))),
       el("div", { className: "dcell" }, el("h4", {}, icon("code"), "File chứa nó (bấm để xem mã)"),
@@ -532,7 +549,7 @@ async function renderQuestions(focus) {
   $("lQuest").replaceChildren(
     el("div", { className: "qhero" },
       el("div", {}, el("h2", { textContent: "Ba câu hỏi nghiên cứu và các câu hỏi con" }),
-        el("p", { textContent: "Ba câu hỏi chính theo đề cương. Mỗi câu chia thành các câu hỏi con đo được, ghi rõ trả lời bằng phép đo nào, thuộc khâu nào trên bản đồ, đã có kết quả chưa. Đọc từ TONG_QUAN mục 1.3 (đề xuất 6/11, chờ cô)." })),
+        el("p", { textContent: "Ba câu hỏi chính theo đề cương. Mỗi câu chia thành các câu hỏi con đo được, ghi rõ trả lời bằng phép đo nào, thuộc khâu nào trên bản đồ, đã có kết quả chưa. Đọc từ TONG_QUAN mục 1.3." })),
       el("div", { className: "qstat" },
         ...Object.entries(STATUS).map(([k, v]) => el("div", { className: "qs " + k }, el("b", { textContent: count(k) }), el("span", { textContent: v }))),
         el("div", { className: "qs" }, el("b", { textContent: total }), el("span", { textContent: "câu hỏi con" })))),
@@ -543,7 +560,157 @@ async function renderQuestions(focus) {
   if (focus) $("rq-" + focus)?.scrollIntoView({ block: "start" });
 }
 
+// ---------------- Kỹ thuật và paper (console/techniques.py) ----------------
+let tech = null, techFilter = { status: null, group: null, q: "" }, techOn = null, maskNums = store.get("mask", false);
+let techKnown = new Set(store.get("techKnown", [])), keepKnown = new Set(store.get("keepKnown", []));
+const STATUS_CLS = { dang_dung: "st-on", tuy_chon: "st-opt", dang_do: "st-run", da_bo: "st-off" };
+const NUM_RE = /(\d+,\d+(?:–\d+,\d+)?|\d+\/\d+)/g;
+// Số trong câu in đậm cùng cột; khi bật "Che số" thì số thành ô mờ, bấm để lộ (tự kiểm tra trí nhớ).
+function withNums(text) {
+  const out = el("span", {});
+  text.split(NUM_RE).forEach((part, i) => {
+    if (i % 2 === 0) { if (part) out.append(part); return; }
+    const n = el("b", { className: "num" + (maskNums ? " masked" : ""), textContent: part, title: maskNums ? "Bấm để xem số" : "" });
+    if (maskNums) n.onclick = (ev) => { ev.stopPropagation(); n.classList.remove("masked"); n.title = ""; };
+    out.append(n);
+  });
+  return out;
+}
+const techById = (id) => tech.techniques.find(t => t.id === id);
+function statusPill(s) { return el("span", { className: "spill " + STATUS_CLS[s], textContent: tech.status[s] }); }
+function maskToggle(rerender) {
+  return el("button", { className: "chip" + (maskNums ? " on" : ""), title: "Che mọi con số để tự kiểm tra, bấm vào ô để lộ số", onclick: () => { maskNums = !maskNums; store.set("mask", maskNums); rerender(); } },
+    icon("quiz"), maskNums ? "Đang che số" : "Che số để tự kiểm tra");
+}
+function techMatches(t) {
+  const q = techFilter.q.toLowerCase();
+  const hay = [t.name, t.ours, t.gain, t.remember, ...t.papers.map(p => p.cite + p.idea)].join(" ").toLowerCase();
+  return (!techFilter.status || t.status === techFilter.status) && (!techFilter.group || t.group === techFilter.group) && (!q || hay.includes(q));
+}
+function renderChain() {
+  const nodes = [];
+  tech.chain.forEach((id, i) => {
+    const t = techById(id);
+    if (i) nodes.push(el("div", { className: "carrow", ariaHidden: "true" }));
+    nodes.push(el("button", { className: "cnode" + (techOn === id ? " on" : ""), onclick: () => showTech(id) },
+      el("span", { className: "cn", textContent: String(i + 1) }),
+      el("b", { textContent: t.name }),
+      el("span", { className: "cp", textContent: t.papers[0].cite })));
+  });
+  return el("div", { className: "chainbox" },
+    el("div", { className: "sectionlabel", textContent: "Cấu hình cuối kết hợp những gì (theo đường đi của dữ liệu)" }),
+    el("div", { className: "chain" }, ...nodes),
+    el("p", { className: "mapnote", style: { margin: "10px 0 0" }, textContent: "Mỗi mắt xích là một kỹ thuật đang dùng; bấm để xem paper gốc, phần luận văn đổi, thuật toán và số liệu. Các kỹ thuật ở trạm mặt đất và đã thử bỏ nằm trong danh sách bên dưới." }));
+}
+function renderTechList() {
+  const list = tech.techniques.filter(techMatches);
+  const count = (s) => tech.techniques.filter(t => t.status === s).length;
+  $("tList").replaceChildren(
+    el("div", { className: "chips" },
+      el("button", { className: "chip" + (techFilter.status ? "" : " on"), textContent: `Tất cả (${tech.techniques.length})`, onclick: () => { techFilter.status = null; renderTechList(); } }),
+      ...Object.entries(tech.status).map(([k, v]) => el("button", { className: "chip" + (techFilter.status === k ? " on" : ""), onclick: () => { techFilter.status = techFilter.status === k ? null : k; renderTechList(); } },
+        el("span", { className: "dot " + STATUS_CLS[k] }), `${v} (${count(k)})`))),
+    el("div", { className: "chips small" },
+      ...Object.entries(tech.groups).map(([k, v]) => el("button", { className: "chip" + (techFilter.group === k ? " on" : ""), textContent: v, onclick: () => { techFilter.group = techFilter.group === k ? null : k; renderTechList(); } }))),
+    el("input", { className: "tfilter", type: "search", placeholder: "Lọc theo tên, paper, nội dung…", value: techFilter.q, ariaLabel: "Lọc kỹ thuật",
+      oninput: (ev) => { techFilter.q = ev.target.value; const pos = ev.target.selectionStart; renderTechList(); const i = document.querySelector("#tList .tfilter"); i.focus(); i.setSelectionRange(pos, pos); } }),
+    ...(list.length ? [] : [el("p", { className: "mapnote", textContent: "Không có kỹ thuật nào khớp." })]),
+    ...list.map(t => el("button", { className: "tcard " + STATUS_CLS[t.status] + (techOn === t.id ? " on" : ""), onclick: () => showTech(t.id) },
+      el("div", { className: "th" }, el("b", { textContent: t.name }), techKnown.has(t.id) ? el("span", { className: "known", title: "Đã thuộc" }, icon("check")) : null),
+      el("div", { className: "tp", textContent: t.papers.map(p => p.cite).join(" · ") }),
+      el("div", { className: "tm" }, statusPill(t.status), el("span", { className: "tg", textContent: tech.groups[t.group] })))));
+}
+function showTech(id) {
+  techOn = id;
+  const t = techById(id), visible = tech.techniques.filter(techMatches), i = visible.findIndex(x => x.id === id);
+  const prev = visible[i - 1], next = visible[i + 1], known = techKnown.has(id);
+  const d = $("tDetail");
+  d.replaceChildren(
+    el("div", { className: "thead " + STATUS_CLS[t.status] },
+      el("div", {}, el("div", { className: "tm" }, statusPill(t.status), el("span", { className: "tg", textContent: tech.groups[t.group] })),
+        el("h3", { textContent: t.name })),
+      el("div", { className: "acts" }, maskToggle(() => showTech(id)),
+        el("button", { className: "btn" + (known ? " done" : ""), onclick: () => { known ? techKnown.delete(id) : techKnown.add(id); store.set("techKnown", [...techKnown]); showTech(id); } },
+          icon("check"), known ? "Đã thuộc" : "Đánh dấu đã thuộc"))),
+    el("div", { className: "tkeep" }, icon("bulb"), el("div", {}, el("div", { className: "tt", textContent: "Cần nhớ" }), withNums(t.remember))),
+    el("div", { className: "tsec" }, el("h4", {}, icon("book"), `Paper gốc (${t.papers.length})`),
+      el("div", { className: "papers" }, ...t.papers.map(p => el("div", { className: "paper" }, el("b", { textContent: p.cite }), el("p", {}, withNums(p.idea)))))),
+    el("div", { className: "tcols" },
+      el("div", { className: "tsec" }, el("h4", {}, icon("code"), "Luận văn làm gì"), el("p", { innerHTML: inline(t.ours, "docs/x.md") })),
+      el("div", { className: "tsec gain" }, el("h4", {}, icon("chart"), "Khác và cải thiện gì so với paper"), el("p", {}, withNums(t.gain)))),
+    el("div", { className: "tsec" }, el("h4", {}, icon("why"), "Thuật toán từng bước"),
+      el("ol", { className: "steps" }, ...t.steps.map(s => el("li", {}, withNums(s))))),
+    el("div", { className: "tsec" }, el("h4", {}, icon("chart"), "Số liệu đã đo"),
+      el("ul", { className: "nums" }, ...t.numbers.map(n => el("li", {}, withNums(n.text), " ", el("a", { className: "lk src", textContent: "→ " + n.doc.replace(/^docs\/(results\/)?/, ""), dataset: { doc: n.doc } }))))),
+    t.combines.length ? el("div", { className: "tsec" }, el("h4", {}, icon("map"), "Kết hợp với"),
+      el("div", { className: "combo" }, ...t.combines.map(c => { const o = techById(c); return el("button", { className: "stagechip " + STATUS_CLS[o.status], onclick: () => showTech(c) }, el("span", { className: "dot " + STATUS_CLS[o.status] }), o.name); }))) : null,
+    el("div", { className: "tcols" },
+      el("div", { className: "tsec" }, el("h4", {}, icon("code"), "Mã nguồn (bấm để xem)"), el("div", { className: "files" }, ...t.files.map(f => el("code", { className: "lk", textContent: f, dataset: { src: f } })))),
+      el("div", { className: "tsec" }, el("h4", {}, icon("book"), "Đọc thêm"), el("ul", {}, ...t.docs.map(f => el("li", {}, el("a", { className: "lk", textContent: f.replace(/^docs\//, ""), dataset: { doc: f } })))))),
+    el("div", { className: "dnav" },
+      prev ? el("button", { className: "btn", textContent: "← " + prev.name, onclick: () => showTech(prev.id) }) : el("span"),
+      next ? el("button", { className: "btn primary", textContent: next.name + " →", onclick: () => showTech(next.id) }) : el("span")));
+  markTerms(d);
+  d.scrollTop = 0;
+  renderTechList();
+  document.querySelectorAll("#lTech .cnode").forEach((b, k) => b.classList.toggle("on", tech.chain[k] === id));
+}
+async function renderTech() {
+  tech = tech || await getJson("/api/learn/techniques");
+  const count = (s) => tech.techniques.filter(t => t.status === s).length;
+  $("lTech").replaceChildren(
+    el("div", { className: "qhero" },
+      el("div", {}, el("h2", { textContent: "Kỹ thuật, paper và số liệu" }),
+        el("p", { textContent: "Mỗi kỹ thuật: paper gốc làm gì, luận văn đổi gì, cải thiện gì so với paper, kết hợp với kỹ thuật nào, thuật toán từng bước, số đã đo kèm file nguồn. Mọi con số được test đối chiếu với docs/results." })),
+      el("div", { className: "qstat" }, ...Object.entries(tech.status).map(([k, v]) => el("div", { className: "qs" }, el("b", { className: STATUS_CLS[k], textContent: count(k) }), el("span", { textContent: v }))))),
+    el("div", { className: "techwrap" }, renderChain(),
+      el("div", { className: "tsplit" }, el("div", { className: "tlist", id: "tList" }), el("div", { className: "tdetail", id: "tDetail" }))));
+  renderTechList();
+  showTech(techOn || tech.chain[0]);
+}
+
+// ---------------- Cần nhớ ----------------
+async function renderKeep() {
+  tech = tech || await getJson("/api/learn/techniques");
+  const items = tech.remember.flatMap(g => g.items), done = items.filter(i => keepKnown.has(i.text)).length;
+  const pct = Math.round(100 * done / items.length);
+  $("lKeep").replaceChildren(
+    el("div", { className: "qhero" },
+      el("div", {}, el("h2", { textContent: "Những điều cần nhớ trước buổi bảo vệ" }),
+        el("p", { textContent: "Luận điểm, con số phải thuộc, giới hạn nên tự nói trước khi hội đồng hỏi, và quy tắc đo. Bật \"Che số\" để tự kiểm tra: bấm vào ô mờ để xem số. Tiến độ lưu trên máy này." })),
+      el("div", { className: "kprog" }, el("div", { className: "num", textContent: `${done}/${items.length}` }), el("div", { className: "lbl", textContent: "điều đã thuộc" }),
+        el("div", { className: "track" }, el("div", { className: "fill", style: { width: pct + "%" } })))),
+    el("div", { className: "keepwrap" },
+      el("div", { className: "chips" }, maskToggle(renderKeep),
+        el("button", { className: "chip", textContent: "Bỏ đánh dấu tất cả", onclick: () => { keepKnown.clear(); store.set("keepKnown", []); renderKeep(); } }),
+        el("button", { className: "chip", onclick: async () => { showView("lTech"); await renderTech(); } }, icon("book"), "Xem theo từng kỹ thuật →")),
+      ...tech.remember.map((g, gi) => el("section", { className: "kgroup g" + gi },
+        el("h3", { textContent: g.group }),
+        el("div", { className: "kitems" }, ...g.items.map(it => {
+          const k = keepKnown.has(it.text);
+          return el("div", { className: "kitem" + (k ? " known" : "") },
+            el("button", { className: "kchk", ariaPressed: String(k), title: k ? "Bỏ đánh dấu" : "Đánh dấu đã thuộc", onclick: () => { k ? keepKnown.delete(it.text) : keepKnown.add(it.text); store.set("keepKnown", [...keepKnown]); renderKeep(); } }, icon("check")),
+            el("div", { className: "kt" }, withNums(it.text), it.doc ? el("a", { className: "lk src", textContent: " → " + it.doc.replace(/^docs\/(results\/)?/, ""), dataset: { doc: it.doc } }) : null));
+        }))))));
+  markTerms($("lKeep"));
+}
+
+// Địa chỉ #tech, #keep… mở thẳng một màn; nút Back của trình duyệt quay lại màn trước.
+const VIEW_HASH = { lMap: "ban-do", lTech: "ky-thuat", lKeep: "can-nho", lRead: "tai-lieu", lGloss: "thuat-ngu", lQuest: "cau-hoi", lCards: "the" };
+async function openHash() {
+  const id = Object.keys(VIEW_HASH).find(k => "#" + VIEW_HASH[k] === location.hash);
+  if (!id || $(id).classList.contains("on")) return;
+  showView(id);
+  if (id === "lTech") await renderTech();
+  else if (id === "lKeep") await renderKeep();
+  else if (id === "lQuest") await renderQuestions();
+  else if (id === "lGloss") renderGlossary($("lFilter").value);
+  else if (id === "lCards") renderCards();
+  else if (id === "lRead" && !currentDoc) openDoc(docs[0].path);
+}
+window.addEventListener("hashchange", openHash);
 function showView(id) {
+  if (VIEW_HASH[id] && location.hash !== "#" + VIEW_HASH[id]) history.pushState(null, "", "#" + VIEW_HASH[id]);
   document.querySelectorAll(".lview").forEach(v => v.classList.toggle("on", v.id === id));
   document.querySelectorAll(".lnav .nb[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
   $("lPanel").style.display = "none"; hideTip();
@@ -565,6 +732,8 @@ async function init() {
   page.replaceChildren(
     el("div", { className: "lnav" },
       navBtn("lMap", "map", "Bản đồ dự án", () => { showView("lMap"); }),
+      navBtn("lTech", "layers", "Kỹ thuật & paper", async () => { showView("lTech"); await renderTech(); }),
+      navBtn("lKeep", "pin", "Cần nhớ", async () => { showView("lKeep"); await renderKeep(); }),
       navBtn("lRead", "book", "Đọc tài liệu", () => { if (!currentDoc) openDoc(docs[0].path); else showView("lRead"); }),
       navBtn("lGloss", "gloss", "Thuật ngữ", async () => { await loadGlossary(); renderGlossary($("lFilter").value); showView("lGloss"); }),
       navBtn("lQuest", "quiz", "Câu hỏi", () => { showView("lQuest"); renderQuestions(); }),
@@ -586,6 +755,8 @@ async function init() {
           el("div", { className: "doc", id: "lDoc", onscroll: onDocScroll }),
           el("button", { className: "totop", id: "lTop", title: "Lên đầu trang", ariaLabel: "Lên đầu trang", onclick: () => ($("lDoc").scrollTop = 0) }, icon("up"))),
         el("div", { className: "toc", id: "lToc" })),
+      el("div", { className: "lview", id: "lTech" }),
+      el("div", { className: "lview", id: "lKeep" }),
       el("div", { className: "lview", id: "lGloss" }),
       el("div", { className: "lview", id: "lQuest" }),
       el("div", { className: "lview", id: "lCards" }),
@@ -593,12 +764,12 @@ async function init() {
       el("div", { className: "lview", id: "lSrc" })),
     el("div", { id: "lTip", role: "tooltip" }), el("div", { className: "panel", id: "lPanel", role: "dialog" }));
   applyTheme(); syncBody();
-  [mapData, docs] = await Promise.all([getJson("/api/learn/map"), getJson("/api/learn/docs")]);
+  [mapData, docs, tech] = await Promise.all([getJson("/api/learn/map"), getJson("/api/learn/docs"), getJson("/api/learn/techniques")]);
   allStages = [...mapData.stages, ...mapData.side];
   await loadGlossary();
   renderDocList();
   renderMap();
-  showView("lMap");
+  if (location.hash && location.hash !== "#ban-do") await openHash(); else showView("lMap");
   // Thời gian đọc ước tính, tính sau khi trang đã hiện.
   for (const d of docs) d.minutes = minutes(await loadDoc(d.path));
   renderDocList();
