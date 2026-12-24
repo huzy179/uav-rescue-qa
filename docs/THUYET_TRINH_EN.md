@@ -107,7 +107,7 @@ For Jetson devices I only have an estimate from a timing simulation: about 4 fra
 [1:00] Research question 3: confirmation, on a real sequence with telemetry.
 At 2 frames per second, grouping on ground coordinates alerts 12 of 19 people; ByteTrack alerts only 2.
 But I want to be clear about the trade-off. At 10 frames per second, ByteTrack catches up, 12 against 13 of 26 people, and it has only 2 false alerts out of 39, against 44 out of 78 for ground grouping.
-So the advantage of ground grouping exists only at low processing rates. Its price is duplicate and false alerts, which the ground station reduces by merging alerts into incidents.
+So the advantage of ground grouping exists only at low processing rates. Its price is duplicate and false alerts, which the ground station reduces by merging alerts into incidents. I also tried letting the station re-run the base model on each alert's crop: it removes 51 of 60 false alerts, but the number of people alerted falls from 33 to 23, so it is not enabled.
 
 ## Slide 16
 

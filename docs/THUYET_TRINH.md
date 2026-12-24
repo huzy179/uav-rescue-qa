@@ -107,7 +107,7 @@ Với Jetson, em chỉ có ước lượng từ mô phỏng thời gian: khoản
 [1:00] Câu hỏi 3: xác nhận, trên một chuỗi video thật có telemetry.
 Ở 2 khung mỗi giây, xác nhận theo toạ độ mặt đất cảnh báo được 12 trên 19 người; ByteTrack chỉ được 2.
 Nhưng em muốn nói rõ đánh đổi. Ở 10 khung mỗi giây, ByteTrack bắt kịp, 12 so với 13 trên 26 người, và chỉ có 2 cảnh báo nhầm trên 39, trong khi gom theo mặt đất có 44 nhầm trên 78.
-Như vậy lợi thế của cách gom theo mặt đất chỉ có khi xử lý ít khung. Cái giá của nó là cảnh báo lặp và cảnh báo nhầm; trạm mặt đất giảm bớt bằng cách gộp cảnh báo thành sự cố.
+Như vậy lợi thế của cách gom theo mặt đất chỉ có khi xử lý ít khung. Cái giá của nó là cảnh báo lặp và cảnh báo nhầm; trạm mặt đất giảm bớt bằng cách gộp cảnh báo thành sự cố. Em đã thử cho trạm chạy lại mô hình gốc trên ảnh cắt của mỗi cảnh báo: loại được 51 trên 60 cảnh báo nhầm, nhưng số người được cảnh báo giảm từ 33 xuống 23, nên không bật.
 
 ## Slide 16
 

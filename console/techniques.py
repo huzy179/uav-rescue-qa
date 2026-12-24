@@ -372,6 +372,28 @@ TECHNIQUES: list[dict[str, Any]] = [
         "files": ["tools/temporal_fusion.py"],
         "docs": ["docs/results/temporal_fusion.md"],
     },
+    {
+        "id": "xem_lai", "stage": "ground", "name": "Trạm xem lại ảnh cắt của cảnh báo (V17)", "group": "tram", "status": "da_bo",
+        "papers": [{"cite": "Cascade, kiểm tra hai tầng (Viola, Jones 2001)", "idea": "Tầng sau chậm hơn nhưng kỹ hơn, chỉ xem lại những gì tầng đầu báo."}],
+        "ours": "Dựng lại đúng ảnh cắt 256 × 256 trạm nhận kèm mỗi cảnh báo, chạy mô hình có sẵn ở imgsz 640; không có box người conf ≥ 0,25 khớp box cảnh báo thì đánh dấu \"cần xem lại\". Ngưỡng cố định trước, đánh giá ngoài pipeline.",
+        "gain": "Tầng sau chỉ có ảnh cắt và là mô hình có sẵn, không huấn luyện cho ảnh cắt; mô hình gốc loại phần lớn cảnh báo nhầm nhưng mất người ở đoạn bay cao.",
+        "combines": ["xac_nhan", "ghep_hai"],
+        "steps": [
+            "Dựng ảnh cắt bằng chính hàm UAV dùng để gửi (tâm box, dời vào trong nếu sát mép, JPEG 80).",
+            "Đổi box cảnh báo sang toạ độ ảnh cắt.",
+            "Chạy mô hình trên ảnh cắt, lấy conf cao nhất của box người khớp box cảnh báo (IoU ≥ 0,3 hoặc tâm nằm trong).",
+            "Giữ cảnh báo nếu conf ≥ τ; đếm lại số người được cảnh báo bằng hàm chấm có sẵn.",
+        ],
+        "numbers": [
+            {"text": "Mô hình gốc: loại 51/60 cảnh báo nhầm, 26/68 cảnh báo đúng; số người được cảnh báo 33 → 23", "doc": "docs/results/alert_verify.md"},
+            {"text": "v21 ở 2 khung/giây: loại 11/13 cảnh báo nhầm, giữ đủ 12 người", "doc": "docs/results/alert_verify.md"},
+            {"text": "Mô hình chính trên ảnh cắt phóng to: loại 65/68 cảnh báo đúng", "doc": "docs/results/alert_verify.md"},
+        ],
+        "remember": "Lọc ở trạm loại 51/60 cảnh báo nhầm nhưng làm mất người (33 → 23); với cứu hộ, mất người tệ hơn, nên không bật.",
+        "remember_doc": "docs/results/alert_verify.md",
+        "files": ["tools/alert_verify.py"],
+        "docs": ["docs/results/alert_verify.md", "docs/results/sds_mot_confirm.md"],
+    },
 ]
 
 REMEMBER: list[dict[str, Any]] = [

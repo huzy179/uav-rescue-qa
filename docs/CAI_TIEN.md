@@ -132,6 +132,7 @@ Trạng thái: **Đã làm** (có mã và kết quả), **Đã làm, tuỳ chọ
 | Khó trả lời "nếu… thì sao" tại buổi bảo vệ | Sân thử mô phỏng trong console (TECHNICAL 11.4) | Cho sân thử chạy nhiều seed và vẽ khoảng tin cậy khi có thời gian |
 | Đoạn video thật có drone gần như đứng yên | Chuyến quét mô phỏng có ảnh tổng hợp (`hotay_quet`) | Đoạn SDS di chuyển thật khi `--use-pitch` đủ tin cậy (mục 3.6) |
 | Sự cố đã đóng vẫn nhận cảnh báo mới (phát hiện khi viết thiết kế chi tiết của quyển, mã đã khoá): `choose_incident` chỉ xét khoảng cách và thời gian, không xét trạng thái; cảnh báo mới trong 5 m, 300 s của sự cố đã đóng gắn vào sự cố đó, sự cố vẫn đóng, người vận hành không được nhắc | Ghi thành giới hạn (quyển mục 3.5.3, 8.3); sửa câu "còn mở" ở quyển mục 4.7.3 và TECHNICAL | Sau bảo vệ: chỉ gộp vào sự cố đang mở, hoặc mở lại sự cố khi có cảnh báo mới; chấm lại bằng `eval/incident_merge_eval.py` |
+| Cảnh báo nhầm nhiều (44/78 ở 10 khung/giây, `sds_mot_confirm.md`) | Đã thử, không bật: trạm xem lại ảnh cắt bằng mô hình có sẵn (V17, `alert_verify.md`, `tools/alert_verify.py`). Mô hình gốc loại 51/60 cảnh báo nhầm nhưng số người được cảnh báo 33 → 23; mô hình chính trên ảnh cắt phóng to loại 65/68 cảnh báo đúng | Chỉ xem lại khi người dự kiến đủ to theo độ cao, hoặc chạy ở cỡ ảnh cắt gốc; cả hai gợi ra sau khi xem kết quả, cần dữ liệu mới để kiểm |
 | Ô bản đồ chỉ có cho vùng đã xem | Giữ ô đã xem trên đĩa (TECHNICAL 12.5) | Nguồn ô có giấy phép dùng ngoại tuyến cho triển khai thật |
 
 ## 5. Quy trình đo
