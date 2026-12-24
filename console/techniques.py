@@ -304,13 +304,13 @@ TECHNIQUES: list[dict[str, Any]] = [
         "docs": ["docs/results/hard_negatives.md"],
     },
     {
-        "id": "khop_co", "stage": "detect", "name": "Thu nhỏ người dưới nước khi huấn luyện (V19)", "group": "huan_luyen", "status": "dang_do",
+        "id": "khop_co", "stage": "detect", "name": "Thu nhỏ người dưới nước khi huấn luyện (V19)", "group": "huan_luyen", "status": "da_bo",
         "papers": [
             {"cite": "Yu và cộng sự 2020, Scale Match", "idea": "Đổi phân bố cỡ vật của dữ liệu học cho khớp dữ liệu đích."},
             {"cite": "Singh, Davis 2018, SNIP", "idea": "Huấn luyện đúng dải cỡ sẽ gặp khi chạy."},
             {"cite": "Kisantal và cộng sự 2019", "idea": "Tăng mẫu vật nhỏ bằng tăng cường dữ liệu."},
         ],
-        "ours": "Ghép lưới 2 × 2 và 3 × 3 ảnh AFO thu nhỏ vào khung 1920 × 1080, để người dưới nước vào mạng còn 5–15 px; tinh chỉnh theo lịch 2, so với nhánh đối chứng.",
+        "ours": "Ghép lưới 2 × 2 và 3 × 3 ảnh AFO thu nhỏ vào khung 1920 × 1080, để người dưới nước vào mạng còn 5,2–14,7 px; tinh chỉnh tiếp theo lịch 2, so với nhánh đối chứng cùng lịch, cùng seed.",
         "gain": "Scale Match đổi cỡ toàn bộ dữ liệu học trước; luận văn chỉ bù đúng chỗ thiếu (người nhỏ trong nước), và phải ghép lưới vì Ultralytics phóng mọi ảnh về 1280.",
         "combines": ["tinh_chinh", "thu_nho", "mau_am"],
         "steps": [
@@ -321,9 +321,12 @@ TECHNIQUES: list[dict[str, Any]] = [
         ],
         "numbers": [
             {"text": "AFO train trước khi ghép: người vào mạng 14,7–35,7 px; sau khi ghép: 5,2–14,7 px", "doc": "docs/results/scale_match.md"},
+            {"text": "Kiểm cơ chế, AFO test ghép lưới: AP50 dưới 8 px 0,0489 → 0,3636", "doc": "docs/results/scale_match.md"},
+            {"text": "Kiểm chính, SeaDronesSee val cấu hình cuối: AP50 0,5071 → 0,4907 (−0,0165, không có ý nghĩa)", "doc": "docs/results/scale_match.md"},
+            {"text": "AFO test: AP50 0,6433 → 0,627 (−0,0162, thấp hơn có ý nghĩa); VisDrone test-dev dưới 8 px +0,0039", "doc": "docs/results/scale_match.md"},
         ],
-        "remember": "Đang huấn luyện; quy tắc quyết định đã commit trước.",
-        "remember_doc": "",
+        "remember": "Không đạt quy tắc ghi trước: học được người nhỏ trên ảnh ghép (0,0489 → 0,3636) nhưng không chuyển sang người nhỏ thật (SeaDronesSee −0,0165, không có ý nghĩa).",
+        "remember_doc": "docs/results/scale_match.md",
         "files": ["tools/scale_match.py"],
         "docs": ["docs/results/scale_match.md"],
     },

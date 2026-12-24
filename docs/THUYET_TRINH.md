@@ -207,7 +207,7 @@ Bây giờ em xin demo hệ thống.
 Thứ nhất, ghép theo cỡ: box dưới 45 pixel vào mạng lấy từ mô hình chính, từ 45 pixel lấy từ mô hình gốc. Trên tập lũ AP50 tăng từ 0,1482 lên 0,1681, có ý nghĩa, nhưng vẫn dưới mô hình gốc, và phải chạy hai mô hình, nên chỉ hợp ở trạm.
 Thứ hai, bản rẻ: mỗi khung chỉ chạy một mô hình, chọn theo cỡ người dự kiến từ độ cao bay. Trên SeaDronesSee-MOT không khác mô hình chính, vì chỉ 0,150 số khung bay đủ thấp để chọn mô hình gốc.
 Thứ ba, gộp hết box của hai mô hình bằng weighted NMS, có so với WBF. Recall tăng mạnh nhưng precision giảm, và không hơn ghép theo cỡ có ý nghĩa. WBF kém nhất trên VisDrone đông người, vì nó hạ điểm của người chỉ một mô hình thấy, mà người nhỏ thường chỉ mô hình chính thấy.
-Thứ tư, dạy mô hình chính thấy người dưới nước nhỏ hơn, theo Scale Match và SNIP: ghép lưới ảnh AFO thu nhỏ để người dưới nước vào mạng còn 5,2 đến 14,7 pixel thay vì 14,7 đến 35,7 (phân vị 10 đến 90). Quy tắc quyết định ghi trước khi huấn luyện; không chạy trên tập lũ đã khoá. [Đang chạy; điền kết quả khi có.]
+Thứ tư, dạy mô hình chính thấy người dưới nước nhỏ hơn, theo Scale Match và SNIP: ghép lưới ảnh AFO thu nhỏ để người dưới nước vào mạng còn 5,2 đến 14,7 pixel thay vì 14,7 đến 35,7 (phân vị 10 đến 90). Quy tắc quyết định ghi trước khi huấn luyện; không chạy trên tập lũ đã khoá. Mô hình học được người dưới nước nhỏ trên ảnh ghép, AP50 dưới 8 pixel từ 0,0489 lên 0,3636, nhưng không chuyển sang người nhỏ thật: trên SeaDronesSee ở cấu hình cuối, AP50 −0,0165 so với nhánh đối chứng, không có ý nghĩa. Không đạt quy tắc, không dùng.
 
 ## Hỏi đáp dự kiến
 

@@ -442,7 +442,7 @@ b.num.masked::after { content: ""; }
 .pcard .pl { font-size: 13px; color: var(--muted); }
 .pcard b { font-size: 16px; color: var(--ink); line-height: 1.35; }
 /* Tổng quan */
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 4px 0 8px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 4px 0 8px; }
 .stat { padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--sc) 9%, var(--bg)); border: 1px solid color-mix(in srgb, var(--sc) 25%, transparent); }
 .stat b { display: block; font-size: 26px; line-height: 1.1; color: var(--sc); }
 .stat span { font-size: 13px; line-height: 1.35; color: var(--muted); }

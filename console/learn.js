@@ -652,7 +652,7 @@ function techOverview() {
     el("div", { className: "crumb", textContent: "Kỹ thuật & paper" }),
     el("h1", { textContent: "Kỹ thuật, paper và số liệu" }),
     el("p", { className: "lead", textContent: `${tech.techniques.length} kỹ thuật. Mỗi bài trả lời sáu câu: paper gốc nói gì, luận văn làm gì, khác và cải thiện gì so với paper, thuật toán từng bước, số đã đo được, và kết hợp với kỹ thuật nào. Mọi con số trong các bài được test đối chiếu với docs/results.` }),
-    el("div", { className: "stats" }, ...Object.entries(tech.status).map(([k, v]) => el("div", { className: "stat " + STATUS_CLS[k] }, el("b", { textContent: count(k) }), el("span", { textContent: v })))),
+    el("div", { className: "stats" }, ...Object.entries(tech.status).filter(([k]) => count(k)).map(([k, v]) => el("div", { className: "stat " + STATUS_CLS[k] }, el("b", { textContent: count(k) }), el("span", { textContent: v })))),
     el("h2", { id: "ov-chain", textContent: "Cấu hình cuối kết hợp những gì" }),
     el("p", { textContent: "Theo đường đi của dữ liệu, từ khung hình trên drone tới cảnh báo ở trạm mặt đất. Mỗi bước là một bài; bấm để đọc." }),
     el("ol", { className: "timeline" }, ...tech.chain.map((id, i) => {

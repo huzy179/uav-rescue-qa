@@ -82,6 +82,7 @@ Các kỹ thuật tiền xử lý và hậu xử lý rẻ đã thử gần hết
 
 **Trạng thái.**
 - **V12: đã thử, không bật** (`size_select_altitude.md`). SeaDronesSee-MOT: AP50 không khác mô hình chính (−0,006), hơn mô hình gốc +0,101 có ý nghĩa; chỉ 0,150 số khung chọn mô hình gốc. Ngoại lệ khoá mã: công cụ mới `tools/size_select_altitude.py` kèm test.
+- **V19: không đạt quy tắc, không dùng** (`scale_match.md`): ghép lưới AFO thu nhỏ dạy được người dưới nước nhỏ trên chính ảnh ghép (AFO test ghép lưới, AP50 dưới 8 px 0,0489 → 0,3636) nhưng không chuyển sang người nhỏ thật: SeaDronesSee val ở cấu hình cuối −0,0165 so với nhánh đối chứng, không có ý nghĩa (kiểm chính không đạt); AFO test −0,0162, thấp hơn có ý nghĩa; VisDrone test-dev dưới 8 px +0,0039, có ý nghĩa. Một seed, sơ bộ; không đưa vào lần huấn luyện đầy đủ. Ngoại lệ khoá mã: `tools/scale_match.py` kèm test, cấu hình mới; không chạy tập lũ.
 - **V13 phần ghép hai mô hình: đã thử, không bật** (`box_merge.md`). Weighted NMS IoU 0,5 chọn trên hai tập val. SeaDronesSee-MOT: hơn mô hình chính +0,0973 có ý nghĩa nhưng không hơn ghép T = 45 có ý nghĩa; VisDrone test-dev: kém ghép T = 45 −0,0061 có ý nghĩa. Phần TTA chờ GPU. Ngoại lệ khoá mã: công cụ mới `tools/box_merge.py` kèm test, tuỳ chọn `--save-passes` (mặc định tắt) trong `tools/run_tta.py`.
 
 **Thứ tự đề xuất.**
