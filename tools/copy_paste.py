@@ -212,6 +212,14 @@ def cmd_review(args: argparse.Namespace) -> None:
     items = [{"image": n, "src": f"{by_name[n]['split']}/images/{n}", "video": by_name[n]["video"], "split": by_name[n]["split"],
               "boxes": boxes.get(by_name[n]["split"], {}).get(n, [])} for n in picked]
     html = REVIEW_HTML.replace("__DATA__", json.dumps(items)).replace("__CONF__", str(args.conf)).replace("Duyệt mẫu âm", "Duyệt nền lũ (V15)")
+    if args.recheck:
+        # Khung có box gợi ý lên trước (dễ giấu người nhất). Khoá lưu riêng, điền sẵn nhãn của lượt đầu, để nhãn cũ còn
+        # trong trình duyệt không lẫn vào.
+        items.sort(key=lambda it: not it["boxes"])
+        pre = {it["image"]: "khong_nguoi" for it in items}
+        html = REVIEW_HTML.replace("__DATA__", json.dumps(items)).replace("__CONF__", str(args.conf)).replace("Duyệt mẫu âm", "Soi lại nền lũ (V15)")
+        html = html.replace("KEY='flood_neg_review',L=JSON.parse(localStorage.getItem(KEY)||'{}')",
+                            "KEY='flood_neg_review_v15_recheck',L=JSON.parse(localStorage.getItem(KEY)||JSON.stringify(" + json.dumps(pre) + "))")
     (args.out / name).write_text(html, encoding="utf-8")
     if not args.recheck:
         (args.out / "v15_pick.txt").write_text("\n".join(picked) + "\n", encoding="utf-8")
