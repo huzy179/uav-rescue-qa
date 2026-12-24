@@ -232,7 +232,7 @@ No. Messmer and colleagues in 2022, and Ahmed and Pizarro in 2025, did it. The p
 The 188 frames contain 509 people. With only 9 sources, the bootstrap intervals by source are wide, and one source has 241 people. I record this as a limitation. The main conclusion, that fine-tuning raises recall of small people but not AP50, holds also when the unlabelled frame is left out.
 
 **Why is the fine-tuned model worse than the base model on flood images?**
-Only on AP50. Fine-tuning raises recall for people below 16 pixels, but precision falls (0.287 against 0.615), with false alarms concentrated in the 480p video and in crowds. The base model is more cautious and clearly stronger on large people. Ways to fix it: a threshold chosen for flood scenes on a separate flood set, or flood images without people as negative examples.
+Only on AP50. Fine-tuning raises recall for people below 16 pixels, but precision falls (0.287 against 0.615), with false alarms concentrated in the 480p video and in crowds. The base model is more cautious and clearly stronger on large people. Ways to fix it: a threshold chosen for flood scenes on a separate flood set, or flood images without people as negative examples. Negative examples were tried once and stopped before the negative arm was trained: continuing to fine-tune alone lowered validation mAP50 from 0.782 to 0.77729, so it needs a full training run.
 
 **Why not fix the crowd frame without labels?**
 The set was locked before any model was run. Fixing labels after seeing the results would mean adjusting the data to the model. I keep the numbers of the locked set as the main numbers and also report them without that frame; the conclusion does not change.

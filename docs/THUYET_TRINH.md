@@ -232,7 +232,7 @@ Không. Messmer và cộng sự năm 2022, Ahmed và Pizarro năm 2025 đã làm
 188 khung có 509 người. Vì chỉ có 9 nguồn, khoảng tin cậy bootstrap theo nguồn rộng, và một nguồn chiếm 241 người. Em ghi đây là giới hạn. Kết luận chính (tinh chỉnh tăng recall người nhỏ nhưng không tăng AP50) đứng vững cả khi bỏ khung chưa gán nhãn.
 
 **Vì sao mô hình đã tinh chỉnh lại kém mô hình gốc trên ảnh lũ?**
-Chỉ kém về AP50. Tinh chỉnh tăng recall người dưới 16 pixel, nhưng precision giảm (0,287 so với 0,615), báo nhầm dồn ở video 480p và ở đám đông. Mô hình gốc thận trọng hơn và mạnh hơn rõ với người lớn. Hướng sửa: chọn ngưỡng riêng cho cảnh lũ trên một tập lũ khác, hoặc thêm ảnh lũ không có người làm mẫu âm.
+Chỉ kém về AP50. Tinh chỉnh tăng recall người dưới 16 pixel, nhưng precision giảm (0,287 so với 0,615), báo nhầm dồn ở video 480p và ở đám đông. Mô hình gốc thận trọng hơn và mạnh hơn rõ với người lớn. Hướng sửa: chọn ngưỡng riêng cho cảnh lũ trên một tập lũ khác, hoặc thêm ảnh lũ không có người làm mẫu âm. Mẫu âm đã thử một lần và dừng trước khi huấn luyện nhánh mẫu âm: riêng việc tinh chỉnh tiếp đã kéo mAP50 val từ 0,782 xuống 0,77729, nên cần huấn luyện lại từ đầu.
 
 **Khung có đám đông chưa gán nhãn, sao không sửa?**
 Tập đã khoá trước khi chạy mô hình. Sửa nhãn sau khi xem kết quả là chỉnh dữ liệu theo mô hình. Em giữ số của tập đã khoá làm số chính và báo thêm số khi bỏ khung đó; kết luận không đổi.
