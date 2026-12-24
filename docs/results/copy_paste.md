@@ -15,8 +15,10 @@
 - **Nền.** 788 khung từ 13 video lũ trên YouTube, không trùng thành phố hay trận lũ của tập test đã khoá (`hard_negatives.md`, mục Dữ liệu); đã chia theo video, seed 0, từ V6: 604 khung train (9 video), 184 khung giữ riêng (4 video).
   - Chọn ngẫu nhiên 250 khung train (seed 0, `tools/copy_paste.py review`, danh sách `data/processed/flood_neg/v15_pick.txt`) và lấy cả 184 khung giữ riêng.
   - Học viên duyệt từng khung (`review_v15.html`): không người, có người, hoặc không rõ. Chỉ khung "không người" được dùng. Box của E2c ở conf 0,25 hiện làm gợi ý. Khi nghi ngờ thì chọn "không rõ".
+  - **Kết quả duyệt** (`data/processed/flood_neg/review.csv`): nền train 138 không người, 112 có người; giữ riêng 156 không người, 28 có người. Lượt duyệt đầu (bản gốc giữ ở `review_pass1_raw.csv`) bị bấm đảo hai phím "không người" và "có người"; học viên báo lại và nhãn được đảo ngược toàn bộ. Box của E2c xác nhận việc đảo: khung bản gốc ghi "không người" trung bình 4,05 box mỗi khung (59% khung có box), khung ghi "có người" 0,13 (9%). Sau khi đảo, 26 khung không người còn box E2c ở conf 0,25; học viên soi lại và xác nhận đó là box nhầm của mô hình, giữ nhãn không người. Việc đảo và soi lại làm trước khi dựng ảnh dán và huấn luyện.
 - **Ảnh dán huấn luyện** (`tools/copy_paste.py build`, seed 0): 1.000 ảnh, nền train đã duyệt dùng xoay vòng. Người cắt từ nhãn VisDrone train và AFO train.
 - **Ảnh dán kiểm tra** (seed 1): 2 ảnh cho mỗi khung giữ riêng đã duyệt; người cắt từ VisDrone val và AFO val. Nền và người đều chưa có trong ảnh huấn luyện.
+- **Đã dựng** (`data/processed/flood_cp/*/stats.json`): huấn luyện 1000 ảnh trên 138 nền (9 video), 3971 người, cạnh ngắn vào mạng p10/p50/p90 7,8 / 15,2 / 22,3 px, kho 49444 người; kiểm tra 312 ảnh trên 156 nền (4 video), 1276 người, 7,8 / 15,1 / 22,0 px, kho 6676 người.
 - **Cách dán** (chung cho hai tập):
   - Người: nới box 15% mỗi phía; bỏ người mà vùng nới ra ngoài ảnh hay chạm box người khác.
   - Mỗi ảnh k người, k đều trong [2, 6]. Cạnh ngắn vào mạng 1280 đều trong [6, 24] px. Chỉ lấy người nguồn đủ to để luôn thu nhỏ (INTER_AREA).
