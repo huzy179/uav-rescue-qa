@@ -576,7 +576,7 @@ async function renderQuestions(focus) {
 // của dữ liệu đi qua cấu hình cuối, rồi tới các kỹ thuật tuỳ chọn, đang đo, đã bỏ.
 let tech = null, techQ = "", techOn = null, maskNums = store.get("mask", false), reviewMode = store.get("review", false);
 let techKnown = new Set(store.get("techKnown", [])), keepKnown = new Set(store.get("keepKnown", []));
-const STATUS_CLS = { dang_dung: "st-on", tuy_chon: "st-opt", dang_do: "st-run", da_bo: "st-off" };
+const STATUS_CLS = { dang_dung: "st-on", tuy_chon: "st-opt", ung_vien: "st-run", dang_do: "st-run", da_bo: "st-off" };
 const NUM_RE = /(\d+,\d+(?:–\d+,\d+)?|\d+\/\d+)/g;
 // Số trong câu in đậm, đều cột; khi bật "Che số" thì số thành ô mờ, bấm để lộ (tự kiểm tra trí nhớ).
 function withNums(text) {

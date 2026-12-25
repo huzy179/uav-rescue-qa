@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STATUS = {
     "dang_dung": "Đang dùng trong cấu hình cuối",
     "tuy_chon": "Có, tuỳ chọn hoặc chỉ ở trạm",
+    "ung_vien": "Đạt quy tắc, ứng viên (chưa thay mô hình chính)",
     "dang_do": "Đang đo",
     "da_bo": "Đã thử, bỏ",
 }
@@ -227,23 +228,25 @@ TECHNIQUES: list[dict[str, Any]] = [
     {
         "id": "tta", "stage": "detect", "name": "Tăng cường lúc suy luận (lật + thêm lượt 1600)", "group": "tram", "status": "tuy_chon",
         "papers": [{"cite": "Ultralytics, augment=True", "idea": "Lật ngang và thu nhỏ 0,83, 0,67 rồi gộp."}],
-        "ours": "Bốn biến thể cố định trước, chọn trên VisDrone val và SeaDronesSee val: lật ngang và thêm một lượt **phóng to** 1600 px, gộp NMS 0,7.",
+        "ours": "Bốn biến thể cố định trước, chọn trên VisDrone val và SeaDronesSee val: lật ngang và thêm một lượt **phóng to** 1600 px. Bốn lượt gộp bằng NMS 0,7; sau đó (V13) chọn weighted NMS 0,55 thay thế, kiểm trên VisDrone test-dev và SeaDronesSee-MOT.",
         "gain": "TTA có sẵn thu nhỏ ảnh nên hại người nhỏ (−0,040 dưới 8 px); luận văn đổi sang phóng to, cho người nhỏ thêm pixel.",
         "combines": ["gop_box", "ghep_hai"],
         "steps": [
             "Dự đoán ảnh gốc 1280, ảnh lật, ảnh 1600, ảnh lật 1600.",
             "Đưa box ảnh lật về toạ độ gốc.",
-            "Gộp bằng NMS không phân lớp, IoU 0,7.",
+            "Gộp bằng NMS không phân lớp, IoU 0,7 (bản đã chạy trên tập lũ).",
+            "Bản tốt hơn (V13): gộp bằng weighted NMS IoU 0,55, toạ độ là trung bình có trọng số conf.",
         ],
         "numbers": [
             {"text": "VisDrone val, dưới 8 px: +0,040 AP50", "doc": "docs/results/tta.md"},
             {"text": "Tập lũ, chạy một lần: AP50 0,148 → 0,177; ở cùng precision recall chỉ +0,026", "doc": "docs/results/tta.md"},
             {"text": "Chậm: 89,47 so với 15,86 ms mỗi ảnh", "doc": "docs/results/tta.md"},
+            {"text": "Gộp bốn lượt bằng weighted NMS 0,55 thay NMS 0,7: VisDrone test-dev +0,0159, SeaDronesSee-MOT +0,0221, có ý nghĩa; tập lũ không chạy lại", "doc": "docs/results/box_merge.md"},
         ],
-        "remember": "Tăng AP50 tập lũ nhiều nhất trong các cách không huấn luyện lại, nhưng quá chậm cho UAV; đề xuất dùng ở trạm cho khung đã có cảnh báo.",
+        "remember": "Tăng AP50 tập lũ nhiều nhất trong các cách không huấn luyện lại, nhưng quá chậm cho UAV; đề xuất dùng ở trạm cho khung đã có cảnh báo, gộp bốn lượt bằng weighted NMS 0,55.",
         "remember_doc": "",
         "files": ["tools/run_tta.py"],
-        "docs": ["docs/results/tta.md"],
+        "docs": ["docs/results/tta.md", "docs/results/box_merge.md"],
     },
     {
         "id": "gop_box", "stage": "detect", "name": "Cách gộp box: weighted NMS, WBF (V13)", "group": "tram", "status": "tuy_chon",
@@ -374,7 +377,7 @@ TECHNIQUES: list[dict[str, Any]] = [
         "docs": ["docs/results/temporal_fusion.md"],
     },
     {
-        "id": "du_lieu_sar", "stage": "detect", "name": "Thêm dữ liệu tìm kiếm cứu nạn (V16)", "group": "huan_luyen", "status": "dang_do",
+        "id": "du_lieu_sar", "stage": "detect", "name": "Thêm dữ liệu tìm kiếm cứu nạn (V16)", "group": "huan_luyen", "status": "ung_vien",
         "papers": [
             {"cite": "Božić-Štulić và cộng sự 2019, HERIDAL (IJCV)", "idea": "Ảnh drone vùng rừng núi Địa Trung Hải, người nhỏ, cho tìm người mất tích."},
             {"cite": "Broyles và cộng sự 2022, WiSARD (IROS)", "idea": "Ảnh màu và ảnh nhiệt từ drone ở vùng hoang dã, nhiều địa hình, mùa, độ cao 20–120 m."},
@@ -458,6 +461,8 @@ REMEMBER: list[dict[str, Any]] = [
         {"text": "Tập lũ đã khoá: 188 khung, 509 người; mô hình chính 0,148, mô hình gốc 0,269.", "doc": "docs/results/flood.md"},
         {"text": "Ghép hai mô hình trên tập lũ: AP50 0,1482 → 0,1681.", "doc": "docs/results/size_ensemble.md"},
         {"text": "TTA (lật + lượt 1600) trên tập lũ: AP50 0,148 → 0,177, nhưng chậm 89,47 so với 15,86 ms.", "doc": "docs/results/tta.md"},
+        {"text": "Gộp bốn lượt TTA bằng weighted NMS 0,55: VisDrone test-dev +0,0159, SeaDronesSee-MOT +0,0221.", "doc": "docs/results/box_merge.md"},
+        {"text": "Thêm 1.000 ảnh tìm kiếm cứu nạn (V16): ảnh giữ riêng AP50 0,1619 → 0,3618; ứng viên, một seed.", "doc": "docs/results/sar_data.md"},
         {"text": "TensorRT FP16 nhanh hơn PyTorch 1,833–3,028 lần trên T4.", "doc": "docs/results/rq2_t4.md"},
     ]},
     {"group": "Giới hạn phải tự nói trước", "items": [

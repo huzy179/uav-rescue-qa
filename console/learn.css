@@ -415,7 +415,7 @@ b.num.masked::after { content: ""; }
 .asec:not([open]) summary h2 { color: var(--muted); }
 .abody { padding-bottom: 14px; }
 .pq { padding: 2px 0 2px 18px; border-left: 3px solid var(--line); margin: 0 0 18px; }
-.pq b { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+.pq > b { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
 .pq p { margin: 0; }
 .art ol.steps { counter-reset: st; list-style: none; padding: 0; margin: 0; }
 .art ol.steps li { counter-increment: st; position: relative; padding: 0 0 14px 40px; }

@@ -51,6 +51,7 @@ STAGES: list[dict[str, Any]] = [
             {"q": 'Vì sao phải thêm AFO sau lần tinh chỉnh đầu?', "a": 'Chỉ học VisDrone thì mô hình kém hơn cả mô hình nền với người dưới nước: AP50 trên AFO test tụt từ 0,147 xuống 0,103. Thêm AFO thì lên 0,568.', "doc": 'docs/results/E2c.md'},
             {"q": 'Thêm ảnh có người cỡ to (C2A, thí nghiệm E2e) có giúp không?', "a": 'Không như mong đợi: kém mô hình chính rõ ở người nhỏ (VisDrone val dưới 8 px giảm 0,053 AP50), còn trên SeaDronesSee tăng 0,041 nhưng không có ý nghĩa thống kê. Vẫn giữ E2c; người to xử lý bằng thu nhỏ theo độ cao.', "doc": 'docs/results/E2e.md'},
             {"q": 'Trên tập ảnh lũ đã khoá, mô hình chính có hơn mô hình gốc không?', "a": 'Tuỳ cách đo. Recall vận hành người dưới 8 px cao hơn có ý nghĩa (+0,125), nhưng AP50 toàn tập thấp hơn (0,148 so với 0,269) vì báo nhầm nhiều hơn: precision 0,287 so với 0,615. Thứ hạng trên ảnh lũ giống SeaDronesSee hơn VisDrone.', "doc": 'docs/results/flood.md'},
+            {"q": 'Đã thử thêm người nhỏ vào dữ liệu huấn luyện chưa? Cách nào được?', "a": 'Ba cách. Ghép lưới ảnh AFO thu nhỏ (V19) và dán người lên nền lũ (V15) đều trượt: mô hình học dấu vết của cách tạo ảnh, V15 còn tăng báo nhầm trên khung lũ (0,083 → 0,288). Thêm 1.000 ảnh tìm kiếm cứu nạn thật (V16) đạt quy tắc: ảnh giữ riêng 0,1619 → 0,3618; là ứng viên vì mới một seed.', "doc": 'docs/results/sar_data.md'},
             {"q": 'Thu nhỏ theo độ cao bay sửa được điểm yếu nào?', "a": 'Mô hình chính giỏi người nhỏ nhưng kém người to (bay thấp). Thu nhỏ khung để người về cỡ mô hình làm tốt: trên SeaDronesSee 4K, AP50 từ 0,235 lên 0,531.', "doc": 'docs/results/scale_by_altitude.md'},
         ],
         "metrics": [
@@ -73,7 +74,9 @@ STAGES: list[dict[str, Any]] = [
             ("Dải cỡ người (V1): mô hình chính cắt ô nhận tốt 6–45 px vào mạng, kém từ 45 tới 181 px; mô hình gốc ngược lại", "docs/results/size_threshold.md"),
             ("Ghép hai mô hình theo cỡ (V4): tập lũ AP50 0,1482 → 0,1681, có ý nghĩa; vẫn dưới mô hình gốc 0,2688", "docs/results/size_ensemble.md"),
             ("Tăng cường lúc suy luận (V6, lật + lượt 1600): tập lũ AP50 0,148 → 0,177, nhưng 89,47 so với 15,86 ms mỗi ảnh; hợp với trạm, không hợp UAV", "docs/results/tta.md"),
-            ("Kết quả âm: tăng sáng (V3), gộp nhiều khung (V5), chọn mô hình theo độ cao (V12), gộp hợp box bằng weighted NMS hay WBF (V13)", "docs/results/box_merge.md"),
+            ("Gộp bốn lượt TTA bằng weighted NMS 0,55 thay NMS 0,7 (V13): VisDrone test-dev +0,0159, SeaDronesSee-MOT +0,0221, có ý nghĩa", "docs/results/box_merge.md"),
+            ("Thêm 1.000 ảnh tìm kiếm cứu nạn thật, HERIDAL và WiSARD (V16): ảnh giữ riêng AP50 0,1619 → 0,3618, có ý nghĩa; báo nhầm trên khung lũ không người 0,083 → 0,167, không có ý nghĩa. Ứng viên, chưa thay mô hình chính", "docs/results/sar_data.md"),
+            ("Kết quả âm: tăng sáng (V3), gộp nhiều khung (V5), chọn mô hình theo độ cao (V12), hợp box hai mô hình bằng weighted NMS hay WBF (V13), dán người lên nền lũ (V15), thu nhỏ người dưới nước khi huấn luyện (V19)", "docs/results/box_merge.md"),
         ],
         "files": ["edge/detector.py", "training/train.py", "scripts/run_tiled.py", "eval/eval_by_size.py", "tools/size_ensemble.py", "tools/run_tta.py"],
         "docs": [("Tổng quan, mục 3", "docs/TONG_QUAN.md"), ("Kỹ thuật, mục 4–5", "docs/TECHNICAL.md"), ("Điểm yếu và cách cải thiện", "docs/CAI_TIEN.md")],
