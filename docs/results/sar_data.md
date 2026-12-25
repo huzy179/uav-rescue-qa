@@ -1,6 +1,6 @@
 # Thêm dữ liệu tìm kiếm cứu nạn công khai (V16)
 
-**Đang làm. Sơ bộ (một seed).** ROADMAP V16. Quy tắc dưới đây ghi và commit trước khi huấn luyện, trước khi chạy mô hình nào trên dữ liệu mới.
+**Đạt quy tắc: ứng viên, chưa dùng làm mô hình chính. Sơ bộ (một seed).** ROADMAP V16. Quy tắc dưới đây ghi và commit trước khi huấn luyện, trước khi chạy mô hình nào trên dữ liệu mới; phần Kết quả viết sau.
 
 **Câu hỏi:** thêm ảnh drone thật của các bộ dữ liệu tìm kiếm cứu nạn (người nhỏ giữa rừng, núi, đồng trống) vào dữ liệu học của mô hình chính có làm nó bắt người nhỏ ngoài đô thị tốt hơn không, mà không tăng báo nhầm trên cảnh lũ và không mất người nhỏ ở các tập khác?
 
@@ -56,3 +56,69 @@ Như V15 và V19, báo thêm so với E2c trên ảnh giữ riêng, SeaDronesSee
 - Nhãn của tác giả có thể sót người; không sửa.
 - Phần test của HERIDAL chỉ còn 36 ảnh và cùng địa điểm với phần train ở đa số mã (chia của tác giả); chỉ 4 mã (BLI, CAB, GRO, MOB) chỉ có ở test.
 - Ảnh WiSARD có người là tình nguyện viên đứng, đi, nằm trên cạn; không có người trong nước.
+
+## Kết quả
+
+Huấn luyện `runs/train/E2csar2_s0` (`dirty: false`): mAP50 val chung (VisDrone val + AFO val) epoch cuối 0,7779; nhánh đối chứng 0,77729. Tiến trình huấn luyện bị tạm dừng khoảng 7 giờ trong epoch 6 (máy ngừng chạy) rồi chạy tiếp, không khởi động lại. Mọi số so cặp đọc từ `runs/sar_data/compare_<tên>_iou<IoU>/compare.csv` (A là mốc, B là nhánh thêm dữ liệu), báo nhầm từ `runs/sar_data/flood_neg_heldout.csv`.
+
+### Năm điều kiện (so với nhánh đối chứng `E2cctl2`)
+
+| Điều kiện | Tập | A | B | Hiệu | KTC 95% | Có ý nghĩa | Đạt |
+|---|---|---|---|---|---|---|---|
+| 1. Cơ chế | Ảnh tìm kiếm cứu nạn giữ riêng, AP50 tất cả | 0,1619 | 0,3618 | +0,1999 | +0,0691 đến +0,2306 | có | đạt |
+| 2. Báo nhầm | 156 khung lũ giữ riêng không người, box mỗi khung ở conf 0,25 | 0,083 | 0,167 | +0,083 | 0,0 đến +0,297 | không | đạt |
+| 3. SeaDronesSee val, cấu hình cuối | AP50 tất cả | 0,5071 | 0,5477 | +0,0405 | −0,0626 đến +0,1064 | không | đạt |
+| 4. VisDrone test-dev | AP50 dưới 8 px | 0,2374 | 0,2379 | +0,0005 | −0,0025 đến +0,0086 | không | đạt |
+| 5. AFO test | AP50 tất cả | 0,6433 | 0,661 | +0,0178 | +0,0106 đến +0,0234 | có (cao hơn) | đạt |
+
+Báo nhầm: `flood_negatives.py compare` ghi hiệu theo chiều mốc − nhánh mới (−0,083, −0,297 đến 0,0); bảng trên đổi dấu. Cận của khoảng tin cậy chạm 0: số box nhầm gấp đôi nhưng chưa đủ để gọi là cao hơn có ý nghĩa với 4 video. E2c 0,103 box mỗi khung.
+
+### So với E2c (bổ sung đã đăng ký)
+
+| Tập | E2c | Nhánh mới | Hiệu | KTC 95% | Có ý nghĩa | Đạt |
+|---|---|---|---|---|---|---|
+| Ảnh tìm kiếm cứu nạn giữ riêng, AP50 tất cả | 0,1783 | 0,3618 | +0,1835 | +0,0349 đến +0,2246 | có | |
+| SeaDronesSee val, cấu hình cuối, AP50 | 0,5307 | 0,5477 | +0,017 | −0,1036 đến +0,0893 | không | đạt |
+| VisDrone test-dev, AP50 dưới 8 px | 0,2413 | 0,2379 | −0,0034 | −0,0104 đến +0,0022 | không | đạt |
+
+Nhánh đối chứng so với E2c trên ảnh giữ riêng: 0,1783 → 0,1619, −0,0164 (−0,0498 đến −0,0042), thấp hơn có ý nghĩa.
+
+### Thêm (không thuộc quy tắc)
+
+- Ảnh giữ riêng ở IoU 0,3: nhánh đối chứng 0,6041, nhánh mới 0,7916, +0,1875 (+0,1226 đến +0,2575). AP50 ở IoU 0,5 thấp hơn nhiều so với IoU 0,3 ở cả hai mô hình: có thể do box của mô hình lệch so với quy ước box của nhãn WiSARD và HERIDAL (ví dụ WiSARD không gồm bóng người), nên một phần mức tăng ở IoU 0,5 có thể là học quy ước box của hai bộ này.
+- Recall ở conf 0,25 trên ảnh giữ riêng: 0,2734 → 0,4867, +0,2134 (+0,1184 đến +0,2623). Trên SeaDronesSee val ở IoU 0,3 recall +0,1289 (+0,0138 đến +0,2086), có ý nghĩa.
+- VisDrone test-dev nhóm tất cả: AP50 +0,0029 (+0,0001 đến +0,0081) so với nhánh đối chứng, có ý nghĩa; so với E2c −0,0021, không có ý nghĩa, nhưng recall −0,0067 (−0,0105 đến −0,0035), thấp hơn có ý nghĩa.
+
+## Nhận xét
+
+1. **Đạt quy tắc, là ứng viên.** Khác V15 và V19 (người tạo bằng máy), người thật trong cảnh thiên nhiên thật dạy được mô hình mà không làm mất người nhỏ ở VisDrone, không làm kém SeaDronesSee hay AFO.
+2. **Mức tăng chắc nhất là trên chính loại ảnh đó** (ảnh tìm kiếm cứu nạn giữ riêng, chuyến bay và địa điểm chưa thấy), có thể một phần do học quy ước box. Trên SeaDronesSee (người trong nước) hiệu dương nhưng chưa có ý nghĩa.
+3. **Báo nhầm trên cảnh lũ là điểm cần theo dõi:** 0,083 → 0,167 box mỗi khung, khoảng tin cậy chạm 0. Hướng vẫn cùng chiều với V15 (thêm dữ liệu ngoài đô thị làm mô hình dễ báo vật nhỏ là người), nhỏ hơn V15 (0,288).
+4. **Chưa phải kết quả trên cảnh lũ:** tập lũ đã khoá không được chạy thêm, và tập lũ mới (V14) không làm trước khi nộp (quyết định #24). Muốn thay mô hình chính cần huấn luyện đủ ba seed và một tập lũ mới.
+
+## Giới hạn
+
+- Một seed; tinh chỉnh tiếp 10 epoch.
+- Ảnh giữ riêng nghiêng về WiSARD (2515 so với 36 ảnh HERIDAL) và có người to hơn phần học; 13 cụm.
+- Nhãn của tác giả, không gán lại; quy ước box khác VisDrone.
+- Báo nhầm đếm trên 156 khung, 4 video.
+
+## Tái lập
+
+```bash
+.venv/bin/python tools/sar_data.py convert-heridal --src data/raw/heridal/x/heridal_keras_retinanet_voc --out data/processed/heridal
+.venv/bin/python tools/sar_data.py convert-wisard --src data/raw/wisard/x --out data/processed/wisard
+.venv/bin/python tools/sar_data.py split-sample --data heridal=data/processed/heridal wisard=data/processed/wisard \
+  --n 1000 --max-median-px 32 --heldout-frac 0.2 --heridal-test-split --seed 0 --out data/processed/sar_mix
+.venv/bin/python tools/finetune.py --config configs/experiments/E2csar2_s0.yaml --device 0
+.venv/bin/python scripts/run_tiled.py --config configs/experiments/E2csar2_sds_tiled_px10.yaml
+.venv/bin/python scripts/run_baseline.py --config configs/experiments/E2csar2_sar-heldout.yaml   # tương tự _floodneg-heldout, _afo, _visdrone-testdev; E2c_sar-heldout, E2cctl2_sar-heldout
+.venv/bin/python eval/compare_runs.py --a runs/sar-heldout/E2cctl2 --b runs/sar-heldout/E2csar2 \
+  --images data/processed/sar_mix/heldout/images --labels data/processed/sar_mix/heldout/labels --iou 0.5 \
+  --cluster-pattern '^(wisard_[^_]+|heridal_[a-z]+_[A-Za-z]+)_' --output runs/sar_data/compare_sar_iou0.5
+.venv/bin/python tools/flood_negatives.py compare --out data/processed/flood_neg \
+  --runs E2c=runs/flood_neg/E2c_heldout/boxes.csv E2cctl2=runs/flood_neg/E2cctl2_heldout/boxes.csv E2csar2=runs/flood_neg/E2csar2_heldout/boxes.csv \
+  --output runs/sar_data/flood_neg_heldout.csv
+```
+
+Các so sánh khác cùng dạng (`compare_sds_px10`, `compare_vd`, `compare_afo`, `_E2c`), cụm như `copy_paste.md`; thư mục kết quả ở `runs/sar_data/`.

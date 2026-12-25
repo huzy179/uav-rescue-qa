@@ -237,6 +237,9 @@ Chỉ kém về AP50. Tinh chỉnh tăng recall người dưới 16 pixel, nhưn
 **Không có người nhỏ trên cảnh lũ để học, sao không dán người vào ảnh lũ?**
 Em đã thử. Em dán người cắt từ VisDrone và AFO, 6 đến 24 pixel, lên 138 khung lũ thật đã duyệt không người, rồi tinh chỉnh tiếp, quy tắc ghi trước khi huấn luyện. Trên ảnh dán kiểm tra, AP50 từ 0,1236 lên 0,5926, nhưng ảnh kiểm tra dùng cùng cách dán nên có thể mô hình chỉ học dấu vết dán. Trên 156 khung lũ thật không người, báo nhầm tăng từ 0,083 lên 0,288 box mỗi khung, có ý nghĩa. Không đạt quy tắc, không dùng.
 
+**Có dùng dữ liệu tìm kiếm cứu nạn công khai không?**
+Có, sau cùng. Em thêm 1.000 ảnh người thật từ HERIDAL và WiSARD, chỉ lấy ảnh người nhỏ, chia đều theo chuyến bay, rồi tinh chỉnh tiếp; quy tắc ghi trước khi huấn luyện. Đây là cải tiến dữ liệu duy nhất đạt quy tắc: trên ảnh tìm kiếm cứu nạn để riêng, AP50 từ 0,1619 lên 0,3618, có ý nghĩa; không mất người nhỏ ở VisDrone, không kém ở SeaDronesSee. Báo nhầm trên khung lũ không người tăng từ 0,083 lên 0,167, chưa có ý nghĩa. Em coi đây là ứng viên: một seed, và chưa có tập lũ mới để kiểm trên cảnh lũ.
+
 **Khung có đám đông chưa gán nhãn, sao không sửa?**
 Tập đã khoá trước khi chạy mô hình. Sửa nhãn sau khi xem kết quả là chỉnh dữ liệu theo mô hình. Em giữ số của tập đã khoá làm số chính và báo thêm số khi bỏ khung đó; kết luận không đổi.
 

@@ -1,6 +1,6 @@
 # Cách gộp box: NMS, weighted NMS, WBF (V13)
 
-**Phần ghép hai mô hình: xong, không bật. Phần TTA: quy tắc đã ghi, đang chạy.** ROADMAP V13.
+**Phần ghép hai mô hình: xong, không bật. Phần TTA: đạt quy tắc, dùng weighted NMS IoU 0,55 thay NMS 0,7 khi chạy TTA ở trạm mặt đất (tuỳ chọn, như TTA).** ROADMAP V13.
 
 **Kết luận (ghép hai mô hình).** Theo quy tắc chọn, cách chọn được là weighted NMS ở IoU 0,5.
 - Trên SeaDronesSee-MOT, nó hơn mô hình chính có ý nghĩa: AP50 +0,097.
@@ -29,6 +29,38 @@ Quy tắc bật không đạt, nên không bật. Trên ảnh phố đông ngư�
 - **Kiểm** trên VisDrone test-dev và SeaDronesSee-MOT 2 khung/giây, bootstrap cặp 1.000 lần theo video, IoU 0,5 và 0,3; so với mốc TTA gộp NMS 0,7 và với mô hình chính một lượt.
 - **Dùng cho trạm mặt đất** (thay NMS 0,7 trong TTA) nếu cách chọn hơn mốc TTA có ý nghĩa trên ít nhất một tập kiểm, không kém có ý nghĩa trên tập nào, và AP50 dưới 8 px trên VisDrone test-dev không giảm có ý nghĩa so với mốc TTA. Nếu cách chọn chính là NMS 0,7 thì giữ nguyên, không kiểm.
 - **Không** chạy trên tập lũ đã khoá.
+
+## Phần TTA: kết quả
+
+Dự đoán `runs/tta_passes/<tập>` (bốn lượt ở `passes/0..3`; `boxes.csv` là mốc gộp NMS 0,7). Lần chạy test-dev đầu bị lỗi CUDA khi chạy cùng lúc với huấn luyện V16, đã xoá và chạy lại sau. Kiểm tra: gộp NMS 0,7 bằng `tools/box_merge.py` cho AP50 0,4861 so với 0,4862 của mốc trên SeaDronesSee val (hiệu −0,0001, không có ý nghĩa), nên hai đường gộp tương đương.
+
+**Chọn** (`runs/box_merge_tta/selection_both.csv`, trung bình AP50 nhóm tất cả của VisDrone val và SeaDronesSee val):
+
+| Cách | IoU | VisDrone val | SeaDronesSee val | Trung bình |
+|---|---|---|---|---|
+| **Weighted NMS** | **0,55** | 0,7837 | 0,5162 | **0,64995** |
+| Weighted NMS | 0,5 | 0,7819 | 0,5169 | 0,6494 |
+| Weighted NMS | 0,6 | 0,7828 | 0,5098 | 0,6463 |
+| WBF | 0,5 | 0,7753 | 0,5021 | 0,6387 |
+| NMS | 0,55 | 0,781 | 0,4962 | 0,6386 |
+| NMS (mốc) | 0,7 | 0,7677 | 0,4861 | 0,6269 |
+
+Mốc NMS 0,7 đứng cuối trong 12 tổ hợp. WBF có recall ở conf 0,25 thấp hẳn (VisDrone val 0,4245–0,653 so với 0,7414–0,754 của NMS), vì hạ conf của box chỉ một lượt thấy.
+
+**Kiểm** (B là weighted NMS 0,55; `runs/box_merge_tta/compare_<tập>_<mốc>_iou<IoU>/compare.csv`):
+
+| Tập | A | Nhóm, IoU | AP50 A | AP50 B | Hiệu AP | Hiệu recall ở 0,25 |
+|---|---|---|---|---|---|---|
+| VisDrone test-dev | TTA gộp NMS 0,7 | tất cả, 0,5 | 0,5308 | 0,5467 | **+0,0159 (+0,0134 đến +0,021)** | **−0,0074 (−0,0087 đến −0,0053)** |
+| VisDrone test-dev | TTA gộp NMS 0,7 | dưới 8 px, 0,5 | 0,2721 | 0,2816 | **+0,0095 (+0,0069 đến +0,0207)** | **−0,0077 (−0,0103 đến −0,0035)** |
+| VisDrone test-dev | TTA gộp NMS 0,7 | dưới 8 px, 0,3 | 0,4795 | 0,5222 | **+0,0428 (+0,0356 đến +0,0486)** | **−0,0063 (−0,0075 đến −0,0016)** |
+| VisDrone test-dev | mô hình chính một lượt | tất cả, 0,5 | 0,5071 | 0,5467 | **+0,0396 (+0,0338 đến +0,0439)** | **+0,0732 (+0,0674 đến +0,0846)** |
+| VisDrone test-dev | mô hình chính một lượt | dưới 8 px, 0,5 | 0,2413 | 0,2816 | **+0,0403 (+0,0361 đến +0,0592)** | **+0,0679 (+0,0616 đến +0,0999)** |
+| SeaDronesSee-MOT | TTA gộp NMS 0,7 | tất cả, 0,5 | 0,524 | 0,546 | **+0,0221 (+0,0122 đến +0,0276)** | +0,0042 (−0,0006 đến +0,007) |
+| SeaDronesSee-MOT | TTA gộp NMS 0,7 | tất cả, 0,3 | 0,7372 | 0,7586 | **+0,0213 (+0,013 đến +0,0331)** | **+0,0018 (+0,0005 đến +0,0038)** |
+| SeaDronesSee-MOT | mô hình chính một lượt | tất cả, 0,5 | 0,4949 | 0,546 | **+0,0511 (+0,0146 đến +0,0588)** | **+0,0909 (+0,054 đến +0,1122)** |
+
+**Đạt quy tắc:** hơn mốc TTA có ý nghĩa trên cả hai tập kiểm, không kém ở đâu về AP50, AP50 dưới 8 px trên test-dev tăng. Recall ở conf 0,25 trên VisDrone giảm nhẹ (−0,0074), vì box gộp có toạ độ trung bình nên một số box qua ngưỡng ít hơn. Thời gian không đổi đáng kể: gộp chạy trên box đã có, phần chậm vẫn là bốn lượt dự đoán (`tta.md`). Vẫn là tuỳ chọn cho trạm mặt đất, không bật trên UAV.
 
 ## Chọn trên hai tập val
 

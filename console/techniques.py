@@ -246,12 +246,12 @@ TECHNIQUES: list[dict[str, Any]] = [
         "docs": ["docs/results/tta.md"],
     },
     {
-        "id": "gop_box", "stage": "detect", "name": "Cách gộp box: weighted NMS, WBF (V13)", "group": "tram", "status": "da_bo",
+        "id": "gop_box", "stage": "detect", "name": "Cách gộp box: weighted NMS, WBF (V13)", "group": "tram", "status": "tuy_chon",
         "papers": [
             {"cite": "Solovyev và cộng sự 2021, WBF", "idea": "Trung bình có trọng số các box trùng thay vì giữ một box; hạ conf box chỉ một mô hình thấy."},
             {"cite": "Nghiên cứu 2026 về suy luận cắt ô (arXiv 2611.12657)", "idea": "Với YOLO bước gộp quyết định nhiều nhất; WBF hại ở cảnh đông người."},
         ],
-        "ours": "Hợp box của mô hình chính và mô hình gốc, so NMS, weighted NMS, WBF ở 4 mức IoU, chọn trên hai tập val; chọn weighted NMS IoU 0,5.",
+        "ours": "So NMS, weighted NMS, WBF ở 4 mức IoU, chọn trên hai tập val, cho hai việc: hợp box hai mô hình (chọn weighted NMS 0,5, không bật) và gộp bốn lượt của TTA (chọn weighted NMS 0,55, đạt, dùng thay NMS 0,7).",
         "gain": "Kiểm lại WBF trên người nhỏ: đúng như bài 2026, WBF kém nhất trên VisDrone vì hạ conf người chỉ mô hình chính thấy.",
         "combines": ["ghep_hai", "tta"],
         "steps": [
@@ -262,8 +262,9 @@ TECHNIQUES: list[dict[str, Any]] = [
         "numbers": [
             {"text": "SeaDronesSee-MOT: hơn mô hình chính +0,0973 có ý nghĩa (recall +0,2182, precision giảm), không hơn ghép 45 px có ý nghĩa (+0,067)", "doc": "docs/results/box_merge.md"},
             {"text": "VisDrone test-dev: kém ghép 45 px −0,0061 có ý nghĩa", "doc": "docs/results/box_merge.md"},
+            {"text": "Gộp lượt TTA bằng weighted NMS 0,55 thay NMS 0,7: VisDrone test-dev +0,0159, dưới 8 px +0,0095, SeaDronesSee-MOT +0,0221, đều có ý nghĩa", "doc": "docs/results/box_merge.md"},
         ],
-        "remember": "Gộp hợp box đổi precision lấy recall; theo quy tắc ghi trước (AP50) không bật.",
+        "remember": "Hợp box hai mô hình không bật; gộp lượt TTA bằng weighted NMS 0,55 đạt (+0,0159 VisDrone test-dev, +0,0221 SeaDronesSee-MOT).",
         "remember_doc": "",
         "files": ["tools/box_merge.py"],
         "docs": ["docs/results/box_merge.md"],
@@ -371,6 +372,30 @@ TECHNIQUES: list[dict[str, Any]] = [
         "remember_doc": "",
         "files": ["tools/temporal_fusion.py"],
         "docs": ["docs/results/temporal_fusion.md"],
+    },
+    {
+        "id": "du_lieu_sar", "stage": "detect", "name": "Thêm dữ liệu tìm kiếm cứu nạn (V16)", "group": "huan_luyen", "status": "dang_do",
+        "papers": [
+            {"cite": "Božić-Štulić và cộng sự 2019, HERIDAL (IJCV)", "idea": "Ảnh drone vùng rừng núi Địa Trung Hải, người nhỏ, cho tìm người mất tích."},
+            {"cite": "Broyles và cộng sự 2022, WiSARD (IROS)", "idea": "Ảnh màu và ảnh nhiệt từ drone ở vùng hoang dã, nhiều địa hình, mùa, độ cao 20–120 m."},
+        ],
+        "ours": "Lấy mẫu có kiểm soát 1.000 ảnh (500 mỗi bộ): chỉ ảnh có cạnh ngắn trung vị của người vào mạng tới 32 px, chia đều theo chuyến bay; bỏ ảnh trùng, ảnh nhiệt, box nằm ngoài ảnh. Tinh chỉnh tiếp so với nhánh đối chứng cùng lịch.",
+        "gain": "Khác V15 và V19 (người tạo bằng máy): người thật trong cảnh thiên nhiên thật; lấy mẫu theo cỡ để tránh lỗi của C2A (người to làm hại người nhỏ).",
+        "combines": ["tinh_chinh", "dan_nguoi", "khop_co"],
+        "steps": [
+            "Đổi nhãn HERIDAL (VOC) và WiSARD (YOLO) sang YOLO, cắt box vào khung.",
+            "Giữ riêng phần test HERIDAL và 20% chuyến bay WiSARD.",
+            "Lấy mẫu người nhỏ, chia đều theo chuyến bay; tinh chỉnh tiếp 10 epoch.",
+        ],
+        "numbers": [
+            {"text": "Ảnh tìm kiếm cứu nạn giữ riêng: AP50 0,1619 → 0,3618 (có ý nghĩa)", "doc": "docs/results/sar_data.md"},
+            {"text": "Báo nhầm trên 156 khung lũ không người: 0,083 → 0,167 box mỗi khung (không có ý nghĩa, khoảng tin cậy chạm 0)", "doc": "docs/results/sar_data.md"},
+            {"text": "SeaDronesSee val +0,0405, VisDrone test-dev dưới 8 px +0,0005 (không kém); AFO test +0,0178", "doc": "docs/results/sar_data.md"},
+        ],
+        "remember": "Cải tiến dữ liệu duy nhất đạt quy tắc ghi trước; là ứng viên, cần ba seed và tập lũ mới mới thay được mô hình chính.",
+        "remember_doc": "docs/results/sar_data.md",
+        "files": ["tools/sar_data.py"],
+        "docs": ["docs/results/sar_data.md"],
     },
     {
         "id": "dan_nguoi", "stage": "detect", "name": "Dán người nhỏ lên nền lũ (V15)", "group": "huan_luyen", "status": "da_bo",

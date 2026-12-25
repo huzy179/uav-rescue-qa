@@ -2,6 +2,8 @@
 
 ROADMAP V6, góp ý của cô "sử dụng thêm các kỹ thuật để tăng khả năng detect".
 
+**Bổ sung (V13):** gộp bốn lượt của `flipscale` bằng weighted NMS IoU 0,55 thay NMS 0,7 tăng AP50 trên VisDrone test-dev (+0,0159) và SeaDronesSee-MOT (+0,0221), có ý nghĩa (`box_merge.md`, mục Phần TTA). Số dưới đây là với NMS 0,7, giữ nguyên.
+
 **Câu hỏi:** dự đoán thêm trên ảnh lật ngang và ảnh phóng to rồi gộp lại có tăng phát hiện người nhỏ cho mô hình chính không, và tốn bao nhiêu thời gian? Phần còn lại của V6 (mẫu âm từ khung lũ không người) cần huấn luyện lại và một tập lũ mới để kiểm chứng; chưa làm.
 
 ## Cách làm

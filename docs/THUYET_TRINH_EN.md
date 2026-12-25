@@ -237,6 +237,9 @@ Only on AP50. Fine-tuning raises recall for people below 16 pixels, but precisio
 **There are no small people in flood scenes to learn from: why not paste them in?**
 I tried it. People cut from VisDrone and AFO, at 6 to 24 pixels, were pasted onto 138 real flood frames checked to contain nobody, and the main model was fine-tuned further, with the decision rule fixed before training. On test composites AP50 rose from 0.1236 to 0.5926, but they share the pasting method, so the model may have learned the pasting itself. On 156 real flood frames without people, boxes per frame rose from 0.083 to 0.288, significant. It fails its rule and is not used.
 
+**Did you use public search-and-rescue data?**
+Yes, last. I added 1,000 images of real people from HERIDAL and WiSARD, only images with small people, spread over flights, and fine-tuned further, with the rule fixed before training. It is the only data change that passed its rule: on held-out search-and-rescue images AP50 rose from 0.1619 to 0.3618, significant, with no loss of small people on VisDrone and none on SeaDronesSee. False alarms on flood frames without people rose from 0.083 to 0.167, not significantly. I treat it as a candidate: one seed, and no new flood set to test it on flood scenes.
+
 **Why not fix the crowd frame without labels?**
 The set was locked before any model was run. Fixing labels after seeing the results would mean adjusting the data to the model. I keep the numbers of the locked set as the main numbers and also report them without that frame; the conclusion does not change.
 

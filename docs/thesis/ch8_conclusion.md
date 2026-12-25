@@ -37,6 +37,7 @@ In addition: a complete system from video to map, simulators for flight, network
 
 - Measure on a real Jetson, including power and throttling, and recalibrate the timing simulation.
 - Extend the flood set, especially with telemetry, to evaluate downscaling on flood scenes.
+- Train the main model with public search-and-rescue images on three seeds and test it on a new flood set: one seed fine-tuned with 1,000 such images raised AP50 on held-out search-and-rescue images from 0.1619 to 0.3618 without losing small people elsewhere, but its false alarms on flood frames without people rose from 0.083 to 0.167 per frame, not significantly.
 - Reduce the false alarms of fine-tuned models on flood images: a confidence threshold chosen on a separate flood set, or flood images without people as negative training examples. A first attempt at negative examples was stopped before the negative arm was trained: continuing to fine-tune the main model without them already lowered its validation mAP50 from 0.782 to 0.77729 (0.766 with the library's default schedule), so the comparison needs a full training run from the pre-trained weights.
 - Resize frames on the GPU of the edge device, the slowest stage of the selected configuration.
 - Calibrate the confidence scales of the two models before combining them; choosing one model per frame from altitude alone was tried on SeaDronesSee-MOT and did not differ from the main model.
