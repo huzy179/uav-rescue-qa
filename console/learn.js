@@ -662,6 +662,15 @@ function techOverview() {
           el("div", { className: "tc", textContent: t.papers.map(p => p.cite).join(" · ") }),
           el("p", {}, withNums(t.remember))));
     })),
+    el("h2", { id: "ov-tried", textContent: "Mười hai cách đã thử cho người nhỏ: ba cách giúp" }),
+    el("p", { textContent: "Bảng 7.15 của quyển: mọi kỹ thuật thử thêm ngoài mô hình chính, chạy ở đâu, kết quả và quyết định. Ba cách giúp là ghép hai mô hình, TTA (cùng cách gộp bốn lượt bằng weighted NMS) và ảnh tìm kiếm cứu nạn thật. Mỗi cách ghi quy tắc trước khi chạy; tập lũ đã khoá chỉ chạy một lần, cho ba cách." }),
+    el("div", { className: "md" }, el("table", { className: "tried" },
+      el("thead", {}, el("tr", {}, ...["Kỹ thuật", "Chạy ở", "Kết quả", "Quyết định"].map(h => el("th", { textContent: h })))),
+      el("tbody", {}, ...tech.tried.map(r => el("tr", { className: r.helps ? "helps" : "" },
+        el("td", {}, el("button", { className: "tl", textContent: r.label || techById(r.id).name, onclick: () => showTech(r.id) })),
+        el("td", { textContent: r.where }),
+        el("td", {}, withNums(r.result)),
+        el("td", {}, el("span", { className: "spill " + (r.helps ? "st-on" : "st-off"), textContent: r.decision }))))))),
     el("h2", { id: "ov-other", textContent: "Ngoài cấu hình cuối" }),
     ...Object.keys(tech.status).filter(s => s !== "dang_dung").map(s => {
       const list = others.filter(t => t.status === s);
@@ -670,7 +679,7 @@ function techOverview() {
     }),
     el("div", { className: "pager" }, el("span"), el("button", { className: "pcard next", onclick: () => showTech(tech.chain[0]) },
       el("span", { className: "pl", textContent: "Bắt đầu đọc" }), el("b", { textContent: "1. " + techById(tech.chain[0]).name + " →" })))));
-  renderToc([["ov-chain", "Cấu hình cuối kết hợp những gì"], ["ov-other", "Ngoài cấu hình cuối"]]);
+  renderToc([["ov-chain", "Cấu hình cuối kết hợp những gì"], ["ov-tried", "Mười hai cách đã thử"], ["ov-other", "Ngoài cấu hình cuối"]]);
 }
 function showTech(id) {
   if (!id || !techById(id)) { techOverview(); return finishTech(); }

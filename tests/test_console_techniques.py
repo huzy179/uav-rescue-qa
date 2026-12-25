@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from console.techniques import CHAIN, GROUPS, ROOT, STATUS, TECHNIQUES, missing_numbers, numbers_in
+from console.techniques import CHAIN, GROUPS, ROOT, STATUS, TECHNIQUES, TRIED, missing_numbers, numbers_in
 
 
 def test_moi_so_doc_duoc_trong_file_nguon() -> None:
@@ -24,3 +24,12 @@ def test_lien_ket_va_ma_hop_le() -> None:
         assert t["papers"] and t["steps"] and t["numbers"]
         for f in t["files"] + t["docs"] + [n["doc"] for n in t["numbers"]]:
             assert (ROOT / f).is_file(), f
+
+
+def test_bang_cach_da_thu_khop_bang_7_15() -> None:
+    ids = {t["id"] for t in TECHNIQUES}
+    assert len(TRIED) == 12 and sum(r["helps"] for r in TRIED) == 4
+    for r in TRIED:
+        assert r["id"] in ids and (ROOT / r["doc"]).is_file(), r
+    thesis = (ROOT / "docs/thesis/ch7_results.md").read_text(encoding="utf-8")
+    assert "**Table 7.15.**" in thesis

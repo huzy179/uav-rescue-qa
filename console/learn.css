@@ -166,6 +166,9 @@ code.lk { background: color-mix(in srgb, var(--blue) 10%, transparent); border: 
 .md th { background: var(--raised2); color: var(--ink); font-weight: 600; font-size: 13px; position: sticky; top: 0; }
 .md td { background: var(--panel); }
 .md tr:nth-child(even) td { background: var(--raised); }
+.md table.tried { display: table; width: 100%; }
+.md table.tried tr.helps td { background: color-mix(in srgb, var(--mint) 9%, var(--panel)); }
+.md table.tried .spill { white-space: nowrap; }
 .md code { background: var(--raised2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; font-size: 13.5px; color: var(--ink); }
 .md pre { background: var(--code-bg); color: #e6edf3; padding: 16px 18px; border-radius: 10px; overflow-x: auto; font-size: 13px; line-height: 1.55; border: 1px solid var(--line); }
 .md pre code { background: none; border: 0; padding: 0; color: inherit; }

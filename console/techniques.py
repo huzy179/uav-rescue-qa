@@ -480,6 +480,22 @@ REMEMBER: list[dict[str, Any]] = [
     ]},
 ]
 
+# Bảng 7.15 của quyển: mọi kỹ thuật đã thử cho người nhỏ ngoài mô hình chính. "helps" là ba cách giúp.
+TRIED: list[dict[str, Any]] = [
+    {"id": "p2", "where": "UAV", "result": "+0,012 AP50 dưới 8 px, rất nhỏ so với mức tăng nhờ dữ liệu", "decision": "Không dùng", "helps": False, "doc": "docs/results/E3.md"},
+    {"id": "tang_sang", "where": "UAV", "result": "CLAHE: recall dưới 8 px giảm tới 0,085; gamma 0,8 không đổi gì có ý nghĩa trên tập lũ", "decision": "Không dùng", "helps": False, "doc": "docs/results/enhance.md"},
+    {"id": "ghep_hai", "where": "Trạm", "result": "Tập lũ 0,1482 → 0,1681, có ý nghĩa; mô hình gốc 0,2688", "decision": "Tuỳ chọn", "helps": True, "doc": "docs/results/size_ensemble.md"},
+    {"id": "tta", "where": "Trạm", "result": "Tập lũ 0,148 → 0,177, có ý nghĩa; 89,47 so với 15,86 ms mỗi ảnh", "decision": "Tuỳ chọn", "helps": True, "doc": "docs/results/tta.md"},
+    {"id": "gop_box", "where": "Trạm", "label": "Gộp bốn lượt TTA bằng weighted NMS 0,55", "result": "VisDrone test-dev +0,0159, SeaDronesSee-MOT +0,0221, có ý nghĩa", "decision": "Dùng kèm TTA", "helps": True, "doc": "docs/results/box_merge.md"},
+    {"id": "chon_do_cao", "where": "UAV", "result": "−0,006 so với mô hình chính, không có ý nghĩa", "decision": "Không dùng", "helps": False, "doc": "docs/results/size_select_altitude.md"},
+    {"id": "gop_box", "where": "Trạm", "label": "Hợp box hai mô hình (weighted NMS, WBF)", "result": "+0,067 so với ghép theo cỡ, không có ý nghĩa; VisDrone test-dev −0,0061, có ý nghĩa", "decision": "Không dùng", "helps": False, "doc": "docs/results/box_merge.md"},
+    {"id": "gop_khung", "where": "UAV", "result": "Recall ở cùng precision −0,030; chỉ 0,162 lần sót đã được thấy ở khung trước", "decision": "Không dùng", "helps": False, "doc": "docs/results/temporal_fusion.md"},
+    {"id": "khop_co", "where": "Huấn luyện", "result": "−0,0165 so với nhánh đối chứng, không có ý nghĩa", "decision": "Không dùng", "helps": False, "doc": "docs/results/scale_match.md"},
+    {"id": "dan_nguoi", "where": "Huấn luyện", "result": "Báo nhầm trên khung lũ không người 0,083 → 0,288 box mỗi khung, có ý nghĩa", "decision": "Không dùng", "helps": False, "doc": "docs/results/copy_paste.md"},
+    {"id": "du_lieu_sar", "where": "Huấn luyện", "result": "Ảnh tìm kiếm cứu nạn giữ riêng 0,1619 → 0,3618, có ý nghĩa; báo nhầm trên khung lũ không tăng có ý nghĩa", "decision": "Ứng viên (một seed)", "helps": True, "doc": "docs/results/sar_data.md"},
+    {"id": "xem_lai", "where": "Trạm", "result": "Loại 51/60 cảnh báo nhầm nhưng mất 26/68 cảnh báo đúng", "decision": "Không dùng", "helps": False, "doc": "docs/results/alert_verify.md"},
+]
+
 NUM_RE = re.compile(r"\d+,\d+|\d+/\d+")
 
 
@@ -494,6 +510,7 @@ def missing_numbers() -> list[tuple[str, str, str]]:
     pairs = [(n["text"], n["doc"]) for t in TECHNIQUES for n in t["numbers"]]
     pairs += [(t["remember"], t["remember_doc"]) for t in TECHNIQUES if t["remember_doc"]]
     pairs += [(i["text"], i["doc"]) for g in REMEMBER for i in g["items"] if i["doc"]]
+    pairs += [(r["result"], r["doc"]) for r in TRIED]
     for text, doc in pairs:
         source = (ROOT / doc).read_text(encoding="utf-8")
         out += [(doc, n, text) for n in numbers_in(text) if n not in source]
@@ -507,4 +524,4 @@ def missing_numbers() -> list[tuple[str, str, str]]:
 
 def techniques() -> dict[str, Any]:
     """Dữ liệu cho giao diện."""
-    return {"techniques": TECHNIQUES, "status": STATUS, "groups": GROUPS, "chain": CHAIN, "remember": REMEMBER}
+    return {"techniques": TECHNIQUES, "status": STATUS, "groups": GROUPS, "chain": CHAIN, "remember": REMEMBER, "tried": TRIED}
