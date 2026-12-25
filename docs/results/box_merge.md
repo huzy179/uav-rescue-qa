@@ -1,6 +1,6 @@
 # Cách gộp box: NMS, weighted NMS, WBF (V13)
 
-**Phần ghép hai mô hình: xong, không bật. Phần TTA: chờ GPU.** ROADMAP V13.
+**Phần ghép hai mô hình: xong, không bật. Phần TTA: quy tắc đã ghi, đang chạy.** ROADMAP V13.
 
 **Kết luận (ghép hai mô hình).** Theo quy tắc chọn, cách chọn được là weighted NMS ở IoU 0,5.
 - Trên SeaDronesSee-MOT, nó hơn mô hình chính có ý nghĩa: AP50 +0,097.
@@ -19,6 +19,15 @@ Quy tắc bật không đạt, nên không bật. Trên ảnh phố đông ngư�
 - **Chọn** trên VisDrone val và SeaDronesSee val: cặp (cách, IoU) có trung bình AP50 nhóm tất cả của hai tập cao nhất. Báo thêm IoU tốt nhất của từng cách.
 - **Kiểm** trên VisDrone test-dev và SeaDronesSee-MOT 2 khung/giây (V12), bootstrap cặp 1.000 lần theo video, IoU 0,5 và 0,3. So với mô hình chính và với bản ghép T = 45.
 - **Bật cho trạm mặt đất** nếu cách chọn hơn bản ghép T = 45 có ý nghĩa trên ít nhất một tập kiểm, không kém có ý nghĩa trên tập nào, và AP50 nhóm dưới 8 px trên VisDrone test-dev không giảm có ý nghĩa so với mô hình chính.
+- **Không** chạy trên tập lũ đã khoá.
+
+## Phần TTA: quy tắc ghi trước khi chạy
+
+- **Câu hỏi:** gộp các lượt của TTA (lật ngang và cỡ vào 1600, biến thể `flipscale` đã chọn ở `tta.md`) bằng weighted NMS hoặc WBF thay cho NMS IoU 0,7 có hơn không.
+- **Dự đoán** (`tools/run_tta.py --save-passes`, `configs/experiments/E2ctta-flipscale-passes_{visdrone,sds,visdrone-testdev,sds-mot}.yaml`): mô hình chính, bốn lượt mỗi ảnh, conf 0,001; `boxes.csv` của chính lần chạy là bản gộp NMS 0,7 (mốc).
+- **Lưới và chọn:** như phần ghép hai mô hình: {nms, wnms, wbf} × IoU {0,5; 0,55; 0,6; 0,7}, chọn trên VisDrone val và SeaDronesSee val theo trung bình AP50 nhóm tất cả của hai tập.
+- **Kiểm** trên VisDrone test-dev và SeaDronesSee-MOT 2 khung/giây, bootstrap cặp 1.000 lần theo video, IoU 0,5 và 0,3; so với mốc TTA gộp NMS 0,7 và với mô hình chính một lượt.
+- **Dùng cho trạm mặt đất** (thay NMS 0,7 trong TTA) nếu cách chọn hơn mốc TTA có ý nghĩa trên ít nhất một tập kiểm, không kém có ý nghĩa trên tập nào, và AP50 dưới 8 px trên VisDrone test-dev không giảm có ý nghĩa so với mốc TTA. Nếu cách chọn chính là NMS 0,7 thì giữ nguyên, không kiểm.
 - **Không** chạy trên tập lũ đã khoá.
 
 ## Chọn trên hai tập val
