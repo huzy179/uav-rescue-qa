@@ -196,7 +196,7 @@ On the flood test set the combination is **significantly better than the main mo
 
 **Adding public search-and-rescue images (candidate).** The two failures above used generated small people. The third attempt added real ones: 1,000 drone images from two public search-and-rescue datasets, 500 from HERIDAL [@bozicstulic2019heridal], in the copy repackaged by @pyrro2021air with duplicates between its splits removed, and 500 visual images from WiSARD [@broyles2022wisard]. Only images whose median person reaches the network at 32 px or less were drawn, spread evenly over flights, so that large people would not dominate as they did with C2A. The main model was fine-tuned further against the same control branch, with the rule written before training. On held-out search-and-rescue images (flights and the authors' test split not used for training) AP50 rose from 0.1619 to 0.3618 (significant), and the branch passed every other condition: boxes per frame on the 156 held-out flood frames without people went from 0.083 to 0.167, not significant, with the interval touching zero; SeaDronesSee validation in the final configuration changed by +0.0405 and VisDrone test-dev below 8 px by +0.0005, neither significant, and neither was significantly lower than the main model; AFO test rose by 0.0178. It is a candidate rather than a replacement: one seed, a gain measured mostly on images like those added, and no new flood set to test it on flood scenes (`sar_data.md`).
 
-**Answer to RQ1h.** Combining at 45 px repairs part of the main model's weakness with large people on flood images without loss on small people, but does not reach the base model's AP50; it costs a second inference per frame (not measured). Limitations: levels and T come from one maritime set of 11 videos with people made smaller by downscaling; the two models' confidence scales are not calibrated against each other; one seed per model. Off the flood set, test-time augmentation gains further when its four passes are merged by weighted NMS instead of NMS. Of three ways to add small people to training, only real search-and-rescue images passed their rule; the two that generated small people taught the model traces of the generation, and pasting onto flood frames raised false alarms on flood frames without people.
+**Answer to RQ1h.** Combining at 45 px repairs part of the main model's weakness with large people on flood images without loss on small people, but does not reach the base model's AP50; it costs a second inference per frame (not measured). Limitations: levels and T come from one maritime set of 11 videos with people made smaller by downscaling; the two models' confidence scales are not calibrated against each other; one seed per model. Off the flood set, test-time augmentation gains further when its four passes are merged by weighted NMS instead of NMS. Table 7.15 lists every technique tried. Of three ways to add small people to training, only real search-and-rescue images passed their rule; the two that generated small people taught the model traces of the generation, and pasting onto flood frames raised false alarms on flood frames without people.
 
 ## 7.2 Research Question 2: Speed on the Edge Device
 
@@ -417,6 +417,25 @@ The numbers of this chapter cannot be set side by side with published numbers (d
 ## 7.8 Requirements Verification
 
 Every functional and non-functional requirement of Chapter 3 was checked against tests and the results of this chapter (Tables D.22 and D.23). Of the 23 requirements, 17 are met (one only in simulation), three are implemented but not evaluated with rescue workers, two are partly met and one, throughput on the target device, could not be verified without a Jetson. The unmet parts are the limitations of Section 8.3: no edge device, no evaluation with users, and the lower size limit of detection.
+
+Table 7.15 brings together every technique tried to find more small people beyond the main model, where it would run and what it gave; each number is repeated from the section named in the first column. Three of the twelve help: combining the two models, test-time augmentation with its passes merged by weighted NMS, both on the ground station, and adding real search-and-rescue images to training, a candidate. The rest do not, and two of them make false alarms worse.
+
+**Table 7.15.** Techniques tried for small people beyond the main model. Gains are differences in AP50 at IoU 0.5 unless stated; "significant" = 95% paired bootstrap interval excludes zero. The locked flood test set was run once per technique, only for the three rows that name it.
+
+| Technique (section) | Runs on | Checked on | Result | Decision |
+|---|---|---|---|---|
+| P2 detection head (7.1.3) | UAV | VisDrone | +0.012 below 8 px, against +0.388 from data | Not used |
+| Brightening, CLAHE or gamma (7.1.5) | UAV | VisDrone val; flood set | CLAHE: recall below 8 px down by up to 0.085; gamma 0.8: no significant change on the flood set | Not used |
+| Combining two models at 45 px (7.1.7) | Ground station | Flood set | 0.1482 to 0.1681, significant; base model 0.2688 | Optional |
+| Test-time augmentation, flip and 1600 px (7.1.7) | Ground station | Flood set | 0.148 to 0.177, significant; 89.47 against 15.86 ms per image | Optional |
+| Merging its passes by weighted NMS 0.55 (7.1.7) | Ground station | VisDrone test-dev; SeaDronesSee-MOT | +0.0159 and +0.0221, significant | With augmentation |
+| One model per frame by altitude (7.1.7) | UAV | SeaDronesSee-MOT | −0.006 against the main model, not significant | Not used |
+| Union of both models' boxes, weighted NMS (7.1.7) | Ground station | SeaDronesSee-MOT; VisDrone test-dev | +0.067 against the combination, not significant; −0.0061, significant | Not used |
+| Fusing detections over frames (7.3.2) | UAV | SeaDronesSee-MOT | recall at equal precision −0.030; only 0.162 of misses detected in the previous frame | Not used |
+| Smaller swimmers by shrunken composites (7.1.7) | Training | SeaDronesSee val | −0.0165 against the control branch, not significant | Not used |
+| Small people pasted onto flood frames (7.1.7) | Training | 156 flood frames without people | false alarms 0.083 to 0.288 boxes per frame, significant | Not used |
+| Real search-and-rescue images (7.1.7) | Training | Held-out search-and-rescue images | 0.1619 to 0.3618, significant; flood false alarms not significantly higher | Candidate (one seed) |
+| Second look at alert crops (7.3.2) | Ground station | Alerts on SeaDronesSee-MOT | removes 51 of 60 false alerts but 26 of 68 correct ones | Not used |
 
 ## Chapter Summary
 

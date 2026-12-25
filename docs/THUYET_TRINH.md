@@ -1,10 +1,10 @@
 # Lời thuyết trình bảo vệ (tiếng Việt)
 
-Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 12 slide dự phòng sau slide cảm ơn, chữ trên slide tiếng Anh) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của slide đó (sửa ở đây rồi dựng lại slide). Chỉ dẫn thao tác trong ngoặc vuông. Bản tiếng Anh cùng nội dung: `THUYET_TRINH_EN.md`.
+Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 13 slide dự phòng sau slide cảm ơn, chữ trên slide tiếng Anh) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của slide đó (sửa ở đây rồi dựng lại slide). Chỉ dẫn thao tác trong ngoặc vuông. Bản tiếng Anh cùng nội dung: `THUYET_TRINH_EN.md`.
 
 Số chép từ quyển (`docs/thesis/`, chương 7, 8) và `docs/DEMO_BAO_VE.md`, không thêm số mới; ở đây dùng dấu phẩy thập phân như tài liệu tiếng Việt, trên slide là dấu chấm. Thuật ngữ theo `THUAT_NGU.md`; tên tiếng Anh trong ngoặc là chữ hội đồng đang thấy trên slide. Ba điều không nói: thiết bị biên "theo kịp" hay "thời gian thực"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
 
-Thiếu giờ: bỏ slide 13 (nói một câu: "tăng sáng và gộp khung không giúp; tăng cường lúc suy luận giúp nhưng quá chậm cho UAV"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–33 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
+Thiếu giờ: bỏ slide 13 (nói một câu: "mười hai cách đã thử, ba cách giúp: ghép hai mô hình và tăng cường lúc suy luận ở trạm, thêm ảnh tìm kiếm cứu nạn thật khi huấn luyện"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–34 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
 
 ## Slide 1
 
@@ -89,10 +89,10 @@ Nhưng cắt ô tốn thêm tính toán, và câu hỏi 2 sẽ cho thấy tốc 
 
 ## Slide 13
 
-[0:45] Trước khi sang tốc độ, em xin nói ba cách khác em đã thử để thấy thêm người nhỏ. Mỗi cách đều chọn biến thể trên tập val của VisDrone và SeaDronesSee, rồi chạy tập lũ đúng một lần.
-Thứ nhất, tăng sáng cả khung, theo góp ý tăng sáng vùng không phát hiện được. CLAHE càng mạnh càng hại: recall người dưới 8 pixel trên VisDrone val giảm tới 0,085. Gamma 0,8 không đổi gì có ý nghĩa trên tập lũ. Và trên ảnh lũ, người ở vùng tối không bị sót nhiều hơn: 0,237 so với 0,213. Nên em không dùng.
-Thứ hai, gộp kết quả của vài khung liền trước, chạy ở 10 khung mỗi giây trên SeaDronesSee-MOT. Không giúp, vì người bị sót thường bị sót liên tục: chỉ 0,162 số lần bỏ sót là người đó đã được thấy ở khung xử lý trước. Đây là kết quả sơ bộ, và các chuỗi này hầu như không có người dưới 16 pixel.
-Thứ ba, tăng cường lúc suy luận: lật ngang và chạy thêm một lượt ở 1600 pixel rồi gộp box. Cách này có giúp: AP50 của mô hình chính trên tập lũ tăng từ 0,148 lên 0,177, có ý nghĩa. Nhưng mỗi khung phải chạy bốn lần, 89,47 so với 15,86 mili giây trên máy phát triển, và ở cùng precision thì recall trên tập lũ chỉ tăng 0,026, không có ý nghĩa. Gộp bốn lượt bằng weighted NMS 0,55 thay cho NMS mặc định còn tăng thêm AP50: VisDrone test-dev 0,0159, SeaDronesSee-MOT 0,0221, có ý nghĩa; tập lũ không chạy lại. Trên UAV đã không cấu hình nào đạt 8 khung mỗi giây, nên em đề xuất dùng nó ở trạm mặt đất, nhìn lại những khung đã có cảnh báo; phần này chưa làm.
+[0:50] Trước khi sang tốc độ, đây là mọi cách em đã thử để thấy thêm người nhỏ, ngoài mô hình chính: mười hai cách, gom trong bảng 7.15. Mỗi cách đều ghi quy tắc quyết định trước khi chạy và chọn tham số trên tập val; tập lũ đã khoá chỉ chạy một lần, và chỉ cho ba cách.
+Ba cách giúp, bên trái. Ghép hai mô hình theo cỡ 45 pixel: AP50 tập lũ từ 0,1482 lên 0,1681, có ý nghĩa. Tăng cường lúc suy luận, lật và thêm lượt 1600 pixel: từ 0,148 lên 0,177; gộp bốn lượt bằng weighted NMS còn tăng thêm 0,0159 trên VisDrone test-dev. Cả hai đều chậm, nên chỉ hợp ở trạm mặt đất. Và thêm 1.000 ảnh tìm kiếm cứu nạn thật vào huấn luyện: trên ảnh tìm kiếm cứu nạn để riêng, từ 0,1619 lên 0,3618, mà báo nhầm trên khung lũ không tăng có ý nghĩa; đây là ứng viên vì mới một seed.
+Tám cách bên phải không giúp: nhánh P2, tăng sáng, chọn mô hình theo độ cao, gộp nhiều khung, hợp box hai mô hình, trạm xem lại ảnh cắt, và hai cách tạo người nhỏ bằng máy. Cách dán người lên khung lũ còn làm báo nhầm tăng từ 0,083 lên 0,288.
+Điều rút ra: vẫn là dữ liệu. Người thật giúp, người tạo bằng máy thì không; và chưa cách nào đưa mô hình chính lên bằng mô hình gốc về AP50 trên ảnh lũ.
 
 ## Slide 14
 
@@ -131,7 +131,7 @@ Trọng số cố định, không học, vì không có dữ liệu cứu hộ t
 
 [0:50] Tóm lại các đóng góp: một tập test lũ đã khoá, đánh giá theo cỡ người; thu nhỏ theo độ cao bay trong pipeline thiết bị biên, đo cùng lúc độ chính xác và khối lượng tính; và phép đo so sánh xác nhận theo toạ độ mặt đất với theo dõi trên ảnh khi xử lý ít khung. Kèm theo là một hệ thống trọn vẹn từ video tới bản đồ, cùng các bộ mô phỏng.
 Các giới hạn là có thật: tập lũ nhỏ và một người gán nhãn, chưa bay thật và chưa có Jetson, và phần lớn câu hỏi 3 dựa trên mô phỏng.
-Hướng tiếp theo: đo trên Jetson thật, mở rộng tập lũ có telemetry, giảm báo nhầm trên ảnh lũ, và cho trạm mặt đất nhìn lại khung có cảnh báo bằng tăng cường lúc suy luận.
+Hướng tiếp theo: đo trên Jetson thật, mở rộng tập lũ có telemetry, giảm báo nhầm trên ảnh lũ, huấn luyện với ảnh tìm kiếm cứu nạn đủ ba seed rồi kiểm trên tập lũ mới, và cho trạm mặt đất nhìn lại khung có cảnh báo bằng tăng cường lúc suy luận.
 Bây giờ em xin demo hệ thống.
 
 ## Slide 20
@@ -215,6 +215,13 @@ Thứ nhất, người dưới nước nhỏ hơn, theo Scale Match và SNIP: gh
 Thứ hai, dán người cắt từ VisDrone và AFO, 6 đến 24 pixel, lên 138 khung lũ thật không người. Trên ảnh dán kiểm tra AP50 từ 0,1236 lên 0,5926, nhưng có thể chỉ là học dấu vết dán. Trên 156 khung lũ thật không người, báo nhầm tăng từ 0,083 lên 0,288 box mỗi khung, có ý nghĩa; VisDrone dưới 8 pixel giảm 0,0142 so với mô hình chính, có ý nghĩa. Không dùng.
 Thứ ba, người thật: 1.000 ảnh tìm kiếm cứu nạn công khai, 500 HERIDAL và 500 WiSARD, chỉ lấy ảnh có người nhỏ. Trên các chuyến bay để riêng, AP50 từ 0,1619 lên 0,3618, có ý nghĩa, và mọi điều kiện khác đều đạt: báo nhầm trên khung lũ không người 0,083 lên 0,167, chưa có ý nghĩa; SeaDronesSee và VisDrone dưới 8 pixel không kém. Đây là ứng viên, chưa thay mô hình chính: mới một seed, mức tăng đo chủ yếu trên loại ảnh đã thêm, và chưa có tập lũ mới để kiểm.
 Bài học: người tạo bằng máy làm mô hình học dấu vết của cách tạo; người thật thì không.
+
+## Slide 34
+
+[Dự phòng. Mở khi được hỏi chi tiết về tăng sáng, gộp nhiều khung hay tăng cường lúc suy luận.] Đây là chi tiết ba trong các cách đã thử. Mỗi cách đều chọn biến thể trên tập val của VisDrone và SeaDronesSee, rồi chạy tập lũ đúng một lần.
+Thứ nhất, tăng sáng cả khung, theo góp ý tăng sáng vùng không phát hiện được. CLAHE càng mạnh càng hại: recall người dưới 8 pixel trên VisDrone val giảm tới 0,085. Gamma 0,8 không đổi gì có ý nghĩa trên tập lũ. Và trên ảnh lũ, người ở vùng tối không bị sót nhiều hơn: 0,237 so với 0,213. Nên em không dùng.
+Thứ hai, gộp kết quả của vài khung liền trước, chạy ở 10 khung mỗi giây trên SeaDronesSee-MOT. Không giúp, vì người bị sót thường bị sót liên tục: chỉ 0,162 số lần bỏ sót là người đó đã được thấy ở khung xử lý trước. Đây là kết quả sơ bộ, và các chuỗi này hầu như không có người dưới 16 pixel.
+Thứ ba, tăng cường lúc suy luận: lật ngang và chạy thêm một lượt ở 1600 pixel rồi gộp box. Cách này có giúp: AP50 của mô hình chính trên tập lũ tăng từ 0,148 lên 0,177, có ý nghĩa. Nhưng mỗi khung phải chạy bốn lần, 89,47 so với 15,86 mili giây trên máy phát triển, và ở cùng precision thì recall trên tập lũ chỉ tăng 0,026, không có ý nghĩa. Gộp bốn lượt bằng weighted NMS 0,55 thay cho NMS mặc định còn tăng thêm AP50: VisDrone test-dev 0,0159, SeaDronesSee-MOT 0,0221, có ý nghĩa; tập lũ không chạy lại. Trên UAV đã không cấu hình nào đạt 8 khung mỗi giây, nên em đề xuất dùng nó ở trạm mặt đất, nhìn lại những khung đã có cảnh báo; phần này chưa làm.
 
 ## Hỏi đáp dự kiến
 

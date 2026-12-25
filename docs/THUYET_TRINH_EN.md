@@ -1,10 +1,10 @@
 # Lời thuyết trình bảo vệ (tiếng Anh)
 
-Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 12 slide dự phòng sau slide cảm ơn) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Bản chính là tiếng Việt `THUYET_TRINH.md` (được chép vào ghi chú người nói của slide); bản này cùng nội dung, cùng số mục `## Slide N`, để dự phòng nếu phải nói tiếng Anh. Sửa bản Việt thì sửa bản này theo. Chỉ dẫn thao tác trong ngoặc vuông, tiếng Việt; lời nói tiếng Anh, số dùng dấu chấm thập phân như quyển và slide.
+Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 13 slide dự phòng sau slide cảm ơn) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Bản chính là tiếng Việt `THUYET_TRINH.md` (được chép vào ghi chú người nói của slide); bản này cùng nội dung, cùng số mục `## Slide N`, để dự phòng nếu phải nói tiếng Anh. Sửa bản Việt thì sửa bản này theo. Chỉ dẫn thao tác trong ngoặc vuông, tiếng Việt; lời nói tiếng Anh, số dùng dấu chấm thập phân như quyển và slide.
 
 Số chép từ quyển (`docs/thesis/`, chương 7, 8, phụ lục D) và `docs/DEMO_BAO_VE.md`; không thêm số mới. Thuật ngữ theo cột tiếng Anh của `THUAT_NGU.md`. Ba điều không nói: thiết bị biên "keeps up" hay "real time"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
 
-Thiếu giờ: bỏ slide 13 (nói một câu: "Brightening and fusing frames did not help; test-time augmentation helps but is too slow for the drone"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–33 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
+Thiếu giờ: bỏ slide 13 (nói một câu: "Of twelve techniques tried, three help: combining the models and test-time augmentation on the ground station, and real search-and-rescue images in training"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–34 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
 
 ## Slide 1
 
@@ -89,10 +89,10 @@ But tiling costs more computation, and question 2 will show that speed is the li
 
 ## Slide 13
 
-[0:45] Before moving to speed, three more things I tried to find more small people. Each variant was chosen on VisDrone and SeaDronesSee validation, then run once on the flood test set.
-First, brightening the whole frame, following the suggestion to brighten regions where nothing is detected. The stronger CLAHE is, the more it hurts: recall below 8 pixels on VisDrone validation drops by up to 0.085. Gamma 0.8 changed nothing significant on the flood set. And on flood images, people in dark regions are not missed more often: 0.237 against 0.213. So it is not used.
-Second, fusing the detections of the previous few frames, running at 10 frames per second on SeaDronesSee-MOT. It does not help, because misses persist: only 0.162 of the misses had been detected in the previous processed frame. This is preliminary, and these sequences contain almost no people below 16 pixels.
-Third, test-time augmentation: a horizontal flip and an extra pass at 1600 pixels, then merging the boxes. This does help: AP50 of the main model on the flood set rises from 0.148 to 0.177, significantly. But each frame needs four inferences, 89.47 against 15.86 milliseconds on the development machine, and at the same precision flood recall rises by only 0.026, not significantly. Merging the four passes by weighted NMS at 0.55 instead of the default NMS raises AP50 further: by 0.0159 on VisDrone test-dev and 0.0221 on SeaDronesSee-MOT, significant; the flood set was not run again. No configuration on the drone reaches 8 frames per second even now, so I propose it for the ground station, as a second look at frames that raised an alert; that part is not implemented.
+[0:50] Before moving to speed, here is everything I tried beyond the main model to find more small people: twelve techniques, collected in Table 7.15. Each had its decision rule written before running and its parameters chosen on validation data; the locked flood set was run once, and only for three of them.
+Three help, on the left. Combining the two models at 45 pixels raises flood AP50 from 0.1482 to 0.1681, significantly. Test-time augmentation, a flip and an extra pass at 1600 pixels, raises it from 0.148 to 0.177; merging the four passes by weighted NMS adds another 0.0159 on VisDrone test-dev. Both are slow, so they suit the ground station only. And adding 1,000 real search-and-rescue images to training raises AP50 on held-out search-and-rescue images from 0.1619 to 0.3618 without a significant rise in flood false alarms; it is a candidate because it has one seed.
+The eight on the right do not help: the P2 head, brightening, choosing the model by altitude, fusing frames, the union of both models' boxes, a second look at alert crops, and two ways of generating small people. Pasting people onto flood frames even raised false alarms from 0.083 to 0.288.
+The lesson is again the data: real people help, generated ones do not; and no technique brings the main model up to the base model's AP50 on flood images.
 
 ## Slide 14
 
@@ -131,7 +131,7 @@ The weights are fixed, not learned, because there is no real rescue data to lear
 
 [0:50] To summarise the contributions: a locked flood test set with evaluation by person size; altitude-based downscaling inside an edge pipeline, with accuracy and computing cost measured together; and a measurement of ground-plane confirmation against image tracking at low processing rates. Alongside them, a complete system from video to map, with simulators.
 The limitations are real: a small flood set labelled by one person, no real flight and no Jetson, and most of research question 3 comes from simulation.
-Next steps: measure on a real Jetson, extend the flood set with telemetry, reduce false alarms on flood images, and let the ground station take a second look at alerted frames with test-time augmentation.
+Next steps: measure on a real Jetson, extend the flood set with telemetry, reduce false alarms on flood images, train with search-and-rescue images on three seeds and test on a new flood set, and let the ground station take a second look at alerted frames with test-time augmentation.
 Now let me show you the system.
 
 ## Slide 20
@@ -215,6 +215,13 @@ First, smaller swimmers, following Scale Match and SNIP: tiling downscaled AFO i
 Second, pasting people cut from VisDrone and AFO, 6 to 24 pixels, onto 138 real flood frames without people. On test composites AP50 rose from 0.1236 to 0.5926, but that may only reflect the pasting. On 156 real flood frames without people, false alarms rose from 0.083 to 0.288 boxes per frame, significant, and VisDrone below 8 pixels fell by 0.0142 against the main model, significant. Not used.
 Third, real people: 1,000 public search-and-rescue images, 500 from HERIDAL and 500 from WiSARD, keeping only images with small people. On held-out flights AP50 rose from 0.1619 to 0.3618, significant, and every other condition passed: false alarms on flood frames without people went from 0.083 to 0.167, not significant; SeaDronesSee and VisDrone below 8 pixels were not worse. It is a candidate, not a replacement: one seed, a gain measured mostly on images like those added, and no new flood set to test it on.
 The lesson: generated people teach the model the traces of how they were made; real people do not.
+
+## Slide 34
+
+[Dự phòng. Mở khi được hỏi chi tiết về tăng sáng, gộp nhiều khung hay tăng cường lúc suy luận.] These are three of the techniques in detail. Each variant was chosen on VisDrone and SeaDronesSee validation, then run once on the flood test set.
+First, brightening the whole frame, following the suggestion to brighten regions where nothing is detected. The stronger CLAHE is, the more it hurts: recall below 8 pixels on VisDrone validation drops by up to 0.085. Gamma 0.8 changed nothing significant on the flood set. And on flood images, people in dark regions are not missed more often: 0.237 against 0.213. So it is not used.
+Second, fusing the detections of the previous few frames, running at 10 frames per second on SeaDronesSee-MOT. It does not help, because misses persist: only 0.162 of the misses had been detected in the previous processed frame. This is preliminary, and these sequences contain almost no people below 16 pixels.
+Third, test-time augmentation: a horizontal flip and an extra pass at 1600 pixels, then merging the boxes. This does help: AP50 of the main model on the flood set rises from 0.148 to 0.177, significantly. But each frame needs four inferences, 89.47 against 15.86 milliseconds on the development machine, and at the same precision flood recall rises by only 0.026, not significantly. Merging the four passes by weighted NMS at 0.55 instead of the default NMS raises AP50 further: by 0.0159 on VisDrone test-dev and 0.0221 on SeaDronesSee-MOT, significant; the flood set was not run again. No configuration on the drone reaches 8 frames per second even now, so I propose it for the ground station, as a second look at frames that raised an alert; that part is not implemented.
 
 ## Hỏi đáp dự kiến
 
