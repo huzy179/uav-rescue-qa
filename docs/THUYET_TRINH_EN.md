@@ -1,10 +1,10 @@
 # Lời thuyết trình bảo vệ (tiếng Anh)
 
-Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 11 slide dự phòng sau slide cảm ơn) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Bản chính là tiếng Việt `THUYET_TRINH.md` (được chép vào ghi chú người nói của slide); bản này cùng nội dung, cùng số mục `## Slide N`, để dự phòng nếu phải nói tiếng Anh. Sửa bản Việt thì sửa bản này theo. Chỉ dẫn thao tác trong ngoặc vuông, tiếng Việt; lời nói tiếng Anh, số dùng dấu chấm thập phân như quyển và slide.
+Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 12 slide dự phòng sau slide cảm ơn) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Bản chính là tiếng Việt `THUYET_TRINH.md` (được chép vào ghi chú người nói của slide); bản này cùng nội dung, cùng số mục `## Slide N`, để dự phòng nếu phải nói tiếng Anh. Sửa bản Việt thì sửa bản này theo. Chỉ dẫn thao tác trong ngoặc vuông, tiếng Việt; lời nói tiếng Anh, số dùng dấu chấm thập phân như quyển và slide.
 
 Số chép từ quyển (`docs/thesis/`, chương 7, 8, phụ lục D) và `docs/DEMO_BAO_VE.md`; không thêm số mới. Thuật ngữ theo cột tiếng Anh của `THUAT_NGU.md`. Ba điều không nói: thiết bị biên "keeps up" hay "real time"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
 
-Thiếu giờ: bỏ slide 13 (nói một câu: "Brightening and fusing frames did not help; test-time augmentation helps but is too slow for the drone"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–32 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
+Thiếu giờ: bỏ slide 13 (nói một câu: "Brightening and fusing frames did not help; test-time augmentation helps but is too slow for the drone"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–33 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
 
 ## Slide 1
 
@@ -92,7 +92,7 @@ But tiling costs more computation, and question 2 will show that speed is the li
 [0:45] Before moving to speed, three more things I tried to find more small people. Each variant was chosen on VisDrone and SeaDronesSee validation, then run once on the flood test set.
 First, brightening the whole frame, following the suggestion to brighten regions where nothing is detected. The stronger CLAHE is, the more it hurts: recall below 8 pixels on VisDrone validation drops by up to 0.085. Gamma 0.8 changed nothing significant on the flood set. And on flood images, people in dark regions are not missed more often: 0.237 against 0.213. So it is not used.
 Second, fusing the detections of the previous few frames, running at 10 frames per second on SeaDronesSee-MOT. It does not help, because misses persist: only 0.162 of the misses had been detected in the previous processed frame. This is preliminary, and these sequences contain almost no people below 16 pixels.
-Third, test-time augmentation: a horizontal flip and an extra pass at 1600 pixels, then merging the boxes. This does help: AP50 of the main model on the flood set rises from 0.148 to 0.177, significantly. But each frame needs four inferences, 89.47 against 15.86 milliseconds on the development machine, and at the same precision flood recall rises by only 0.026, not significantly. No configuration on the drone reaches 8 frames per second even now, so I propose it for the ground station, as a second look at frames that raised an alert; that part is not implemented.
+Third, test-time augmentation: a horizontal flip and an extra pass at 1600 pixels, then merging the boxes. This does help: AP50 of the main model on the flood set rises from 0.148 to 0.177, significantly. But each frame needs four inferences, 89.47 against 15.86 milliseconds on the development machine, and at the same precision flood recall rises by only 0.026, not significantly. Merging the four passes by weighted NMS at 0.55 instead of the default NMS raises AP50 further: by 0.0159 on VisDrone test-dev and 0.0221 on SeaDronesSee-MOT, significant; the flood set was not run again. No configuration on the drone reaches 8 frames per second even now, so I propose it for the ground station, as a second look at frames that raised an alert; that part is not implemented.
 
 ## Slide 14
 
@@ -203,11 +203,18 @@ Now let me show you the system.
 
 ## Slide 32
 
-[Backup. Open if asked whether the two models were combined, whether WBF was tried, or whether the model was trained on smaller swimmers.] The main model is strong on small people and the base model on large people, so I tried four ways to use both.
+[Dự phòng. Mở khi được hỏi có kết hợp hai mô hình không, hay có thử WBF không.] The main model is strong on small people and the base model on large people, so I tried three ways to use both.
 First, combining by size: boxes below 45 pixels at the network input come from the main model, boxes from 45 pixels from the base model. On the flood set AP50 rises from 0.1482 to 0.1681, significant, but stays below the base model, and it needs two models per frame, so it suits only the ground station.
 Second, the cheap version: one model per frame, chosen from the person size expected at the flight altitude. On SeaDronesSee-MOT it does not differ from the main model, because only 0.150 of the frames are flown low enough to choose the base model.
 Third, merging all boxes of both models with weighted NMS, compared with WBF. Recall rises strongly but precision falls, and it is not significantly better than combining by size. WBF was the weakest on crowded VisDrone, because it lowers the score of people seen by only one model, and small people are usually seen only by the main model.
-Fourth, teaching the main model smaller swimmers, following Scale Match and SNIP: tiling downscaled AFO images so that swimmers enter the network at 5.2 to 14.7 pixels instead of 14.7 to 35.7 (10th to 90th percentile). The decision rule was fixed before training; it is not run on the locked flood set. The model learned small swimmers on the composites, AP50 below 8 pixels from 0.0489 to 0.3636, but this did not carry over to real small people: on SeaDronesSee in the final configuration AP50 changed by −0.0165 against the control branch, not significant. It fails its rule and is not used.
+
+## Slide 33
+
+[Dự phòng. Mở khi được hỏi có huấn luyện thêm cho người nhỏ không, có dán người vào ảnh lũ không, hay có dùng dữ liệu tìm kiếm cứu nạn công khai không.] I tried three ways to add small people to the training data. Each fine-tunes the main model further for 10 epochs against the same control branch, with the decision rule written before training and without the locked flood set.
+First, smaller swimmers, following Scale Match and SNIP: tiling downscaled AFO images so that swimmers enter the network at 5.2 to 14.7 pixels. The model learned them on the composites, AP50 below 8 pixels from 0.0489 to 0.3636, but this did not carry over to real people: SeaDronesSee changed by −0.0165 against the control branch, not significant. Not used.
+Second, pasting people cut from VisDrone and AFO, 6 to 24 pixels, onto 138 real flood frames without people. On test composites AP50 rose from 0.1236 to 0.5926, but that may only reflect the pasting. On 156 real flood frames without people, false alarms rose from 0.083 to 0.288 boxes per frame, significant, and VisDrone below 8 pixels fell by 0.0142 against the main model, significant. Not used.
+Third, real people: 1,000 public search-and-rescue images, 500 from HERIDAL and 500 from WiSARD, keeping only images with small people. On held-out flights AP50 rose from 0.1619 to 0.3618, significant, and every other condition passed: false alarms on flood frames without people went from 0.083 to 0.167, not significant; SeaDronesSee and VisDrone below 8 pixels were not worse. It is a candidate, not a replacement: one seed, a gain measured mostly on images like those added, and no new flood set to test it on.
+The lesson: generated people teach the model the traces of how they were made; real people do not.
 
 ## Hỏi đáp dự kiến
 

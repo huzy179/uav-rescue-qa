@@ -1,10 +1,10 @@
 # Lời thuyết trình bảo vệ (tiếng Việt)
 
-Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 11 slide dự phòng sau slide cảm ơn, chữ trên slide tiếng Anh) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của slide đó (sửa ở đây rồi dựng lại slide). Chỉ dẫn thao tác trong ngoặc vuông. Bản tiếng Anh cùng nội dung: `THUYET_TRINH_EN.md`.
+Dùng cùng `runs/slides/FloodEye_defence.pptx` (21 slide chính và 12 slide dự phòng sau slide cảm ơn, chữ trên slide tiếng Anh) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng khoảng 21 phút: slide khoảng 15 phút, demo khoảng 6 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của slide đó (sửa ở đây rồi dựng lại slide). Chỉ dẫn thao tác trong ngoặc vuông. Bản tiếng Anh cùng nội dung: `THUYET_TRINH_EN.md`.
 
 Số chép từ quyển (`docs/thesis/`, chương 7, 8) và `docs/DEMO_BAO_VE.md`, không thêm số mới; ở đây dùng dấu phẩy thập phân như tài liệu tiếng Việt, trên slide là dấu chấm. Thuật ngữ theo `THUAT_NGU.md`; tên tiếng Anh trong ngoặc là chữ hội đồng đang thấy trên slide. Ba điều không nói: thiết bị biên "theo kịp" hay "thời gian thực"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
 
-Thiếu giờ: bỏ slide 13 (nói một câu: "tăng sáng và gộp khung không giúp; tăng cường lúc suy luận giúp nhưng quá chậm cho UAV"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–32 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
+Thiếu giờ: bỏ slide 13 (nói một câu: "tăng sáng và gộp khung không giúp; tăng cường lúc suy luận giúp nhưng quá chậm cho UAV"), rồi slide 10 (nói một câu ở slide 9), rồi trong demo bỏ màn 5, rồi màn 1. Slide 22–33 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
 
 ## Slide 1
 
@@ -92,7 +92,7 @@ Nhưng cắt ô tốn thêm tính toán, và câu hỏi 2 sẽ cho thấy tốc 
 [0:45] Trước khi sang tốc độ, em xin nói ba cách khác em đã thử để thấy thêm người nhỏ. Mỗi cách đều chọn biến thể trên tập val của VisDrone và SeaDronesSee, rồi chạy tập lũ đúng một lần.
 Thứ nhất, tăng sáng cả khung, theo góp ý tăng sáng vùng không phát hiện được. CLAHE càng mạnh càng hại: recall người dưới 8 pixel trên VisDrone val giảm tới 0,085. Gamma 0,8 không đổi gì có ý nghĩa trên tập lũ. Và trên ảnh lũ, người ở vùng tối không bị sót nhiều hơn: 0,237 so với 0,213. Nên em không dùng.
 Thứ hai, gộp kết quả của vài khung liền trước, chạy ở 10 khung mỗi giây trên SeaDronesSee-MOT. Không giúp, vì người bị sót thường bị sót liên tục: chỉ 0,162 số lần bỏ sót là người đó đã được thấy ở khung xử lý trước. Đây là kết quả sơ bộ, và các chuỗi này hầu như không có người dưới 16 pixel.
-Thứ ba, tăng cường lúc suy luận: lật ngang và chạy thêm một lượt ở 1600 pixel rồi gộp box. Cách này có giúp: AP50 của mô hình chính trên tập lũ tăng từ 0,148 lên 0,177, có ý nghĩa. Nhưng mỗi khung phải chạy bốn lần, 89,47 so với 15,86 mili giây trên máy phát triển, và ở cùng precision thì recall trên tập lũ chỉ tăng 0,026, không có ý nghĩa. Trên UAV đã không cấu hình nào đạt 8 khung mỗi giây, nên em đề xuất dùng nó ở trạm mặt đất, nhìn lại những khung đã có cảnh báo; phần này chưa làm.
+Thứ ba, tăng cường lúc suy luận: lật ngang và chạy thêm một lượt ở 1600 pixel rồi gộp box. Cách này có giúp: AP50 của mô hình chính trên tập lũ tăng từ 0,148 lên 0,177, có ý nghĩa. Nhưng mỗi khung phải chạy bốn lần, 89,47 so với 15,86 mili giây trên máy phát triển, và ở cùng precision thì recall trên tập lũ chỉ tăng 0,026, không có ý nghĩa. Gộp bốn lượt bằng weighted NMS 0,55 thay cho NMS mặc định còn tăng thêm AP50: VisDrone test-dev 0,0159, SeaDronesSee-MOT 0,0221, có ý nghĩa; tập lũ không chạy lại. Trên UAV đã không cấu hình nào đạt 8 khung mỗi giây, nên em đề xuất dùng nó ở trạm mặt đất, nhìn lại những khung đã có cảnh báo; phần này chưa làm.
 
 ## Slide 14
 
@@ -203,11 +203,18 @@ Bây giờ em xin demo hệ thống.
 
 ## Slide 32
 
-[Dự phòng. Mở khi được hỏi có kết hợp hai mô hình không, có thử WBF không, hay có huấn luyện thêm cho người nhỏ dưới nước không.] Mô hình chính giỏi người nhỏ, mô hình gốc giỏi người to, nên em thử bốn cách kết hợp.
+[Dự phòng. Mở khi được hỏi có kết hợp hai mô hình không, hay có thử WBF không.] Mô hình chính giỏi người nhỏ, mô hình gốc giỏi người to, nên em thử ba cách kết hợp.
 Thứ nhất, ghép theo cỡ: box dưới 45 pixel vào mạng lấy từ mô hình chính, từ 45 pixel lấy từ mô hình gốc. Trên tập lũ AP50 tăng từ 0,1482 lên 0,1681, có ý nghĩa, nhưng vẫn dưới mô hình gốc, và phải chạy hai mô hình, nên chỉ hợp ở trạm.
 Thứ hai, bản rẻ: mỗi khung chỉ chạy một mô hình, chọn theo cỡ người dự kiến từ độ cao bay. Trên SeaDronesSee-MOT không khác mô hình chính, vì chỉ 0,150 số khung bay đủ thấp để chọn mô hình gốc.
 Thứ ba, gộp hết box của hai mô hình bằng weighted NMS, có so với WBF. Recall tăng mạnh nhưng precision giảm, và không hơn ghép theo cỡ có ý nghĩa. WBF kém nhất trên VisDrone đông người, vì nó hạ điểm của người chỉ một mô hình thấy, mà người nhỏ thường chỉ mô hình chính thấy.
-Thứ tư, dạy mô hình chính thấy người dưới nước nhỏ hơn, theo Scale Match và SNIP: ghép lưới ảnh AFO thu nhỏ để người dưới nước vào mạng còn 5,2 đến 14,7 pixel thay vì 14,7 đến 35,7 (phân vị 10 đến 90). Quy tắc quyết định ghi trước khi huấn luyện; không chạy trên tập lũ đã khoá. Mô hình học được người dưới nước nhỏ trên ảnh ghép, AP50 dưới 8 pixel từ 0,0489 lên 0,3636, nhưng không chuyển sang người nhỏ thật: trên SeaDronesSee ở cấu hình cuối, AP50 −0,0165 so với nhánh đối chứng, không có ý nghĩa. Không đạt quy tắc, không dùng.
+
+## Slide 33
+
+[Dự phòng. Mở khi được hỏi có huấn luyện thêm cho người nhỏ không, có dán người vào ảnh lũ không, hay có dùng dữ liệu tìm kiếm cứu nạn công khai không.] Em thử ba cách thêm người nhỏ vào dữ liệu huấn luyện. Cả ba đều tinh chỉnh tiếp từ mô hình chính 10 epoch, so với cùng một nhánh đối chứng, quy tắc quyết định ghi trước khi huấn luyện, không chạy trên tập lũ đã khoá.
+Thứ nhất, người dưới nước nhỏ hơn, theo Scale Match và SNIP: ghép lưới ảnh AFO thu nhỏ để người dưới nước vào mạng còn 5,2 đến 14,7 pixel. Mô hình học được trên ảnh ghép, AP50 dưới 8 pixel từ 0,0489 lên 0,3636, nhưng không chuyển sang người thật: SeaDronesSee −0,0165 so với nhánh đối chứng, không có ý nghĩa. Không dùng.
+Thứ hai, dán người cắt từ VisDrone và AFO, 6 đến 24 pixel, lên 138 khung lũ thật không người. Trên ảnh dán kiểm tra AP50 từ 0,1236 lên 0,5926, nhưng có thể chỉ là học dấu vết dán. Trên 156 khung lũ thật không người, báo nhầm tăng từ 0,083 lên 0,288 box mỗi khung, có ý nghĩa; VisDrone dưới 8 pixel giảm 0,0142 so với mô hình chính, có ý nghĩa. Không dùng.
+Thứ ba, người thật: 1.000 ảnh tìm kiếm cứu nạn công khai, 500 HERIDAL và 500 WiSARD, chỉ lấy ảnh có người nhỏ. Trên các chuyến bay để riêng, AP50 từ 0,1619 lên 0,3618, có ý nghĩa, và mọi điều kiện khác đều đạt: báo nhầm trên khung lũ không người 0,083 lên 0,167, chưa có ý nghĩa; SeaDronesSee và VisDrone dưới 8 pixel không kém. Đây là ứng viên, chưa thay mô hình chính: mới một seed, mức tăng đo chủ yếu trên loại ảnh đã thêm, và chưa có tập lũ mới để kiểm.
+Bài học: người tạo bằng máy làm mô hình học dấu vết của cách tạo; người thật thì không.
 
 ## Hỏi đáp dự kiến
 
