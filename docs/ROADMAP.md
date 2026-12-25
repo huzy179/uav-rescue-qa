@@ -91,9 +91,9 @@ Các kỹ thuật tiền xử lý và hậu xử lý rẻ đã thử gần hết
 1. ~~Làm xong V6 mẫu âm~~: dừng, lịch tinh chỉnh tiếp không giữ được mAP50 val (`hard_negatives.md`).
 2. V12 và V13: rẻ, không đụng tập lũ.
 3. ~~V17~~: không đạt, xem lại ảnh cắt bằng mô hình có sẵn làm mất người (`alert_verify.md`).
-4. V14: điều kiện để kiểm chứng V16 trên cảnh lũ.
+4. ~~V14~~: không làm trước khi nộp, không đủ thời gian gán nhãn (quyết định #24); ghi vào hướng phát triển.
 5. ~~V15~~: không đạt, dán người làm tăng báo nhầm trên cảnh lũ không người (`copy_paste.md`).
-6. V18 và V16 chạy trên Kaggle song song khi có giờ.
+6. V16 (trên máy) rồi phần TTA của V13; V18 trên Kaggle nếu kịp, không kịp thì giữ giới hạn một seed.
 
 **Không làm, chỉ ghi vào hướng phát triển.**
 - **Đổi cách gán nhãn huấn luyện cho vật nhỏ** (NWD, RFLA, SimD, RFAssigner): phải sửa bộ gán nhãn bên trong Ultralytics; mức tăng đã báo đều đo trên AI-TOD với detector khác, chưa có bằng chứng độc lập trên YOLO mới.
@@ -311,4 +311,4 @@ Số quyết định được các tài liệu khác dẫn tới, giữ nguyên 
 | 21 | Ngôn ngữ, giãn dòng của quyển | Tiếng Anh, giãn dòng 1,5, mẫu MSE FPT University (`KE_HOACH_QUYEN.md`) |
 | 22 | "Thử giảm tốc video" nghĩa là gì: phát chậm khi demo, hay xử lý dày khung và gộp nhiều khung | Đã làm theo cách hiểu xử lý dày khung rồi gộp (`temporal_fusion.md`, kết quả âm); phát chậm khi demo không phải thí nghiệm. Vẫn báo cô |
 | 23 | "Tăng sáng các vùng không detect được": tăng sáng cả khung, hay chỉ vùng bỏ sót (cách sau cần nhãn, không dùng được khi bay thật) | Đã làm theo cách hiểu tăng sáng cả khung (`enhance.md`, kết quả âm); cách hiểu chỉ vùng bỏ sót cần nhãn nên không dùng được khi bay. Vẫn báo cô |
-| 24 | Gán nhãn một tập lũ mới (video khác) làm tập phát triển để chọn tham số và kiểm chứng cải tiến trên cảnh lũ | **Học viên quyết**, cần thời gian gán nhãn |
+| 24 | Gán nhãn một tập lũ mới (video khác) làm tập phát triển để chọn tham số và kiểm chứng cải tiến trên cảnh lũ | **Không làm trước khi nộp** (học viên chốt: không đủ thời gian gán nhãn). V14 chuyển sang hướng phát triển (chương 8: "Extend the flood set"); cải tiến chỉ kiểm trên VisDrone, SeaDronesSee, AFO và khung lũ không người |
