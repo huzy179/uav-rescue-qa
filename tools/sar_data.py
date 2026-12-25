@@ -1,7 +1,7 @@
 """Dữ liệu tìm kiếm cứu nạn công khai cho mô hình chính (việc V16 của ROADMAP, `docs/results/sar_data.md`).
 
 Hai nguồn, cả hai có nhãn sẵn của tác giả (không gán lại):
-- HERIDAL (Kundid Vasić và Papić 2022), bản Zenodo 5662351 dạng Pascal VOC, giấy phép CC BY 3.0. Bản này có ảnh test
+- HERIDAL (Božić-Štulić và cộng sự 2019), bản Zenodo 5662351 dạng Pascal VOC, giấy phép CC BY 3.0. Bản này có ảnh test
   trùng ảnh train, nên bỏ trùng theo mã băm nội dung trước khi chia.
 - WiSARD (Broyles và cộng sự 2022), nhãn YOLO, mỗi chuyến bay một thư mục kèm file .yaml metadata. Chỉ lấy ảnh màu:
   ảnh nhiệt 640 × 512 bị bỏ; ảnh ban đêm (Time-of-day: Night) bị bỏ vì camera thường gần như không thấy.
