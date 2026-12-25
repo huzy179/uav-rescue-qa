@@ -41,7 +41,8 @@ def test_doi_yolo_cat_vao_khung_va_bo_box_rong() -> None:
 
 
 def test_doc_yolo_bo_dong_hong_va_lop_khac() -> None:
-    assert read_yolo("0 0.5 0.5 0.1 0.2\n1 0.5 0.5 0.1 0.1\nhong\n0 0.5 0.5 0 0.1\n") == [(0.5, 0.5, 0.1, 0.2)]
+    out = read_yolo("0 0.5 0.5 0.1 0.2\n1 0.5 0.5 0.1 0.1\nhong\n0 0.5 0.5 0 0.1\n")
+    assert len(out) == 1 and out[0] == pytest.approx((0.5, 0.5, 0.1, 0.2))
 
 
 def test_canh_ngan_trung_vi_vao_mang() -> None:
@@ -91,3 +92,8 @@ def test_ma_dia_diem_heridal() -> None:
 def test_ten_an_toan_va_trung_vi() -> None:
     assert safe_name("DJI_0582 (3)") == "DJI-0582-3"
     assert median_value([3, 1, 2]) == 2 and median_value([1, 2, 3, 4]) == 2.5 and median_value([]) == 0
+
+
+def test_doc_yolo_cat_box_lan_mep() -> None:
+    (cx, cy, bw, bh), = read_yolo("0 0.99 0.5 0.04 0.1\n0 1.2 0.5 0.1 0.1\n")  # box thứ hai nằm hẳn ngoài khung
+    assert (cx, bw) == pytest.approx((0.985, 0.03)) and (cy, bh) == pytest.approx((0.5, 0.1))

@@ -83,7 +83,7 @@ def to_yolo(boxes: list[tuple[float, float, float, float]], w: int, h: int) -> l
 
 
 def read_yolo(text: str) -> list[tuple[float, float, float, float]]:
-    """Nhãn YOLO lớp 0 (người); bỏ dòng hỏng, lớp khác và box có cạnh không dương."""
+    """Nhãn YOLO lớp 0 (người); bỏ dòng hỏng, lớp khác và box có cạnh không dương; cắt box vào khung [0, 1]."""
     out = []
     for line in text.splitlines():
         parts = line.split()
@@ -95,7 +95,11 @@ def read_yolo(text: str) -> list[tuple[float, float, float, float]]:
             continue
         if int(c) != 0 or bw <= 0 or bh <= 0:
             continue
-        out.append((cx, cy, bw, bh))
+        x1, x2 = max(cx - bw / 2, 0.0), min(cx + bw / 2, 1.0)
+        y1, y2 = max(cy - bh / 2, 0.0), min(cy + bh / 2, 1.0)
+        if x2 <= x1 or y2 <= y1:
+            continue
+        out.append(((x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1))
     return out
 
 
