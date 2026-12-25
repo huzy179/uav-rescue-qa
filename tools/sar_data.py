@@ -125,6 +125,19 @@ def wisard_meta(yaml_text: str) -> dict[str, str]:
     return out
 
 
+def safe_name(text: str) -> str:
+    """Tên an toàn cho file: mọi chuỗi ký tự không phải chữ, số thành một dấu gạch ngang."""
+    return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-")
+
+
+def median_value(values: list[float]) -> float:
+    v = sorted(values)
+    n = len(v)
+    if n == 0:
+        return 0.0
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+
+
 def is_night(meta: dict[str, str]) -> bool:
     return "night" in meta.get("time-of-day", meta.get("time of day", "")).lower()
 
@@ -263,16 +276,41 @@ def cmd_convert_wisard(args: argparse.Namespace) -> None:
         if (w, h) == THERMAL_SIZE:
             n_thermal += 1
             continue
-        group = str(img.parent.relative_to(args.src))
+        group = str(img.parent.relative_to(args.src)).split("/")[0]
         yolo = read_yolo(lab.read_text(errors="replace"))
-        safe = re.sub(r"[^A-Za-z0-9]+", "-", group).strip("-")
-        rows.append({"image": f"wisard_{safe}_{img.stem}.jpg", "source": "wisard", "group": group, "split": "",
+        rows.append({"image": f"wisard_{safe_name(group)}_{safe_name(img.stem)}.jpg", "source": "wisard", "group": group, "split": "",
                      "width": w, "height": h, "n_persons": len(yolo),
                      "median_net_px": round(median_net_px(yolo, w, h, args.imgsz), 3), "md5": md5_file(img),
                      "_src": img, "_yolo": yolo})
     rows, n_dup = dedupe(rows)
-    finish_convert(args, rows, f"bỏ {n_thermal} ảnh nhiệt, {n_night} ảnh ban đêm, {n_nolabel} ảnh không nhãn, "
-                               f"{n_dup} ảnh trùng")
+    # WiSARDv1 không kèm file .yaml metadata: thay bằng độ sáng. Mỗi nhóm lấy tối đa 20 ảnh cách đều theo tên,
+    # độ sáng là trung bình mức xám (ảnh đọc giảm 8 lần); nhóm có trung vị dưới --min-brightness bị bỏ cả nhóm.
+    by_group: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        by_group[r["group"]].append(r)
+    dark, report = set(), []
+    for g, items in sorted(by_group.items()):
+        items.sort(key=lambda r: r["image"])
+        step = max(1, len(items) // 20)
+        vals = []
+        for r in items[::step][:20]:
+            im = cv2.imread(str(r["_src"]), cv2.IMREAD_REDUCED_GRAYSCALE_8)
+            if im is not None:
+                vals.append(float(im.mean()))
+        b = median_value(vals)
+        report.append({"group": g, "n_images": len(items), "n_persons": sum(int(r["n_persons"]) for r in items),
+                       "median_brightness": round(b, 1), "dropped": b < args.min_brightness})
+        if b < args.min_brightness:
+            dark.add(g)
+    args.out.mkdir(parents=True, exist_ok=True)
+    with open(args.out / "groups.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(report[0]) if report else ["group"])
+        w.writeheader()
+        w.writerows(report)
+    n_dark = sum(1 for r in rows if r["group"] in dark)
+    rows = [r for r in rows if r["group"] not in dark]
+    finish_convert(args, rows, f"bỏ {n_thermal} ảnh nhiệt, {n_night} ảnh ban đêm theo metadata, {len(dark)} nhóm tối "
+                               f"({n_dark} ảnh), {n_nolabel} ảnh không nhãn, {n_dup} ảnh trùng")
 
 
 def finish_convert(args: argparse.Namespace, rows: list[dict], note: str) -> None:
@@ -339,6 +377,9 @@ def parse_args() -> argparse.Namespace:
         p.add_argument("--src", type=Path, required=True, help="Thư mục đã giải nén")
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--imgsz", type=int, default=1280)
+        if name == "convert-wisard":
+            p.add_argument("--min-brightness", type=float, default=0.0,
+                           help="Bỏ nhóm có trung vị mức xám (0–255) dưới mức này; 0 là không bỏ")
     p = sub.add_parser("split-sample")
     p.add_argument("--data", nargs="+", required=True, help="tên=thư_mục đã chuyển, như heridal=data/processed/heridal")
     p.add_argument("--n", type=int, default=1000)

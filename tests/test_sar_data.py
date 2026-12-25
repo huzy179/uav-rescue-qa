@@ -10,8 +10,10 @@ from tools.sar_data import (
     heridal_place,
     is_night,
     median_net_px,
+    median_value,
     read_yolo,
     round_robin,
+    safe_name,
     split_groups,
     to_yolo,
     voc_boxes,
@@ -84,3 +86,8 @@ def test_dieu_kien_nguoi_nho_va_bo_trung() -> None:
 def test_ma_dia_diem_heridal() -> None:
     assert heridal_place("test_BLI_0001") == "BLI" and heridal_place("train_gor_0120") == "GOR"
     assert heridal_place("anh_khac") == "anh_khac"
+
+
+def test_ten_an_toan_va_trung_vi() -> None:
+    assert safe_name("DJI_0582 (3)") == "DJI-0582-3"
+    assert median_value([3, 1, 2]) == 2 and median_value([1, 2, 3, 4]) == 2.5 and median_value([]) == 0
