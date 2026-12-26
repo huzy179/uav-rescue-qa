@@ -15,7 +15,7 @@ paths:
 
 # Demo bảo vệ
 
-Kịch bản, thời gian từng màn, lời nói và câu hỏi dễ gặp ở `docs/DEMO_BAO_VE.md`. Mọi lệnh gom trong `./run.sh` (gõ không tham số để xem); thêm lệnh demo mới thì thêm vào đó, kèm dòng giải thích ở đầu file, và để `./run.sh kiem-tra` soát được sản phẩm của nó.
+Kịch bản, thời gian từng màn, lời nói và câu hỏi dễ gặp ở `docs/DEMO_BAO_VE.md`. `./run.sh` chỉ giữ lệnh dùng lúc trình bày (kiem-tra, trinh-chieu, lu-tron, phim-lu, dung; gõ không tham số để xem); lệnh dựng dữ liệu demo (cần GPU) gọi thẳng công cụ trong `tools/`, ghi trong `DEMO_BAO_VE.md`. Sản phẩm mới dùng lúc trình bày thì để `./run.sh kiem-tra` soát được.
 
 ## Chọn ảnh và video: không chọn tay
 

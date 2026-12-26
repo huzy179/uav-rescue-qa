@@ -143,7 +143,7 @@ def flood_show(args: argparse.Namespace) -> dict[str, Any] | None:
     """Màn Lũ thật: đối chiếu số rồi chép video vào thư mục trình chiếu. Chưa dựng thì bỏ màn (trang báo cách dựng)."""
     video = args.flood_show.with_suffix(".mp4")
     if not (args.flood_show.exists() and video.exists()):
-        print(f"[chưa có] {video}: ./run.sh lam-lu-that (cần GPU); màn Lũ thật sẽ trống")
+        print(f"[chưa có] {video}: .venv/bin/python tools/flood_show.py --output runs/demo/flood_show (cần GPU); màn Lũ thật sẽ trống")
         return None
     show = json.loads(args.flood_show.read_text(encoding="utf-8"))
     with args.flood_total.open(encoding="utf-8") as f:
@@ -182,7 +182,7 @@ def check_ruler(ruler: dict[str, Any]) -> None:
 def pixel_ruler(args: argparse.Namespace) -> dict[str, Any] | None:
     """Màn Thước pixel: ảnh cắt từng mức, kết quả mô hình, và hai đường recall đo được để đặt người này vào chỗ."""
     if not args.ruler.exists():
-        print(f"[chưa có] {args.ruler}: ./run.sh lam-thuoc-px (cần GPU); màn Thước pixel sẽ trống")
+        print(f"[chưa có] {args.ruler}: .venv/bin/python tools/pixel_ruler.py --output runs/demo/pixel_ruler (cần GPU); màn Thước pixel sẽ trống")
         return None
     ruler = json.loads(args.ruler.read_text(encoding="utf-8"))
     check_ruler(ruler)

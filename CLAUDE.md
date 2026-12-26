@@ -27,7 +27,7 @@ scripts/eval_flood.sh <thư mục file xuất CVAT>   # cả chuỗi trên tập
 .venv/bin/python -m sim.sweep_rq3 --config configs/experiments/rq3_<tên>.yaml --jobs 12   # quét mô phỏng câu hỏi 3
 .venv/bin/python scripts/after_rq2.py --rq2 runs/rq2   # sau khi tải kết quả đo tốc độ từ Kaggle về
 .venv/bin/python -m console                      # giao diện thử nghiệm, http://localhost:8501
-./run.sh                                         # mọi lệnh demo bảo vệ (kiem-tra, trinh-chieu, lu-tron, dung…)
+./run.sh                                         # mọi lệnh demo bảo vệ (kiem-tra, trinh-chieu, lu-tron, phim-lu, dung)
 scripts/demo_bao_ve.sh kiem-tra                  # soát mọi thứ demo bảo vệ cần (docs/DEMO_BAO_VE.md)
 .venv/bin/python tools/check_thesis_numbers.py   # mọi số thập phân trong quyển tiếng Anh (docs/thesis/) phải có trong nguồn đã đo
 .venv/bin/python tools/build_thesis.py --config configs/thesis.yaml   # dựng quyển thành Word (runs/thesis/), cần pandoc
