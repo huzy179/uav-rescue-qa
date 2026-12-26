@@ -480,7 +480,7 @@ REMEMBER: list[dict[str, Any]] = [
     ]},
 ]
 
-# Bảng 7.15 của quyển: mọi kỹ thuật đã thử cho người nhỏ ngoài mô hình chính. "helps" là ba cách giúp.
+# Bảng 7.5 của quyển: mọi kỹ thuật đã thử cho người nhỏ ngoài mô hình chính. "helps" là ba cách giúp.
 TRIED: list[dict[str, Any]] = [
     {"id": "p2", "where": "UAV", "result": "+0,012 AP50 dưới 8 px, rất nhỏ so với mức tăng nhờ dữ liệu", "decision": "Không dùng", "helps": False, "doc": "docs/results/E3.md"},
     {"id": "tang_sang", "where": "UAV", "result": "CLAHE: recall dưới 8 px giảm tới 0,085; gamma 0,8 không đổi gì có ý nghĩa trên tập lũ", "decision": "Không dùng", "helps": False, "doc": "docs/results/enhance.md"},

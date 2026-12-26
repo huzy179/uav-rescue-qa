@@ -42,8 +42,7 @@ from shared.config import parse_args_with_config
 THESIS = Path("docs/thesis")
 CHAPTERS = ["ch1_introduction.md", "ch2_background.md", "ch3_requirements_architecture.md", "ch4_methods.md",
             "ch5_implementation_qa.md", "ch6_data_setup.md", "ch7_results.md", "ch8_conclusion.md"]
-APPENDICES = ["appendix_a_labeling.md", "appendix_b_reproduction.md", "appendix_c_tests.md", "appendix_d_results.md",
-              "appendix_e_design.md"]
+APPENDICES = ["appendix_a_labeling.md", "appendix_b_reproduction.md", "appendix_c_tests.md"]
 # Mục tuỳ chọn cuối quyển theo mẫu, sau phụ lục
 COPYRIGHT = "copyright_acknowledgements.md"
 BREAK_MARK = "FLOODEYE-SECTION-BREAK-{}"

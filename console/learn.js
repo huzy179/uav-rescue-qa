@@ -663,7 +663,7 @@ function techOverview() {
           el("p", {}, withNums(t.remember))));
     })),
     el("h2", { id: "ov-tried", textContent: "Mười hai cách đã thử cho người nhỏ: ba cách giúp" }),
-    el("p", { textContent: "Bảng 7.15 của quyển: mọi kỹ thuật thử thêm ngoài mô hình chính, chạy ở đâu, kết quả và quyết định. Ba cách giúp là ghép hai mô hình, TTA (cùng cách gộp bốn lượt bằng weighted NMS) và ảnh tìm kiếm cứu nạn thật. Mỗi cách ghi quy tắc trước khi chạy; tập lũ đã khoá chỉ chạy một lần, cho ba cách." }),
+    el("p", { textContent: "Bảng 7.5 của quyển: mọi kỹ thuật thử thêm ngoài mô hình chính, chạy ở đâu, kết quả và quyết định. Ba cách giúp là ghép hai mô hình, TTA (cùng cách gộp bốn lượt bằng weighted NMS) và ảnh tìm kiếm cứu nạn thật. Mỗi cách ghi quy tắc trước khi chạy; tập lũ đã khoá chỉ chạy một lần, cho ba cách." }),
     el("div", { className: "md" }, el("table", { className: "tried" },
       el("thead", {}, el("tr", {}, ...["Kỹ thuật", "Chạy ở", "Kết quả", "Quyết định"].map(h => el("th", { textContent: h })))),
       el("tbody", {}, ...tech.tried.map(r => el("tr", { className: r.helps ? "helps" : "" },

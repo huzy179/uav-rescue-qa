@@ -4,7 +4,7 @@
 >
 > **Bản tiếng Anh (`docs/thesis/`, 22/11):** Ch. 1 ← chương 1 (xong); Ch. 2 ← chương 2 (xong); Ch. 3 yêu cầu và kiến trúc (mới, xong); Ch. 4 ← chương 3 (xong); Ch. 5 cài đặt và đảm bảo chất lượng (mới, xong); Ch. 6 ← chương 4 (xong, đã điền số tập lũ 24/11); Ch. 7 ← chương 5 (xong 24/11, `ch7_results.md`); Ch. 8 ← chương 6 (xong 24/11, `ch8_conclusion.md`; đóng góp chờ #19). Sửa nội dung thì sửa cả hai bản tới 4/12.
 
-Quyển tiếng Anh đã rút gọn (V10 trong ROADMAP): số bảng, hình, mục trong quyển nay khác số ghi ở dàn ý này; bảng, hình phụ ở phụ lục D, thiết kế chi tiết ở phụ lục E. Xem `docs/KE_HOACH_QUYEN.md`.
+Quyển tiếng Anh đã rút gọn hai lần (V10, V20 trong ROADMAP): số bảng, hình, mục trong quyển nay khác số ghi ở dàn ý này; phụ lục D, E đã bỏ, mười hai kỹ thuật cho người nhỏ ở mục 4.4 (cách làm) và mục 7.1.4, Bảng 7.5 (kết quả). Xem `docs/KE_HOACH_QUYEN.md`.
 
 Khung sáu chương theo đề xuất ngày 6/11 (quyết định #16 của ROADMAP: giữ ba câu hỏi của đề cương, thêm câu hỏi con và luận điểm xuyên suốt; chờ cô). Mỗi mục ghi: viết gì, lấy nội dung từ tài liệu nào của dự án, dùng kết quả nào và kết quả đó **đã có** hay **còn chờ**. Kế hoạch viết lại theo trọng tâm mới: ROADMAP mục 1 (V9). Thuật ngữ dùng theo `THUAT_NGU.md`; mục "Danh mục thuật ngữ và chữ viết tắt" ở đầu quyển chép từ đó.
 

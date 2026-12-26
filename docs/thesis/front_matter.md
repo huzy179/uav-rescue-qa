@@ -1,10 +1,10 @@
 # Front Matter
 
-> **Draft note (remove in the final document).** Written 25/11/2026. The cover pages follow the school template and are filled in when the Word file is built. The abstract (at most 150 words, FSB guidelines) introduces no new numbers: each number is copied from Chapter 7 (Tables 7.2 and 7.8, Section 7.1.4) or Chapter 6 (Table 6.3). The acknowledgments were drafted on 11/12/2026 for the submitted version, without names; the author may personalise them. The list of abbreviations follows the "English" column of `docs/THUAT_NGU.md`. Table of contents, list of tables, list of figures and list of appendices are generated when the Word file is built.
+> **Draft note (remove in the final document).** Written 25/11/2026. The cover pages follow the school template and are filled in when the Word file is built. The abstract (at most 150 words, FSB guidelines) introduces no new numbers: each number is copied from Chapter 7 (Tables 7.1, 7.5 and 7.7) or Chapter 6 (Table 6.3). The acknowledgments were drafted on 11/12/2026 for the submitted version, without names; the author may personalise them. The list of abbreviations follows the "English" column of `docs/THUAT_NGU.md`. Table of contents, list of tables, list of figures and list of appendices are generated when the Word file is built.
 
 ## Abstract
 
-Flood victims must be found quickly, but in UAV video from a safe altitude a person covers a few pixels, the on-board computer is weak and the network is unreliable. FloodEye detects, geolocates and confirms people on board and alerts a ground station. A self-labelled flood test set (188 frames, 509 people) was locked before any model was run. Fine-tuning raised recall for people below 16 px but not AP50, because false alarms increased; the base model kept the highest AP50 (0.269 versus 0.148). The fine-tuned model detected well only at 6–45 px (maritime images, network input); combining it with the base model by person size raised its flood AP50 significantly. On a T4, TensorRT FP16 ran 1.833–3.028 times faster than PyTorch, and altitude-based downscaling cut a 4K frame from 32 to 6 tiles. In simulation, ground-plane grouping beat image tracking at low frame rates and outages lost no alert.
+Flood victims must be found quickly, but in UAV video from a safe altitude a person covers a few pixels, the on-board computer is weak and the network is unreliable. FloodEye detects, geolocates and confirms people on board and alerts a ground station. A self-labelled flood test set (188 frames, 509 people) was locked before any model was run. Fine-tuning raised recall for people below 16 px but not AP50; the base model kept the highest AP50 (0.269 versus 0.148). The fine-tuned model detected well only at 6–45 px at the network input. Of twelve techniques tested against fixed rules, three helped: combining two models by person size, test-time augmentation and real search-and-rescue training images. On a T4, TensorRT FP16 ran 1.833–3.028 times faster than PyTorch, and altitude-based downscaling cut a 4K frame from 32 to 6 tiles. In simulation, ground-plane grouping beat image tracking at low frame rates.
 
 **Keywords:** small object detection; UAV; flood search and rescue; edge computing; YOLO; multi-frame confirmation.
 
@@ -15,7 +15,7 @@ I would like to thank my supervisor for the guidance and advice given throughout
 ## List of Abbreviations
 
 | Abbreviation | Meaning |
-|---|---|
+|---------------------|-------------------------------------------------------------------------------|
 | AFO | Aerial dataset of Floating Objects |
 | AGL | Above ground level |
 | AP, AP50 | Average precision; average precision at IoU 0.5 |
@@ -41,5 +41,6 @@ I would like to thank my supervisor for the guidance and advice given throughout
 | SAHI | Slicing Aided Hyper Inference |
 | SDS | SeaDronesSee dataset |
 | SSE | Server-sent events |
+| TTA | Test-time augmentation |
 | UAV | Unmanned aerial vehicle |
 | YOLO | You Only Look Once (family of object detectors) |
