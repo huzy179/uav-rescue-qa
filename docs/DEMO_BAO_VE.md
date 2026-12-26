@@ -74,7 +74,7 @@ Mọi lệnh dưới đây gom trong `./run.sh` ở gốc dự án (`./run.sh` k
 .venv/bin/python -m showcase         # http://127.0.0.1:8600; không cần mạng, không cần GPU
 ```
 
-Phím: → tiếp, ← lùi (theo mạch dưới đây), 0–9 nhảy thẳng tới màn theo số, P tới màn 10 Thước pixel, **phím cách** là hành động chính của màn, F toàn màn hình, M tắt tiếng. Bút trình chiếu dùng được (PageUp, PageDown). Có loa thì hay hơn, không có mạch vẫn đủ. Mở trang khoảng một phút trước khi bắt đầu để video tải hết.
+Phím: → tiếp, ← lùi (theo mạch dưới đây), 0–9 nhảy thẳng tới màn theo số, P tới màn 10 Thước pixel, **phím cách** là hành động chính của màn, F toàn màn hình, M tắt tiếng. Bút trình chiếu dùng được (PageUp, PageDown). Dùng chuột cũng được: di chuột thì hiện thanh nút giữa đáy màn (‹ màn trước, nút hành động ghi rõ sắp làm gì như "Phát video", "Cắt sóng", › màn sau), đứng yên 3 giây thì ẩn để không che số; bấm vào ảnh hay video ở màn 0, 8, 9, 10 bằng phím cách. Màn 1 bắt đầu khi bấm người đầu tiên và có vòng phóng to 4 lần đi theo chuột (chỉ để nhìn, điểm bấm vẫn chấm trên ảnh gốc); màn 5 hiện rõ 12 ảnh ngay (trước đây bị làm mờ tới khi bấm phím cách), đồng hồ chạy từ lần bấm đầu; màn 0 mở ở mức phóng nhỏ hơn để thấy cả đám người quanh người được chọn. Có loa thì hay hơn, không có mạch vẫn đủ. Mở trang khoảng một phút trước khi bắt đầu để video tải hết.
 
 | Màn | Thời gian | Làm gì | Nói gì |
 |---|---|---|---|
