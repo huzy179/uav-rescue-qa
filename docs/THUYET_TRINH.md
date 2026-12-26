@@ -1,8 +1,8 @@
 # Lời thuyết trình bảo vệ (tiếng Việt)
 
-Dùng cùng `runs/slides/FloodEye_defence_VI.pptx` (bản tiếng Việt để chuẩn bị). Bản trình chiếu trước hội đồng là `FloodEye_defence_EN.pptx`, cùng thứ tự slide, lời nói tiếng Anh ở `THUYET_TRINH_EN.md`. Tổng 30 slide: 28 slide chính (slide 27 là demo, slide 28 cảm ơn) và 2 slide dự phòng (29, 30). Khoảng 20 phút: slide khoảng 15 phút, demo khoảng 5 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của bản tiếng Việt (sửa ở đây rồi dựng lại slide).
+Dùng cùng `runs/slides/FloodEye_defence_VI.pptx` (bản tiếng Việt để chuẩn bị). Bản trình chiếu trước hội đồng là `FloodEye_defence_EN.pptx`, cùng thứ tự slide, lời nói tiếng Anh ở `THUYET_TRINH_EN.md`. Tổng 30 slide: 28 slide chính (slide 27 là demo, slide 28 cảm ơn) và 2 slide dự phòng (29, 30). Khoảng 20 phút: slide khoảng 15 phút (cộng giờ ghi ở các mục ra 14 phút 35 giây, chừa chỗ cho câu chuyển), demo khoảng 5 phút. Mỗi mục `## Slide N` dưới đây được `runs/slides/build_deck.js` chép vào ghi chú người nói của bản tiếng Việt (sửa ở đây rồi dựng lại slide).
 
-Cách đọc: mỗi slide một thông điệp, chính là tiêu đề. Lời nói đi theo thứ tự trên màn, từ trái sang phải, từ trên xuống; chỉ dẫn trong ngoặc vuông, "[chỉ vào …]" là chỗ đưa tay hay con trỏ. Mỗi slide nói 3–5 câu, câu đầu nhắc lại tiêu đề. Số chép từ quyển (`docs/thesis/`, chương 4, 7) và `docs/DEMO_BAO_VE.md`, dấu phẩy thập phân như tài liệu tiếng Việt. Ba điều không nói: thiết bị biên "theo kịp" hay "thời gian thực"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
+Cách đọc: mỗi slide một thông điệp, chính là tiêu đề. Lời nói đi theo thứ tự trên màn, từ trái sang phải, từ trên xuống; chỉ dẫn trong ngoặc vuông, "[chỉ vào …]" là chỗ đưa tay hay con trỏ. Mỗi slide nói 3–5 câu, câu đầu nhắc lại tiêu đề. Số chép từ quyển (`docs/thesis/`, chương 4, 7) và `docs/DEMO_BAO_VE.md`, dấu phẩy thập phân như tài liệu tiếng Việt. Mỗi slide chỉ đọc to một hai số chính; số còn lại để trên màn. Dòng "[Chuyển phần.]" ở cuối slide 5, 16, 19, 24 là câu nối sang phần sau. Tờ nhắc một trang: `THUYET_TRINH_NHAC.md`. Ba điều không nói: thiết bị biên "theo kịp" hay "thời gian thực"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
 
 Mạch: bài toán (slide 2–5), câu hỏi 1, kỹ thuật cho người nhỏ (6–16), câu hỏi 2, tốc độ (17–19), câu hỏi 3, hệ thống (20–24), kết luận (25–26), demo (27). Góc phải mỗi slide có nhãn phần đang nói.
 
@@ -10,166 +10,164 @@ Thiếu giờ: bỏ slide 15 (nói một câu ở slide 16: "sáu cách màu xá
 
 ## Slide 1
 
-[0:20] Em chào thầy cô. Em là Mai Trần Huy. Đề tài của em là phát hiện người kích thước nhỏ từ ảnh UAV vùng ngập lụt, chạy trên thiết bị biên. Em trình bày khoảng mười lăm phút, rồi demo khoảng năm phút.
+[0:20] Em chào thầy cô. Em là Mai Trần Huy. Đề tài của em là phát hiện người kích thước nhỏ từ ảnh UAV vùng ngập lụt, chạy trên thiết bị biên. Em trình bày khoảng mười lăm phút, sau đó demo khoảng năm phút.
 
 ## Slide 2
 
-[0:45] Vấn đề đầu tiên: trong video lũ, một người chỉ vài pixel.
-[Chỉ vào khung bên trái.] Đây là một khung 4K; người ở chỗ vòng đỏ. [Chỉ vào ô phóng to.] Phóng to lên, người đó chỉ còn khoảng 8 nhân 8 pixel.
-[Chỉ vào ba dòng dưới.] Bài toán có ba ràng buộc. Trong tập test lũ của em, 88 trên 509 người nhỏ hơn 8 pixel. Máy tính trên UAV yếu. Và đường truyền về trạm có thể mất hàng chục giây.
+[0:40] Em bắt đầu từ một khung hình.
+[Chỉ khung trái.] Đây là khung 4K chụp từ UAV; người nằm trong vòng đỏ. [Chỉ ô phóng to.] Phóng to lên, người đó chỉ còn khoảng 8 nhân 8 pixel.
+[Chỉ ba dòng dưới.] Đây không phải trường hợp hiếm: trong tập test lũ của em, 88 trên 509 người nhỏ hơn 8 pixel. Thêm nữa, máy tính trên UAV yếu, và đường truyền về trạm có thể mất hàng chục giây.
 
 ## Slide 3
 
-[0:35] Từ ba ràng buộc đó, em đặt ba câu hỏi.
-[Chỉ lần lượt ba thẻ.] Một: kỹ thuật nào tìm thêm được người nhỏ. Hai: cấu hình nào đủ nhanh trên UAV. Ba: cảnh báo về trạm đúng thế nào, dù GPS sai số và mất mạng.
-[Chỉ vào dải dưới.] Luận điểm chung: dữ liệu bay mà UAV đã có sẵn, gồm độ cao, GPS và hướng bay, giúp được cả ba câu.
+[0:30] Ba ràng buộc đó dẫn tới ba câu hỏi.
+[Chỉ lần lượt ba thẻ.] Kỹ thuật nào tìm thêm được người nhỏ? Cấu hình nào đủ nhanh trên UAV? Và cảnh báo về trạm có đúng không, khi GPS sai số và mạng bị mất?
+[Chỉ dải dưới.] Xuyên suốt cả ba là một ý: UAV vốn đã biết độ cao, vị trí và hướng bay của mình, và em tận dụng chính dữ liệu đó.
 
 ## Slide 4
 
-[0:45] Đây là cả hệ thống: UAV phát hiện và xác nhận, chỉ gửi cảnh báo.
-[Chỉ hàng trên, trái sang phải.] Camera và dữ liệu bay đi vào bộ phát hiện người; vị trí pixel được đổi ra toạ độ mặt đất; người được xác nhận qua nhiều khung; cảnh báo ghi vào hàng đợi trên đĩa. Dưới mỗi khối là slide nói về khối đó.
-[Chỉ mũi tên đỏ.] Đường truyền chập chờn nên chỉ gửi cảnh báo, không gửi video.
-[Chỉ hàng dưới.] Trạm nhận, gộp thành sự cố, và hiện trên bản đồ điều phối.
+[0:40] Trước khi đi vào từng câu, đây là cả hệ thống.
+[Chỉ hàng trên.] Trên UAV: phát hiện người, đổi vị trí pixel ra toạ độ mặt đất, xác nhận qua nhiều khung, rồi ghi cảnh báo vào hàng đợi trên đĩa. Dưới mỗi khối là số slide nói về khối đó.
+[Chỉ mũi tên đỏ.] Vì đường truyền chập chờn, UAV chỉ gửi cảnh báo, không gửi video.
+[Chỉ hàng dưới.] Trạm nhận cảnh báo, gộp thành sự cố và đưa lên bản đồ điều phối.
 
 ## Slide 5
 
-[0:35] Em huấn luyện trên bộ công khai và kiểm tra trên một tập lũ đã khoá.
-[Chỉ thẻ trái.] Tập test lũ do em gán nhãn: 188 khung từ 9 video, 509 người, 88 người dưới 8 pixel. Tập này khoá bằng mã băm trước khi chạy mô hình nào, và em không chọn tham số nào trên nó.
-[Chỉ ba thẻ phải.] VisDrone và AFO dùng để huấn luyện; SeaDronesSee dùng để đánh giá vì có ảnh 4K kèm độ cao thật.
-Ảnh lũ có bản quyền nên chỉ xuất hiện trong phần demo.
+[0:30] Về dữ liệu.
+[Chỉ thẻ trái.] Tập test lũ do em tự gán nhãn: 188 khung, 509 người. Em khoá tập này bằng mã băm trước khi chạy bất kỳ mô hình nào, và không chọn tham số nào trên nó, để kết quả không bị chỉnh theo.
+[Chỉ ba thẻ phải.] Huấn luyện dùng VisDrone và AFO; SeaDronesSee dùng để đánh giá vì có độ cao thật. Ảnh lũ có bản quyền nên chỉ xuất hiện trong phần demo.
+[Chuyển phần.] Bây giờ em sang câu hỏi thứ nhất.
 
 ## Slide 6
 
-[0:30] Câu hỏi 1. Một kỹ thuật có thể giúp người nhỏ ở ba chỗ.
-[Chỉ ba cột lần lượt.] Trước mạng: đổi điểm ảnh, như chia ô hay thu nhỏ. Trong mạng: kiến trúc và dữ liệu huấn luyện. Sau mạng: cách gộp hộp và số lần nhìn.
-[Chỉ các ô xanh đậm.] Ba ô đậm là luồng chính của hệ thống. Các ô còn lại em đều thử, mỗi cách có quy tắc quyết định viết trước khi đo. Kết quả ở slide 16.
+[0:30] Câu hỏi 1: làm sao thấy thêm người nhỏ. Em xếp các kỹ thuật theo chỗ chúng tác động.
+[Chỉ ba cột.] Trước mạng là thay đổi điểm ảnh; trong mạng là kiến trúc và dữ liệu huấn luyện; sau mạng là cách gộp hộp.
+[Chỉ các ô đậm.] Ba ô đậm là luồng chính của hệ thống. Các ô còn lại em đều thử, và quy tắc quyết định luôn được viết trước khi đo.
 
 ## Slide 7
 
-[0:40] Bắt đầu từ mô hình: đúng dữ liệu thì mô hình học được người nhỏ.
-[Chỉ thẻ trái.] Mô hình gốc YOLO26s huấn luyện trên COCO: AP50 dưới 8 pixel trên VisDrone val là 0,167. [Thẻ giữa.] Tinh chỉnh trên VisDrone: lên 0,554. [Thẻ phải.] Thêm AFO, ảnh người dưới nước, ra mô hình chính: AP50 0,568 trên AFO test.
-[Chỉ dải dưới.] Thêm C2A, ảnh dán người cỡ lớn, lại làm người nhỏ kém đi, nên em không dùng.
+[0:35] Bước đầu tiên là dữ liệu.
+[Chỉ ba thẻ, trái sang phải.] Mô hình gốc chỉ đạt AP50 0,167 với người dưới 8 pixel. Tinh chỉnh trên VisDrone lên 0,554. Thêm AFO, ảnh người dưới nước, em được mô hình chính.
+[Chỉ dải dưới.] Nhưng không phải dữ liệu nào cũng giúp: thêm C2A, ảnh dán người cỡ lớn, lại làm người nhỏ kém đi, nên em bỏ.
 
 ## Slide 8
 
-[0:45] Nhưng trên video lũ có đánh đổi: thấy thêm người nhỏ, mà báo nhầm nhiều hơn.
-[Chỉ cặp cột đầu.] Recall dưới 8 pixel tăng từ 0,057 lên 0,182. [Chỉ cặp cột precision.] Nhưng precision giảm từ 0,615 xuống 0,287, nên AP50 mọi cỡ giảm.
-[Chỉ ý thứ ba.] Tập lũ giống ảnh biển hơn ảnh đô thị. Bài học: tinh chỉnh kéo mô hình về người nhỏ, nhưng báo nhầm trên ảnh lũ vẫn còn. Số đầy đủ ở slide dự phòng 29.
+[0:40] Sang video lũ thì có cái giá phải trả.
+[Chỉ cặp cột đầu.] Recall người dưới 8 pixel tăng từ 0,057 lên 0,182. [Chỉ cặp cột precision.] Đổi lại, precision giảm từ 0,615 xuống 0,287, nên AP50 chung giảm.
+Nói cách khác, mô hình đã hướng về người nhỏ, nhưng báo nhầm trên ảnh lũ vẫn là vấn đề chưa giải quyết. Bảng đầy đủ ở slide dự phòng 29.
 
 ## Slide 9
 
-[0:40] Vì sao vậy? Mỗi mô hình chỉ thấy tốt trong một cửa sổ cỡ.
-[Chỉ trục ngang.] Trục ngang là cỡ người ở đầu vào mạng, không phải trong ảnh gốc. [Chỉ đường đỏ.] Mô hình chính thấy tốt từ 6 đến 45 pixel. [Chỉ đường xanh.] Mô hình gốc thấy tốt từ 45 đến 256 pixel. Dưới 4 pixel thì không ai được thấy.
-Vậy việc cần làm là giữ người nằm trong cửa sổ. Ba slide tiếp là ba cách làm điều đó.
+[0:35] Vì sao lại như vậy? Vì mỗi mô hình chỉ thấy tốt trong một cửa sổ cỡ.
+[Chỉ trục ngang.] Trục ngang là cỡ người khi đi vào mạng. [Chỉ đường đỏ.] Mô hình chính thấy tốt từ 6 đến 45 pixel; [chỉ đường xanh] mô hình gốc thấy tốt từ 45 pixel trở lên. Dưới 4 pixel thì không mô hình nào thấy.
+Vậy bài toán trở thành: giữ người nằm trong cửa sổ. Ba slide tiếp theo là ba cách làm.
 
 ## Slide 10
 
-[0:35] Cách thứ nhất: chia ô theo lô, giữ pixel gốc.
-[Chỉ lưới.] Thu khung 4K về 640 pixel làm người nhỏ đi sáu lần. Chia thành 32 ô 640 pixel, chồng nhau 20 phần trăm, thì người giữ nguyên cỡ. Cả 32 ô chạy chung một lô, nhanh trên GPU với TensorRT; hộp bị mép ô cắt được nối lại.
-[Chỉ hai số.] Recall trên tập lũ tăng 0,051. Nhưng ở khung 4K bay thấp, precision chỉ còn 0,065: người to bị cắt và báo nhầm nhiều. Slide sau sửa điều này.
+[0:30] Cách thứ nhất là chia ô.
+[Chỉ lưới.] Nếu thu cả khung 4K về 640 pixel, người nhỏ đi sáu lần. Chia thành 32 ô thì người giữ nguyên cỡ, và cả 32 ô chạy chung một lô trên GPU.
+[Chỉ hai số.] Recall trên tập lũ tăng 0,051. Nhưng khi bay thấp, người đã to sẵn, chia ô lại làm precision chỉ còn 0,065. Cách tiếp theo sửa đúng chỗ này.
 
 ## Slide 11
 
-[0:50] Cách thứ hai: thu nhỏ theo độ cao, đưa người về khoảng 10 pixel.
-[Chỉ hình trái.] Ở 30 mét, người dự kiến khoảng 42 pixel và cần 32 ô. Thu khung nhỏ 4,2 lần thì người còn khoảng 10 pixel và chỉ cần 2 ô.
-[Chỉ thẻ công thức.] Cỡ dự kiến tính từ độ cao và tiêu cự; không bao giờ phóng to; định vị vẫn dùng pixel gốc.
-[Chỉ số bên phải.] AP50 của mô hình chính trên SeaDronesSee 4K tăng từ 0,235 lên 0,531, số ô từ 32 xuống 6 ở khoảng 40 mét. Mô hình gốc không được lợi, vì cách này sửa đúng điểm yếu của mô hình tinh chỉnh. Ý tưởng đã có trước; phần của em là tính từng khung từ dữ liệu bay và đo theo cỡ, theo tốc độ.
+[0:40] Cách thứ hai: dùng độ cao để thu nhỏ khung vừa đủ.
+[Chỉ hình trái.] Ở 30 mét, người khoảng 42 pixel; thu khung nhỏ 4,2 lần thì người còn khoảng 10 pixel, và chỉ cần 2 ô thay vì 32. [Chỉ thẻ công thức.] Cỡ dự kiến tính từ độ cao và tiêu cự, và không bao giờ phóng to.
+[Chỉ số bên phải.] Trên SeaDronesSee 4K, AP50 của mô hình chính tăng từ 0,235 lên 0,531. Ý tưởng này đã có người làm; phần của em là tính cho từng khung từ dữ liệu bay, và đo theo cỡ người và theo tốc độ.
 
 ## Slide 12
 
-[0:35] Video lũ không có độ cao thì sao? Ghép hai mô hình theo cỡ hộp.
-[Chỉ trục.] Chạy cả hai mô hình; hộp nhỏ hơn 45 pixel lấy từ mô hình chính, hộp lớn hơn lấy từ mô hình gốc. 45 pixel là chỗ hai đường ở slide 9 cắt nhau, chọn trên SeaDronesSee.
-[Chỉ số.] AP50 tập lũ tăng từ 0,1482 lên 0,1681, có ý nghĩa, nhưng mô hình gốc một mình vẫn cao hơn, 0,2688. Hai lượt suy luận mỗi khung nên đây là tuỳ chọn cho trạm.
+[0:30] Nhưng video lũ lại không có độ cao. Khi đó em ghép hai mô hình theo cỡ hộp.
+[Chỉ trục.] Hộp dưới 45 pixel lấy từ mô hình chính, hộp lớn hơn lấy từ mô hình gốc; 45 chính là chỗ hai đường ở slide 9 cắt nhau.
+[Chỉ số.] AP50 tập lũ tăng từ 0,1482 lên 0,1681, có ý nghĩa, nhưng vẫn dưới mô hình gốc. Và phải chạy hai mô hình, nên đây là tuỳ chọn cho trạm.
 
 ## Slide 13
 
-[0:35] Cách giúp nhiều nhất trên tập lũ: tăng cường lúc suy luận, nhìn bốn lần rồi gộp.
-[Chỉ bốn lượt.] Ảnh gốc, lật ngang, phóng to 1600 pixel, và lật cùng phóng to. Lượt phóng to cho người nhỏ thêm pixel.
-[Chỉ thẻ cam.] Các hộp chồng nhau được lấy trung bình theo độ tin cậy bằng weighted NMS, thay vì giữ một hộp.
-[Chỉ ba số.] AP50 tập lũ từ 0,148 lên 0,177, có ý nghĩa; weighted NMS thêm 0,0159 trên VisDrone. Nhưng 89,47 so với 15,86 mili giây mỗi ảnh: quá chậm cho UAV, nên đề xuất cho trạm.
+[0:30] Cách giúp nhiều nhất trên tập lũ là nhìn nhiều lần.
+[Chỉ bốn lượt.] Ảnh gốc, ảnh lật, và ảnh phóng to lên 1600 pixel để người nhỏ có thêm điểm ảnh. [Chỉ thẻ cam.] Bốn kết quả được gộp bằng weighted NMS, tức lấy trung bình các hộp chồng nhau.
+[Chỉ số.] AP50 tập lũ tăng từ 0,148 lên 0,177. Nhưng mỗi ảnh mất 89,47 mili giây thay vì 15,86, nên em đề xuất cho trạm, không cho UAV.
 
 ## Slide 14
 
-[0:40] Thêm người nhỏ khi huấn luyện: người tạo ra thất bại, người thật thì giúp.
-[Thẻ trái.] Ghép ảnh người bơi thu nhỏ: −0,0165 trên SeaDronesSee, không có ý nghĩa. [Thẻ giữa.] Dán người nhỏ lên khung lũ trống: báo nhầm từ 0,083 lên 0,288 hộp mỗi khung trống. [Thẻ phải.] Thêm 1.000 ảnh cứu nạn thật từ HERIDAL và WiSARD: AP50 trên chuyến bay để riêng từ 0,1619 lên 0,3618.
-Mỗi cách so với nhánh đối chứng huấn luyện y hệt. Cách cuối là ứng viên, vì mới một seed. Người tạo ra dạy mô hình cách tạo, không dạy người.
+[0:35] Em cũng thử thêm người nhỏ vào dữ liệu huấn luyện, bằng ba cách.
+[Chỉ thẻ trái.] Ghép ảnh người bơi thu nhỏ: không có ý nghĩa. [Thẻ giữa.] Dán người lên khung lũ trống: báo nhầm tăng từ 0,083 lên 0,288 mỗi khung. [Thẻ phải.] Chỉ ảnh cứu nạn thật là giúp: AP50 từ 0,1619 lên 0,3618, nhưng mới một seed nên em gọi là ứng viên.
+Bài học: người tạo ra dạy mô hình nhận ra cách tạo, chứ không dạy nó nhận ra người.
 
 ## Slide 15
 
-[0:35] Sáu ý tưởng còn lại không giúp, mỗi cái một lý do.
-[Đi theo hàng.] Đầu P2 tăng rất ít so với dữ liệu tốt hơn. Tăng sáng làm mất người nhỏ, mà người bị sót không nằm ở vùng tối. Chọn mô hình theo độ cao gần như luôn chọn mô hình chính. Hợp mọi hộp tăng recall nhưng precision giảm mạnh. Gộp nhiều khung không giúp, vì người bị sót thường vẫn bị sót ở khung sau. Nhìn lại ảnh cắt bỏ được báo nhầm, nhưng bỏ cả người thật.
+[0:30] Sáu ý tưởng còn lại không giúp.
+[Lướt theo hàng.] Đầu P2 tăng rất ít. Tăng sáng làm mất người nhỏ. Chọn mô hình theo độ cao gần như luôn ra mô hình chính. Hợp mọi hộp đổi precision lấy recall. Gộp nhiều khung không giúp, vì người bị sót thường bị sót liên tục. Còn nhìn lại ảnh cắt thì bỏ cả người thật.
 Số của từng cách ở slide dự phòng 30.
 
 ## Slide 16
 
-[0:25] Tóm lại câu hỏi 1: mười hai cách đã thử, ba cách giúp.
-[Chỉ ô xanh lá.] Ghép hai mô hình theo cỡ, tăng cường lúc suy luận kèm weighted NMS: tuỳ chọn cho trạm. [Chỉ ô cam.] Ảnh cứu nạn thật: ứng viên. [Chỉ ô xám.] Còn lại không giúp. Luồng chính vẫn là tinh chỉnh, chia ô và thu nhỏ theo độ cao.
+[0:25] Tóm lại câu hỏi 1: mười hai cách, ba cách giúp.
+[Chỉ ô xanh lá.] Ghép hai mô hình và tăng cường lúc suy luận, cả hai dành cho trạm. [Chỉ ô cam.] Ảnh cứu nạn thật là ứng viên. Trên UAV, luồng chính vẫn là tinh chỉnh, chia ô và thu nhỏ theo độ cao.
+[Chuyển phần.] Thấy được người rồi; câu hỏi tiếp theo là có đủ nhanh không.
 
 ## Slide 17
 
-[0:45] Câu hỏi 2, tốc độ. Cấu hình chọn là FP16 cùng thu nhỏ: đủ nhanh và recall cao nhất.
-[Chỉ ba nhóm cột.] Đây là số khung mỗi giây ở p95 của cả luồng, trên Tesla T4 với khung 4K, cho ảnh nguyên, chia ô, và thu nhỏ. Chia ô 32 ô thì chậm nhất.
-[Chỉ số trên phải.] TensorRT FP16 nhanh hơn PyTorch 1,833 đến 3,028 lần, gần như không mất độ chính xác. INT8 nhanh hơn chút nữa, nhưng recall dưới 8 pixel giảm từ 0,217 còn 0,108 ở cùng ngưỡng.
-[Chỉ thẻ xanh.] Nên em chọn FP16 cùng thu nhỏ: 11,58 khung mỗi giây, recall 0,580. Em không có Jetson; T4 chỉ cho thứ hạng tương đối.
+[0:40] Câu hỏi 2, tốc độ.
+[Chỉ ba nhóm cột.] Đây là số khung mỗi giây của cả luồng, trên Tesla T4 với khung 4K. Chia 32 ô là chậm nhất; thu nhỏ theo độ cao nhanh hơn nhiều.
+[Chỉ số trên phải.] TensorRT FP16 nhanh hơn PyTorch từ 1,833 đến 3,028 lần, gần như không mất độ chính xác. INT8 nhanh thêm một chút, nhưng recall người dưới 8 pixel giảm từ 0,217 xuống 0,108.
+[Chỉ thẻ xanh.] Nên em chọn FP16 cùng thu nhỏ: 11,58 khung mỗi giây. Em không có Jetson, nên T4 chỉ cho thứ hạng tương đối.
 
 ## Slide 18
 
-[0:35] Trên thiết bị yếu, thiếu tốc độ đúng lúc bay thấp.
-[Chỉ cột.] Mô phỏng 60 giây ở 30 mét, yêu cầu 480 khung. T4 và AGX Orin xử lý đủ; Orin NX và Orin Nano Super chỉ được 240, tức 4 trên 8 khung mỗi giây. Tỉ lệ bỏ sót ở 30 mét trên các thiết bị này là 0,067.
-[Chỉ dòng dưới.] Chặng chậm nhất là thu nhỏ khung 4K trên CPU, 46,28 mili giây, lâu hơn cả suy luận.
-Đây là mô phỏng với hồ sơ Jetson ước lượng; chưa cấu hình nào đạt 8 khung mỗi giây trên chúng khi bay thấp.
+[0:35] Còn trên thiết bị yếu thì sao? Phần này em mô phỏng.
+[Chỉ cột.] Bay 60 giây ở 30 mét cần xử lý 480 khung. T4 và AGX Orin xử lý đủ; Orin NX và Orin Nano Super chỉ được 240, tức 4 trên 8 khung mỗi giây.
+[Chỉ dòng dưới.] Chặng chậm nhất không phải mô hình, mà là thu nhỏ khung 4K trên CPU.
+Em nói rõ: tốc độ Jetson là ước lượng, và chưa cấu hình nào đạt 8 khung mỗi giây trên các máy này khi bay thấp.
 
 ## Slide 19
 
-[0:35] Vậy UAV xử lý khung ở chỗ cần: tốc độ theo độ cao.
-[Chỉ các bước.] Bay thấp thì người đi qua khung nhanh, được thấy ít lần, mà cảnh báo cần 3 lần thấy. Nên tốc độ được tính lại từ độ cao và vận tốc sau mỗi khung.
-[Chỉ cặp cột 30 mét.] Ở 30 mét, cố định 2 khung mỗi giây bỏ sót 0,567; thích nghi chỉ 0,033. [Chỉ số dưới.] Ở 120 mét, chỉ cần 71,7 thay vì 120 khung trong 60 giây, vẫn không bỏ sót. Mô phỏng coi các khung độc lập nên lạc quan.
+[0:35] Khi không xử lý được hết khung, thì dùng khung ở chỗ cần.
+[Chỉ các bước.] Bay thấp, người đi qua khung rất nhanh, mà một cảnh báo cần 3 lần thấy. Nên sau mỗi khung, UAV tính lại tốc độ xử lý từ độ cao và vận tốc.
+[Chỉ cặp cột 30 mét.] Ở 30 mét, tỉ lệ bỏ sót giảm từ 0,567 xuống 0,033. [Chỉ số dưới.] Ở 120 mét thì tiết kiệm được: 71,7 thay vì 120 khung. Đây là mô phỏng, nên khá lạc quan.
+[Chuyển phần.] Phát hiện đủ nhanh rồi; câu cuối cùng là báo về trạm cho đúng.
 
 ## Slide 20
 
-[0:40] Câu hỏi 3, hệ thống. Từ pixel ra vị trí mặt đất, kèm vùng tìm kiếm 95%.
-[Chỉ hình trái.] Độ lệch pixel nhân độ cao chia tiêu cự ra mét, xoay theo hướng bay ra bắc và đông.
-[Chỉ vòng tròn.] Với GPS sai số 3 mét, chỉ 0,278 số người nằm trong vòng 1σ, nên em không báo một điểm. Em báo vùng 95%: 1,000 số người nằm trong vùng đó.
-[Chỉ số dưới.] La bàn lệch làm một người tách nhầm; tự hiệu chỉnh giảm từ 5,333 xuống 0,333. Mô phỏng ở 50 mét, giả định mặt nước phẳng.
+[0:35] Câu hỏi 3, hệ thống. Việc đầu tiên là đổi pixel ra vị trí trên mặt đất.
+[Chỉ hình trái.] Từ độ lệch pixel, độ cao và hướng bay, em ra được toạ độ bắc và đông.
+[Chỉ vòng tròn.] Nhưng với GPS sai số 3 mét, chỉ 0,278 số người nằm trong vòng 1σ, nên báo một điểm là không đủ. Em báo cả vùng tìm 95%, và mọi người đều nằm trong vùng đó. Đây là mô phỏng ở 50 mét, mặt nước phẳng.
 
 ## Slide 21
 
-[0:40] Xác nhận người trên mặt đất, không phải trong ảnh.
-[Chỉ thẻ trái.] Ở 2 khung mỗi giây, cùng một người dời khoảng 254 pixel giữa hai khung, mà hộp chỉ khoảng 25 pixel: hai hộp không chồng nhau, nên bộ bám trong ảnh mất dấu.
-[Chỉ thẻ giữa.] Em đổi ra mặt đất: 3 lần thấy trong 3 mét và 5 giây thì thành một cảnh báo.
-[Chỉ số.] Ở 2 khung mỗi giây, cách này cảnh báo được 12 trên 19 người, ByteTrack 2. Nhưng ở 10 khung mỗi giây ByteTrack sạch hơn: 44 so với 2 cảnh báo nhầm. Lựa chọn tuỳ UAV xử lý được bao nhiêu khung.
+[0:40] Việc thứ hai là xác nhận, và em xác nhận trên mặt đất, không phải trong ảnh.
+[Chỉ thẻ trái.] Ở 2 khung mỗi giây, cùng một người dời khoảng 254 pixel giữa hai khung, trong khi hộp chỉ khoảng 25 pixel, nên bộ bám trong ảnh mất dấu. [Chỉ thẻ giữa.] Trên mặt đất thì người gần như đứng yên: 3 lần thấy trong 3 mét là một cảnh báo.
+[Chỉ số.] Kết quả: cảnh báo được 12 trên 19 người, ByteTrack chỉ 2. Nhưng khi xử lý 10 khung mỗi giây, ByteTrack lại ít báo nhầm hơn, nên lựa chọn tuỳ vào tốc độ xử lý.
 
 ## Slide 22
 
-[0:30] Hàng đợi gửi kèm dò đường truyền: không mất cảnh báo.
-[Chỉ các bước.] Mọi cảnh báo ghi xuống đĩa trước khi gửi. Toạ độ đi trước, ảnh cắt đi sau. Im lặng 2 giây thì thử gửi tin cũ nhất; qua được thì gửi hết.
-[Chỉ biểu đồ.] Khi mất mạng 20 đến 35 giây, độ trễ lớn nhất giảm từ 48,0 xuống 17,333 giây. Và không cảnh báo nào mất, ở mọi kịch bản. Đây là mô phỏng.
+[0:30] Việc thứ ba là gửi cảnh báo khi mạng chập chờn.
+[Chỉ các bước.] Mọi cảnh báo được ghi xuống đĩa trước; toạ độ đi trước, ảnh cắt đi sau. Khi mạng im 2 giây, UAV thử gửi tin cũ nhất; qua được thì gửi hết.
+[Chỉ biểu đồ.] Khi mất mạng, độ trễ lớn nhất giảm từ 48,0 xuống 17,333 giây. Và không cảnh báo nào bị mất.
 
 ## Slide 23
 
-[0:30] Ở trạm, cảnh báo được gộp thành sự cố có xếp hạng.
-[Chỉ ảnh.] Đây là màn điều phối trong một chuyến bay giả lập, mất mạng từ giây 60 đến 90.
-[Chỉ số.] Trên SeaDronesSee v21, 37 cảnh báo gộp thành 19 sự cố, không bỏ cái nào. [Chỉ danh sách.] Ưu tiên có giải thích từng phần: người trực gắn nhãn dưới nước được cộng 3, rồi độ tin cậy, số UAV cùng thấy, và thời gian chờ tới cộng 2. Trọng số cố định, vì chưa có dữ liệu cứu nạn thật để học.
+[0:30] Ở trạm, cảnh báo được gộp thành sự cố.
+[Chỉ ảnh.] Đây là màn điều phối trong một chuyến bay giả lập có mất mạng.
+[Chỉ số.] Trên video SeaDronesSee, 37 cảnh báo gộp thành 19 sự cố, không bỏ cái nào. [Chỉ danh sách.] Mỗi sự cố có điểm ưu tiên, và người trực thấy rõ điểm đó đến từ đâu. Trọng số đặt cố định, vì chưa có dữ liệu cứu nạn thật để học.
 
 ## Slide 24
 
-[0:30] Cuối cùng, cửa sổ cỡ cho ra một dải bay an toàn.
-[Chỉ các thanh.] Cận dưới là chướng ngại cộng biên 10 mét; cận trên là trần 120 mét. Qua đường điện phân phối thì bay 24 đến 120 mét; qua cột 500 kV thì 76 đến 120 mét.
-[Chỉ dải dưới.] Nếu chạy ảnh nguyên 1280 pixel, với mọi camera trần chỉ 52,8 mét: camera 4K chỉ có ích khi chia ô. Đây là phép tính, chưa bay thử.
+[0:30] Cuối cùng, cửa sổ cỡ còn cho ra quy tắc bay.
+[Chỉ các thanh.] Cận dưới là chướng ngại cộng 10 mét an toàn, cận trên là trần 120 mét. Ví dụ qua đường điện thì bay 24 đến 120 mét; qua cột 500 kV thì 76 đến 120 mét.
+[Chỉ dải dưới.] Và một điều bất ngờ: nếu chạy ảnh nguyên, camera 4K không giúp gì, trần chỉ 52,8 mét với mọi camera. Đây là phép tính, chưa bay thử.
+[Chuyển phần.] Em xin tóm lại.
 
 ## Slide 25
 
-[0:35] Trả lời ba câu hỏi.
-[Câu 1.] Dữ liệu và cỡ ở đầu vào mạng quan trọng nhất. Mười hai kỹ thuật thêm, ba cách giúp; dưới 8 pixel chưa cách nào tin cậy.
-[Câu 2.] TensorRT FP16 cùng thu nhỏ theo độ cao. Tốc độ Jetson là ước lượng; thiết bị yếu thiếu khi bay thấp.
-[Câu 3.] Gom trên mặt đất khi ít khung, báo vùng tìm 95%, và hàng đợi không mất cảnh báo.
+[0:30] Trả lời ba câu hỏi.
+[Câu 1.] Dữ liệu và cỡ người khi vào mạng quan trọng nhất; trong mười hai kỹ thuật thêm, ba cách giúp, và dưới 8 pixel vẫn chưa cách nào tin cậy.
+[Câu 2.] TensorRT FP16 cùng thu nhỏ theo độ cao; tốc độ trên Jetson còn là ước lượng.
+[Câu 3.] Xác nhận trên mặt đất khi ít khung, báo vùng tìm 95%, và hàng đợi không mất cảnh báo.
 
 ## Slide 26
 
-[0:35] Đóng góp và giới hạn.
-[Thẻ trái.] Ba đóng góp: tập test lũ đã khoá và cách đánh giá theo cỡ người; phát hiện theo cỡ với mười hai kỹ thuật thử bằng quy tắc cố định; và xác nhận trên mặt đất khi ít khung. Kèm một hệ thống trọn vẹn có bộ mô phỏng.
-[Thẻ phải.] Giới hạn là có thật: tập lũ nhỏ, một người gán nhãn, video lũ không có độ cao; chưa bay thật, không có Jetson; phần lớn câu 3 từ mô phỏng.
-[Dải dưới.] Tiếp theo: Jetson thật, video lũ có dữ liệu bay, ảnh cứu nạn đủ ba seed, và trạm nhìn lại có tăng cường. Bây giờ em xin demo.
+[0:35] [Chỉ thẻ trái.] Đóng góp chính gồm ba điều: tập test lũ đã khoá cùng cách đánh giá theo cỡ người; phát hiện theo cỡ với mười hai kỹ thuật thử bằng quy tắc cố định; và xác nhận trên mặt đất.
+[Chỉ thẻ phải.] Giới hạn cũng rõ: tập lũ nhỏ, chưa bay thật, không có Jetson, và phần lớn câu 3 là mô phỏng.
+[Chỉ dải dưới.] Vì vậy việc tiếp theo là đo trên Jetson thật và thu video lũ có dữ liệu bay. Bây giờ em xin demo.
 
 ## Slide 27
 

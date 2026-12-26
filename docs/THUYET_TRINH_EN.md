@@ -1,8 +1,8 @@
 # Lời thuyết trình bảo vệ (tiếng Anh)
 
-Dùng cùng `runs/slides/FloodEye_defence_EN.pptx` (bản trình chiếu trước hội đồng) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng 30 slide: 28 slide chính (slide 27 là demo, slide 28 cảm ơn) và 2 slide dự phòng (29, 30). Khoảng 20 phút: slide khoảng 15 phút, demo khoảng 5 phút. Mỗi mục `## Slide N` được `runs/slides/build_deck.js` chép vào ghi chú người nói của bản tiếng Anh; bản tiếng Việt `THUYET_TRINH.md` cùng nội dung, cùng số mục, đi với `FloodEye_defence_VI.pptx` để chuẩn bị. Sửa một bản thì sửa bản kia theo.
+Dùng cùng `runs/slides/FloodEye_defence_EN.pptx` (bản trình chiếu trước hội đồng) và màn trình chiếu demo (`./run.sh trinh-chieu`). Tổng 30 slide: 28 slide chính (slide 27 là demo, slide 28 cảm ơn) và 2 slide dự phòng (29, 30). Khoảng 20 phút: slide khoảng 15 phút (cộng giờ ghi ở các mục ra 14 phút 35 giây, chừa chỗ cho câu chuyển), demo khoảng 5 phút. Mỗi mục `## Slide N` được `runs/slides/build_deck.js` chép vào ghi chú người nói của bản tiếng Anh; bản tiếng Việt `THUYET_TRINH.md` cùng nội dung, cùng số mục, đi với `FloodEye_defence_VI.pptx` để chuẩn bị. Sửa một bản thì sửa bản kia theo.
 
-Cách đọc: mỗi slide một thông điệp, chính là tiêu đề. Lời nói đi theo thứ tự trên màn, từ trái sang phải, từ trên xuống; chỉ dẫn trong ngoặc vuông bằng tiếng Việt, "[chỉ vào …]" là chỗ đưa tay hay con trỏ. Lời nói tiếng Anh, số dùng dấu chấm thập phân như quyển và slide. Số chép từ quyển (`docs/thesis/`, chương 4, 7) và `docs/DEMO_BAO_VE.md`; không thêm số mới. Ba điều không nói: thiết bị biên "keeps up" hay "real time"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
+Cách đọc: mỗi slide một thông điệp, chính là tiêu đề. Lời nói đi theo thứ tự trên màn, từ trái sang phải, từ trên xuống; chỉ dẫn trong ngoặc vuông bằng tiếng Việt, "[chỉ vào …]" là chỗ đưa tay hay con trỏ. Lời nói tiếng Anh, số dùng dấu chấm thập phân như quyển và slide. Mỗi slide chỉ đọc to một hai số chính; số còn lại để trên màn. Dòng "[Chuyển phần.]" ở cuối slide 5, 16, 19, 24 là câu nối sang phần sau. Tờ nhắc một trang: `THUYET_TRINH_NHAC.md`. Số chép từ quyển (`docs/thesis/`, chương 4, 7) và `docs/DEMO_BAO_VE.md`; không thêm số mới. Ba điều không nói: thiết bị biên "keeps up" hay "real time"; kết quả mô phỏng như đo thật; thời gian Jetson như số đo.
 
 Mạch: bài toán (slide 2–5), câu hỏi 1, kỹ thuật cho người nhỏ (6–16), câu hỏi 2, tốc độ (17–19), câu hỏi 3, hệ thống (20–24), kết luận (25–26), demo (27). Góc phải mỗi slide có nhãn phần đang nói.
 
@@ -14,162 +14,160 @@ Thiếu giờ: bỏ slide 15 (nói một câu ở slide 16: "the six grey ones d
 
 ## Slide 2
 
-[0:45] The first problem: in flood video, a person is only a few pixels.
-[Chỉ vào khung bên trái.] This is a 4K frame; the person is inside the red circle. [Chỉ vào ô phóng to.] Enlarged, that person is only about 8 by 8 pixels.
-[Chỉ vào ba dòng dưới.] There are three constraints. In my flood test set, 88 of 509 people are below 8 pixels. The computer on the drone is weak. And the link to the ground can drop for tens of seconds.
+[0:40] Let me start with a single frame.
+[Chỉ khung trái.] This is a 4K frame from a drone; the person is inside the red circle. [Chỉ ô phóng to.] Enlarged, that person is only about 8 by 8 pixels.
+[Chỉ ba dòng dưới.] This is not a rare case: in my flood test set, 88 of 509 people are below 8 pixels. On top of that, the computer on the drone is weak, and the link to the ground can drop for tens of seconds.
 
 ## Slide 3
 
-[0:35] From these constraints come three questions.
-[Chỉ lần lượt ba thẻ.] One: which techniques find more small people. Two: which configuration is fast enough on the drone. Three: how alerts reach the ground correctly, despite GPS error and outages.
-[Chỉ vào dải dưới.] One argument runs through all three: the flight data the drone already has, altitude, GPS and heading, helps each of them.
+[0:30] Those three constraints lead to three questions.
+[Chỉ lần lượt ba thẻ.] Which techniques find more small people? Which configuration is fast enough on the drone? And do alerts reach the ground correctly, when GPS is off and the link is down?
+[Chỉ dải dưới.] One idea runs through all three: the drone already knows its altitude, position and heading, and I make use of exactly that.
 
 ## Slide 4
 
-[0:45] This is the whole system: the drone detects and confirms, and sends only alerts.
-[Chỉ hàng trên, trái sang phải.] Camera and flight data go into the person detector; pixel positions are turned into ground coordinates; a person is confirmed over several frames; alerts are written to an outbox on disk. Under each block is the slide that covers it.
-[Chỉ mũi tên đỏ.] The link is unreliable, so only alerts are sent, never video.
-[Chỉ hàng dưới.] The station receives them, merges them into incidents and shows them on a dispatch map.
+[0:40] Before going question by question, here is the whole system.
+[Chỉ hàng trên.] On the drone: detect people, turn pixel positions into ground coordinates, confirm over several frames, then write alerts to an outbox on disk. Under each block is the slide that covers it.
+[Chỉ mũi tên đỏ.] Because the link is unreliable, the drone sends only alerts, never video.
+[Chỉ hàng dưới.] The station receives them, merges them into incidents and puts them on a dispatch map.
 
 ## Slide 5
 
-[0:35] I train on public datasets and test on a locked flood set.
-[Chỉ thẻ trái.] The flood test set is labelled by me: 188 frames from 9 videos, 509 people, 88 of them below 8 pixels. It was locked with a hash before any model ran, and no parameter is chosen on it.
-[Chỉ ba thẻ phải.] VisDrone and AFO are for training; SeaDronesSee is for evaluation, because it has 4K images with real altitude.
-Flood images are copyrighted, so they appear only in the demonstration.
+[0:30] A word on data.
+[Chỉ thẻ trái.] The flood test set is labelled by me: 188 frames, 509 people. I locked it with a hash before running any model, and no parameter is chosen on it, so the results cannot be tuned to it.
+[Chỉ ba thẻ phải.] Training uses VisDrone and AFO; SeaDronesSee is for evaluation because it has real altitude. Flood images are copyrighted, so they appear only in the demonstration.
+[Chuyển phần.] Now, the first question.
 
 ## Slide 6
 
-[0:30] Question one. A technique can help a tiny person in three places.
-[Chỉ ba cột lần lượt.] Before the network: change the pixels, for example by tiling or downscaling. In the network: its architecture and training data. After the network: how boxes are merged and how many looks are taken.
-[Chỉ các ô xanh đậm.] The three dark boxes are the main pipeline. I tried all the others, each with a decision rule written before measuring. The outcome is on slide 16.
+[0:30] Question one: how to see more small people. I group the techniques by where they act.
+[Chỉ ba cột.] Before the network, we change the pixels; in the network, its architecture and training data; after the network, how boxes are merged.
+[Chỉ các ô đậm.] The three dark boxes are the main pipeline. I tried all the others, and each decision rule was written before measuring.
 
 ## Slide 7
 
-[0:40] Starting with the model: with the right data, it learns small people.
-[Chỉ thẻ trái.] The base model, YOLO26s trained on COCO, has AP50 below 8 pixels of 0.167 on VisDrone validation. [Thẻ giữa.] Fine-tuning on VisDrone raises it to 0.554. [Thẻ phải.] Adding AFO, people in water, gives the main model: AP50 0.568 on the AFO test set.
-[Chỉ dải dưới.] Adding C2A, with large pasted people, made small people worse, so it is not used.
+[0:35] The first step is data.
+[Chỉ ba thẻ, trái sang phải.] The base model reaches only 0.167 AP50 on people below 8 pixels. Fine-tuning on VisDrone takes it to 0.554. Adding AFO, people in water, gives the main model.
+[Chỉ dải dưới.] But not every dataset helps: adding C2A, with large pasted people, made small people worse, so I dropped it.
 
 ## Slide 8
 
-[0:45] But on flood video there is a trade-off: more small people found, and more false alarms.
-[Chỉ cặp cột đầu.] Recall below 8 pixels rises from 0.057 to 0.182. [Chỉ cặp cột precision.] But precision falls from 0.615 to 0.287, so AP50 over all sizes falls.
-[Chỉ ý thứ ba.] The flood set behaves like sea images, not city images. The lesson: fine-tuning moves the model toward small people, but flood false alarms remain. Full numbers are on backup slide 29.
+[0:40] On flood video, there is a price.
+[Chỉ cặp cột đầu.] Recall below 8 pixels rises from 0.057 to 0.182. [Chỉ cặp cột precision.] In exchange, precision falls from 0.615 to 0.287, so overall AP50 falls.
+In other words, the model has moved toward small people, but false alarms on flood images are still an open problem. The full table is on backup slide 29.
 
 ## Slide 9
 
-[0:40] Why? Each model sees well only within a size window.
-[Chỉ trục ngang.] The horizontal axis is the person's size at the network input, not in the original image. [Chỉ đường đỏ.] The main model detects well from 6 to 45 pixels. [Chỉ đường xanh.] The base model detects well from 45 to 256 pixels. Below 4 pixels, nobody is found.
-So the task is to keep people inside the window. The next three slides are three ways to do that.
+[0:35] Why does this happen? Because each model sees well only within a size window.
+[Chỉ trục ngang.] The horizontal axis is the person's size as it enters the network. [Chỉ đường đỏ.] The main model works well from 6 to 45 pixels; [chỉ đường xanh] the base model from 45 pixels up. Below 4 pixels, neither sees anyone.
+So the task becomes: keep people inside the window. The next three slides are three ways to do it.
 
 ## Slide 10
 
-[0:35] The first way: batched tiling, which keeps native pixels.
-[Chỉ lưới.] Shrinking a 4K frame to 640 pixels makes people six times smaller. Cutting it into 32 tiles of 640 pixels, with 20 percent overlap, keeps them at full size. All 32 tiles run as one batch, which is fast on a GPU with TensorRT, and boxes cut by a tile edge are joined back.
-[Chỉ hai số.] Flood recall rises by 0.051. But on low-altitude 4K frames precision drops to 0.065: large people get cut and false alarms multiply. The next slide fixes that.
+[0:30] The first way is tiling.
+[Chỉ lưới.] Shrinking a whole 4K frame to 640 pixels makes people six times smaller. Cutting it into 32 tiles keeps them at full size, and all 32 tiles run as one batch on the GPU.
+[Chỉ hai số.] Flood recall rises by 0.051. But when flying low, people are already large, and tiling drops precision to 0.065. The next technique fixes exactly that.
 
 ## Slide 11
 
-[0:50] The second way: altitude-based downscaling brings people to about 10 pixels.
-[Chỉ hình trái.] At 30 metres a person is expected at about 42 pixels, which needs 32 tiles. Shrinking the frame 4.2 times brings the person to about 10 pixels and needs only 2 tiles.
-[Chỉ thẻ công thức.] The expected size comes from altitude and focal length; the frame is never enlarged; positions still use the original pixels.
-[Chỉ số bên phải.] AP50 of the main model on 4K SeaDronesSee rises from 0.235 to 0.531, and at about 40 metres the tiles go from 32 to 6. The base model gains nothing, because this repairs exactly the fine-tuned model's weakness. The idea exists in prior work; my part is computing it per frame from flight data and measuring it by size and speed.
+[0:40] The second way: use altitude to shrink the frame just enough.
+[Chỉ hình trái.] At 30 metres a person is about 42 pixels; shrinking the frame 4.2 times brings them to about 10 pixels, and needs 2 tiles instead of 32. [Chỉ thẻ công thức.] The expected size comes from altitude and focal length, and the frame is never enlarged.
+[Chỉ số bên phải.] On 4K SeaDronesSee, AP50 of the main model rises from 0.235 to 0.531. The idea exists in prior work; my part is computing it per frame from flight data, and measuring it by person size and by speed.
 
 ## Slide 12
 
-[0:35] Flood videos have no altitude. Then: combine the two models by box size.
-[Chỉ trục.] Run both models; boxes below 45 pixels come from the main model, larger boxes from the base model. 45 pixels is where the two curves on slide 9 cross, chosen on SeaDronesSee.
-[Chỉ số.] Flood AP50 rises from 0.1482 to 0.1681, significantly, but the base model alone is still higher, at 0.2688. It costs two inferences per frame, so it is an option for the station.
+[0:30] But flood videos have no altitude. Then I combine the two models by box size.
+[Chỉ trục.] Boxes below 45 pixels come from the main model, larger ones from the base model; 45 is exactly where the two curves on slide 9 cross.
+[Chỉ số.] Flood AP50 rises from 0.1482 to 0.1681, significantly, but stays below the base model. And it runs two models, so it is an option for the station.
 
 ## Slide 13
 
-[0:35] What helps most on the flood set: test-time augmentation, looking four times and merging.
-[Chỉ bốn lượt.] The original, a horizontal flip, an enlarged pass at 1600 pixels, and the flip at 1600. The enlarged pass gives small people more pixels.
-[Chỉ thẻ cam.] Overlapping boxes are averaged by confidence with weighted NMS, instead of keeping just one.
-[Chỉ ba số.] Flood AP50 goes from 0.148 to 0.177, significantly; weighted NMS adds 0.0159 on VisDrone. But it takes 89.47 against 15.86 milliseconds per image: too slow for the drone, so it is proposed for the station.
+[0:30] What helps most on the flood set is looking several times.
+[Chỉ bốn lượt.] The original, a flipped copy, and an enlarged pass at 1600 pixels that gives small people more pixels. [Chỉ thẻ cam.] The four results are merged with weighted NMS, which averages overlapping boxes.
+[Chỉ số.] Flood AP50 goes from 0.148 to 0.177. But each image takes 89.47 milliseconds instead of 15.86, so I propose it for the station, not the drone.
 
 ## Slide 14
 
-[0:40] Adding small people to training: generated people fail, real ones help.
-[Thẻ trái.] Composites of shrunken swimmers: −0.0165 on SeaDronesSee, not significant. [Thẻ giữa.] Small people pasted onto empty flood frames: false boxes rise from 0.083 to 0.288 per empty frame. [Thẻ phải.] 1,000 real rescue images from HERIDAL and WiSARD: AP50 on held-out flights rises from 0.1619 to 0.3618.
-Each is compared with a control branch trained the same way. The last one is a candidate, because it has one seed. Generated people teach the model the generation, not people.
+[0:35] I also tried adding small people to the training data, in three ways.
+[Chỉ thẻ trái.] Composites of shrunken swimmers: not significant. [Thẻ giữa.] People pasted onto empty flood frames: false alarms rise from 0.083 to 0.288 per frame. [Thẻ phải.] Only real rescue images help: AP50 from 0.1619 to 0.3618, but with one seed, so I call it a candidate.
+The lesson: generated people teach the model to recognise the generation, not people.
 
 ## Slide 15
 
-[0:35] Six other ideas did not help, each for one reason.
-[Đi theo hàng.] A P2 head adds very little compared with better data. Brightening loses small people, and missed people are not in dark areas. Choosing a model by altitude almost always picks the main model. The union of all boxes raises recall but cuts precision hard. Fusing frames does not help, because a missed person usually stays missed in the next frame. A second look at crops removes false alerts, but also real people.
-The numbers for each are on backup slide 30.
+[0:30] The six remaining ideas did not help.
+[Lướt theo hàng.] A P2 head adds very little. Brightening loses small people. Choosing a model by altitude almost always picks the main model. The union of all boxes trades precision for recall. Fusing frames does not help, because missed people stay missed. And a second look at crops removes real people too.
+The numbers are on backup slide 30.
 
 ## Slide 16
 
 [0:25] So, question one: twelve tried, three help.
-[Chỉ ô xanh lá.] Combining two models by size, and test-time augmentation with weighted NMS: options for the station. [Chỉ ô cam.] Real rescue images: a candidate. [Chỉ ô xám.] The rest did not help. The main pipeline stays fine-tuning, tiling and altitude-based downscaling.
+[Chỉ ô xanh lá.] Combining two models and test-time augmentation, both for the station. [Chỉ ô cam.] Real rescue images are a candidate. On the drone, the main pipeline stays fine-tuning, tiling and altitude-based downscaling.
+[Chuyển phần.] We can see people; the next question is whether it is fast enough.
 
 ## Slide 17
 
-[0:45] Question two, speed. The chosen configuration is FP16 with downscaling: fast enough, with the highest recall.
-[Chỉ ba nhóm cột.] These are frames per second at p95 for the whole pipeline, on a Tesla T4 with 4K frames, for the full image, tiling and downscaling. Tiling with 32 tiles is the slowest.
-[Chỉ số trên phải.] TensorRT FP16 is 1.833 to 3.028 times faster than PyTorch, with almost no loss of accuracy. INT8 is slightly faster still, but recall below 8 pixels falls from 0.217 to 0.108 at the same threshold.
-[Chỉ thẻ xanh.] So I chose FP16 with downscaling: 11.58 frames per second, recall 0.580. I have no Jetson; the T4 gives only a relative ranking.
+[0:40] Question two, speed.
+[Chỉ ba nhóm cột.] These are frames per second for the whole pipeline, on a Tesla T4 with 4K frames. Tiling with 32 tiles is the slowest; altitude-based downscaling is much faster.
+[Chỉ số trên phải.] TensorRT FP16 is 1.833 to 3.028 times faster than PyTorch, with almost no loss of accuracy. INT8 is a little faster still, but recall below 8 pixels falls from 0.217 to 0.108.
+[Chỉ thẻ xanh.] So I chose FP16 with downscaling: 11.58 frames per second. I have no Jetson, so the T4 gives only a relative ranking.
 
 ## Slide 18
 
-[0:35] On weak devices, speed falls short exactly when flying low.
-[Chỉ cột.] A 60-second simulation at 30 metres requests 480 frames. The T4 and AGX Orin process them all; Orin NX and Orin Nano Super manage 240, that is 4 of 8 frames per second. Their miss rate at 30 metres is 0.067.
-[Chỉ dòng dưới.] The slowest step is shrinking the 4K frame on the CPU, 46.28 milliseconds, longer than inference itself.
-This is a simulation with estimated Jetson profiles; no configuration reaches 8 frames per second on them when flying low.
+[0:35] What about weaker devices? This part is a simulation.
+[Chỉ cột.] Flying 60 seconds at 30 metres requires 480 frames. The T4 and AGX Orin process them all; Orin NX and Orin Nano Super manage 240, that is 4 of 8 frames per second.
+[Chỉ dòng dưới.] The slowest step is not the model, but shrinking the 4K frame on the CPU.
+To be clear: Jetson speed is an estimate, and no configuration reaches 8 frames per second on these devices when flying low.
 
 ## Slide 19
 
-[0:35] So the drone processes frames where they are needed: the rate follows altitude.
-[Chỉ các bước.] Flying low, a person crosses the frame quickly and is seen few times, and an alert needs 3 sightings. So the rate is recomputed from altitude and speed after every frame.
-[Chỉ cặp cột 30 mét.] At 30 metres, a fixed 2 frames per second misses 0.567; the adaptive rate misses 0.033. [Chỉ số dưới.] At 120 metres it needs only 71.7 instead of 120 frames in 60 seconds, still with no misses. The simulation treats frames as independent, so it is optimistic.
+[0:35] When not every frame can be processed, use frames where they matter.
+[Chỉ các bước.] Flying low, a person crosses the frame very fast, and an alert needs 3 sightings. So after every frame, the drone recomputes its processing rate from altitude and speed.
+[Chỉ cặp cột 30 mét.] At 30 metres, the miss rate falls from 0.567 to 0.033. [Chỉ số dưới.] At 120 metres it saves work: 71.7 frames instead of 120. This is a simulation, and an optimistic one.
+[Chuyển phần.] Detection is fast enough; the last question is getting alerts to the ground correctly.
 
 ## Slide 20
 
-[0:40] Question three, the system. From pixel to ground position, with a 95% search area.
-[Chỉ hình trái.] The pixel offset times altitude over focal length gives metres, rotated by heading into north and east.
-[Chỉ vòng tròn.] With a GPS error of 3 metres, only 0.278 of people fall inside the 1σ circle, so I do not report a single point. I report the 95% area: 1.000 of people fall inside it.
-[Chỉ số dưới.] A compass bias splits one person by mistake; self-calibration cuts false splits from 5.333 to 0.333. Simulation at 50 metres, assuming flat water.
+[0:35] Question three, the system. The first job is turning a pixel into a ground position.
+[Chỉ hình trái.] From the pixel offset, altitude and heading, I get north and east coordinates.
+[Chỉ vòng tròn.] But with a GPS error of 3 metres, only 0.278 of people fall inside the 1σ circle, so a single point is not enough. I report a 95% search area, and every person falls inside it. This is a simulation at 50 metres over flat water.
 
 ## Slide 21
 
-[0:40] Confirm a person on the ground, not in the image.
-[Chỉ thẻ trái.] At 2 frames per second the same person moves about 254 pixels between frames, while the box is only about 25 pixels: the two boxes do not overlap, so an image tracker loses them.
-[Chỉ thẻ giữa.] I move to the ground instead: 3 sightings within 3 metres and 5 seconds become one alert.
-[Chỉ số.] At 2 frames per second this alerts on 12 of 19 people, ByteTrack on 2. But at 10 frames per second ByteTrack is cleaner: 44 against 2 false alerts. The choice depends on how many frames the drone can process.
+[0:40] The second job is confirmation, and I confirm on the ground, not in the image.
+[Chỉ thẻ trái.] At 2 frames per second, the same person moves about 254 pixels between frames while the box is only about 25 pixels, so an image tracker loses them. [Chỉ thẻ giữa.] On the ground the person barely moves: 3 sightings within 3 metres make one alert.
+[Chỉ số.] The result: alerts on 12 of 19 people, against 2 for ByteTrack. But at 10 frames per second ByteTrack gives fewer false alarms, so the choice depends on the processing rate.
 
 ## Slide 22
 
-[0:30] The outbox with link probing loses no alert.
-[Chỉ các bước.] Every alert is written to disk before sending. Coordinates go first, the crop after. After 2 seconds of silence it tries the oldest message; if that passes, it sends everything.
-[Chỉ biểu đồ.] With an outage of 20 to 35 seconds, the maximum delay falls from 48.0 to 17.333 seconds. And no alert is lost in any scenario. This is a simulation.
+[0:30] The third job is sending alerts over a patchy link.
+[Chỉ các bước.] Every alert is written to disk first; coordinates go first, the crop after. When the link is silent for 2 seconds, the drone tries the oldest message; if it passes, it sends everything.
+[Chỉ biểu đồ.] With an outage, the maximum delay falls from 48.0 to 17.333 seconds. And no alert is lost.
 
 ## Slide 23
 
-[0:30] At the station, alerts are merged into ranked incidents.
-[Chỉ ảnh.] This is the dispatch screen during a simulated flight, with an outage from 60 to 90 seconds. The interface is in Vietnamese for local operators.
-[Chỉ số.] On SeaDronesSee v21, 37 alerts merge into 19 incidents, none discarded. [Chỉ danh sách.] Priority is explained part by part: an operator tag "in water" adds 3, then confidence, extra drones, neighbours, and waiting time up to 2. The weights are fixed, because there is no real rescue data to learn them from.
+[0:30] At the station, alerts are merged into incidents.
+[Chỉ ảnh.] This is the dispatch screen during a simulated flight with an outage; the interface is in Vietnamese for local operators.
+[Chỉ số.] On a SeaDronesSee video, 37 alerts merge into 19 incidents, none discarded. [Chỉ danh sách.] Each incident has a priority score, and the operator can see where every point comes from. The weights are fixed, because there is no real rescue data to learn them from.
 
 ## Slide 24
 
-[0:30] Finally, the size window gives a safe flight band.
+[0:30] Finally, the size window also gives flight rules.
 [Chỉ các thanh.] The lower bound is the obstacle plus a 10-metre margin; the upper bound is the 120-metre ceiling. Over distribution lines, fly 24 to 120 metres; over 500 kV towers, 76 to 120 metres.
-[Chỉ dải dưới.] Running the full image at 1280 pixels, the ceiling is 52.8 metres whatever the camera: a 4K camera helps only with tiling. This is a calculation, not a flight test.
+[Chỉ dải dưới.] And a surprise: with the full image, a 4K camera does not help at all; the ceiling is 52.8 metres for every camera. This is a calculation, not a flight test.
+[Chuyển phần.] Let me sum up.
 
 ## Slide 25
 
-[0:35] Answers to the three questions.
-[Câu 1.] Data and the size at the network input matter most. Of twelve further techniques, three help; below 8 pixels nothing is reliable yet.
-[Câu 2.] TensorRT FP16 with altitude-based downscaling. Jetson speed is an estimate; weak devices fall short when flying low.
-[Câu 3.] Ground grouping at low frame rates, a 95% search area, and an outbox that loses no alert.
+[0:30] Answers to the three questions.
+[Câu 1.] Data and the person's size at the network input matter most; of twelve further techniques, three help, and below 8 pixels nothing is reliable yet.
+[Câu 2.] TensorRT FP16 with altitude-based downscaling; speed on a Jetson is still an estimate.
+[Câu 3.] Ground confirmation at low frame rates, a 95% search area, and an outbox that loses no alert.
 
 ## Slide 26
 
-[0:35] Contributions and limitations.
-[Thẻ trái.] Three contributions: a locked flood test set and evaluation by person size; size-aware detection, with twelve techniques tested by fixed rules; and ground-plane confirmation at low frame rates. Plus a complete system with simulators.
-[Thẻ phải.] The limitations are real: a small flood set, one labeller, no altitude in flood videos; no real flight and no Jetson; most of question three from simulation.
-[Dải dưới.] Next: a real Jetson, flood video with telemetry, rescue images on three seeds, and a second look with augmentation on the station. Now, the demonstration.
+[0:35] [Chỉ thẻ trái.] The main contributions are three: a locked flood test set with evaluation by person size; size-aware detection, with twelve techniques tested by fixed rules; and confirmation on the ground.
+[Chỉ thẻ phải.] The limits are clear too: a small flood set, no real flight, no Jetson, and most of question three is simulation.
+[Chỉ dải dưới.] So the next steps are measuring on a real Jetson and collecting flood video with flight data. Now, the demonstration.
 
 ## Slide 27
 
