@@ -6,7 +6,7 @@ Cách đọc: mỗi slide một thông điệp, chính là tiêu đề. Lời n�
 
 Mạch: bài toán (slide 2–5), câu hỏi 1, kỹ thuật cho người nhỏ (6–16), câu hỏi 2, tốc độ (17–19), câu hỏi 3, hệ thống (20–24), kết luận (25–26), demo (27). Góc phải mỗi slide có nhãn phần đang nói.
 
-Thiếu giờ: bỏ slide 15 (nói một câu ở slide 16: "the six grey ones did not help"), rồi slide 22, rồi slide 24; trong demo bỏ màn 10, rồi màn 1. Slide 29–30 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
+Thiếu giờ: bỏ slide 15 (nói một câu ở slide 16: "the six grey ones did not help"), rồi slide 22, rồi slide 24; trong demo (khoảng 4 phút) thường không cần bỏ; rất gấp thì bỏ màn 10. Slide 29–30 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
 
 ## Slide 1
 
@@ -171,11 +171,9 @@ To be clear: Jetson speed is an estimate, and no configuration reaches 8 frames 
 
 ## Slide 27
 
-[Chuyển sang màn trình chiếu `http://127.0.0.1:8600`, phím F toàn màn hình. Mạch: màn 0, 1, 9, 10, 6, 5, 8 (màn 7 Giới hạn mở bằng phím 7 nếu còn giờ, vì slide 26 đã nói giới hạn); phím → sang màn tiếp, phím cách là hành động chính. Thao tác chi tiết ở `docs/DEMO_BAO_VE.md`. Chữ trên màn demo là tiếng Việt: đọc to phần cần thiết bằng tiếng Anh.]
+[Chuyển sang màn trình chiếu `http://127.0.0.1:8600`, phím F toàn màn hình. Mạch năm màn, khoảng 4 phút: màn 0, 9, 10, 6, 8; phím → sang màn tiếp, phím cách là hành động chính. Màn 1 (Tìm người), 5 (Chỉ huy) và 7 (Giới hạn) ở ngoài mạch, chỉ mở bằng phím số khi được hỏi. Thao tác chi tiết ở `docs/DEMO_BAO_VE.md`. Chữ trên màn demo là tiếng Việt: đọc to phần cần thiết bằng tiếng Anh.]
 
 [Màn 0, khoảng 0:35. Im vài giây, rồi phím cách.] This is a person. Only 7.9 by 14.1 pixels in a drone image. This person has the median label area in the frame; I did not pick them by hand. [Phím cách: máy quay lùi ra.]
-
-[Màn 1, khoảng 1:00. Phím cách, mời một thầy cô bấm 20 giây.] Could you click on every person you can find? [Hết giờ, bấm Mô hình gốc, rồi Đã tinh chỉnh.] This frame has 69 labelled people. The base model finds 11. The fine-tuned model finds 27, but 42 of its boxes match no label. The labels were made by one person, and some clearly visible people have none.
 
 [Màn 9, khoảng 1:00. Phím cách: video chạy, tự dừng ở khung 300.] This is a real flood video, 21 seconds, uncut, with no telemetry. How many people do you see? [Phím cách: lớp mô hình hiện.] There are 21; the model sees 5. [Phím cách: chạy tiếp, dừng ở khung 600.] This frame has 67 people; the model sees 19 and misses 48. Of these 67 people, 48 are below 16 pixels. [Phím cách: màn kết.] Over the labelled frames of this video: 48 of 241 people found, 19 false alarms, at the operating threshold. This is not AP50.
 
@@ -183,13 +181,15 @@ To be clear: Jetson speed is an estimate, and no configuration reaches 8 frames 
 
 [Màn 6, khoảng 1:15. Khi bản đồ có vài điểm, phím cách cắt sóng; chờ vài cảnh báo kẹt; phím cách nối lại.] Now I cut the link. Alerts pile up in the queue on the drone. [Nối lại.] The yellow points are alerts sent late. No alert is lost. Note that 37 alerts are not 37 people: 12 people, 13 false alerts, 12 duplicates. The link here is a simulated switch, but the queue is the real code that runs on the drone.
 
-[Màn 5, khoảng 0:50. Mời một thầy cô khác chọn ảnh cần cử thuyền, 20 giây.] Now you are the rescue commander. Which alert would you send a boat to? These are the first 12 alerts in time, not selected: 7 people, 1 duplicate alert, 4 false alerts. That is why every alert carries a small crop. The thesis does not measure how well operators classify them.
-
-[Màn 7, ngoài mạch, chỉ khi còn giờ: phím 7. Đọc từng dòng.] Before you ask, these are the limits of this work. [Đọc các dòng trên màn, bằng tiếng Anh.]
-
-[Màn 8, khoảng 0:30. Để chạy 12 giây, im lặng ở câu cuối.] The base model missed the person we saw at the start; after fine-tuning, the model finds them. But 42 people in this image are still not found. That is the next piece of work.
+[Màn 8, khoảng 0:30. Để chạy 12 giây, im lặng ở câu cuối.] The base model missed the person we saw at the start; after fine-tuning, the model finds them. But of the 69 labelled people in this frame, 42 are still not found. That is the next piece of work.
 
 [Quay về PowerPoint, sang slide 28.]
+
+[Ngoài mạch, phím 1, chỉ khi được hỏi. Phím cách, mời một thầy cô bấm 20 giây.] Could you click on every person you can find? [Hết giờ, bấm Mô hình gốc, rồi Đã tinh chỉnh.] This frame has 69 labelled people. The base model finds 11. The fine-tuned model finds 27, but 42 of its boxes match no label. The labels were made by one person, and some clearly visible people have none.
+
+[Ngoài mạch, phím 5, chỉ khi được hỏi. Mời một thầy cô khác chọn ảnh cần cử thuyền, 20 giây.] Now you are the rescue commander. Which alert would you send a boat to? These are the first 12 alerts in time, not selected: 7 people, 1 duplicate alert, 4 false alerts. That is why every alert carries a small crop. The thesis does not measure how well operators classify them.
+
+[Ngoài mạch, phím 7, chỉ khi được hỏi. Đọc từng dòng.] Before you ask, these are the limits of this work. [Đọc các dòng trên màn, bằng tiếng Anh.]
 
 ## Slide 28
 

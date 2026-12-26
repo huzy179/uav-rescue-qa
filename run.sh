@@ -6,8 +6,8 @@
 # ─── Thứ tự dùng ngày bảo vệ ───────────────────────────────────────────────────────────────────────────────────────
 #   ./run.sh kiem-tra        Sáng hôm bảo vệ: soát dữ liệu, video, ô bản đồ, cổng, dựng lại trình chiếu, chạy test
 #   ./run.sh trinh-chieu     MẠCH CHÍNH: trình chiếu, http://127.0.0.1:8600 (tự mở trình duyệt). Mũi tên đi theo mạch
-#                            0 → 1 → 9 Lũ thật → 10 Thước pixel (phím P) → 6 Cắt sóng → 5 Chỉ huy → 7 → 8;
-#                            màn 2, 3, 4 (số liệu) mở bằng phím số
+#                            0 → 9 Lũ thật → 10 Thước pixel (phím P) → 6 Cắt sóng → 8;
+#                            màn 1, 2, 3, 4, 5, 7 (hỏi đáp) mở bằng phím số
 #   ./run.sh lu-tron [video] Trọn một video lũ đã gán nhãn, cỡ gốc, không cắt ghép (mặc định nidarx-flood-1;
 #                            thainguyen-6W-QUHCh4ok là video thứ hai): hai video chứa khung của quy tắc chọn khung
 #   ./run.sh phim-lu         Phim 79 giây ghép một đoạn ngắn của cả 10 video lũ (khung nhỏ, khó nhìn: chỉ khi được hỏi)

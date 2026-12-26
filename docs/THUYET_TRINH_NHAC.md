@@ -1,6 +1,6 @@
 # Tờ nhắc thuyết trình (một trang)
 
-In ra cầm khi tập và khi trình bày bộ slide tiếng Anh (`FloodEye_defence_EN.pptx`). Mỗi dòng một slide: phút bắt đầu (cộng dồn theo giờ ghi trong `THUYET_TRINH_EN.md`, demo tính 5 phút), ý chính, câu mở bằng tiếng Anh, và số đọc to; câu in nghiêng là câu chuyển sang phần sau. Số viết như trên slide tiếng Anh (dấu chấm thập phân), khác quy ước dấu phẩy của tài liệu tiếng Việt. Lời đầy đủ: `THUYET_TRINH_EN.md`, bản Việt `THUYET_TRINH.md`. Dự phòng: slide 29 (Bảng 7.1), slide 30 (Bảng 7.5). Thiếu giờ: bỏ 15, rồi 22, rồi 24.
+In ra cầm khi tập và khi trình bày bộ slide tiếng Anh (`FloodEye_defence_EN.pptx`). Mỗi dòng một slide: phút bắt đầu (cộng dồn theo giờ ghi trong `THUYET_TRINH_EN.md`, demo tính 4 phút 10 giây), ý chính, câu mở bằng tiếng Anh, và số đọc to; câu in nghiêng là câu chuyển sang phần sau. Số viết như trên slide tiếng Anh (dấu chấm thập phân), khác quy ước dấu phẩy của tài liệu tiếng Việt. Lời đầy đủ: `THUYET_TRINH_EN.md`, bản Việt `THUYET_TRINH.md`. Dự phòng: slide 29 (Bảng 7.1), slide 30 (Bảng 7.5). Thiếu giờ: bỏ 15, rồi 22, rồi 24.
 
 | Slide | Phút | Ý chính | Câu mở | Số đọc to |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ In ra cầm khi tập và khi trình bày bộ slide tiếng Anh (`FloodEye_defe
 | 24 | 12:45 | Dải bay | The size window also gives flight rules. → *Let me sum up.* | 24–120 m; 76–120 m; 52.8 m |
 | 25 | 13:15 | Trả lời ba câu | Answers to the three questions. |  |
 | 26 | 13:45 | Đóng góp, giới hạn | The main contributions are three. → *Now, the demonstration.* |  |
-| 27 | 14:20 | Demo: màn 0, 1, 9, 10, 6, 5, 8 | Chuyển sang 127.0.0.1:8600, phím F | khoảng 5 phút |
-| 28 | 19:20 | Cảm ơn | Thank you. I welcome your questions. |  |
+| 27 | 14:20 | Demo: màn 0, 9, 10, 6, 8 | Chuyển sang 127.0.0.1:8600, phím F | khoảng 4 phút |
+| 28 | 18:30 | Cảm ơn | Thank you. I welcome your questions. |  |
 
-Hết slide 26 ở phút 14:20; hết demo ở phút 19:20. Ba điều không nói: thiết bị biên "keeps up" hay "real time"; mô phỏng như đo thật; tốc độ Jetson như số đo.
+Hết slide 26 ở phút 14:20; hết demo ở phút 18:30. Ba điều không nói: thiết bị biên "keeps up" hay "real time"; mô phỏng như đo thật; tốc độ Jetson như số đo.

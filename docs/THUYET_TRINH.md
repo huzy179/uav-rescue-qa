@@ -6,7 +6,7 @@ Cách đọc: mỗi slide một thông điệp, chính là tiêu đề. Lời n�
 
 Mạch: bài toán (slide 2–5), câu hỏi 1, kỹ thuật cho người nhỏ (6–16), câu hỏi 2, tốc độ (17–19), câu hỏi 3, hệ thống (20–24), kết luận (25–26), demo (27). Góc phải mỗi slide có nhãn phần đang nói.
 
-Thiếu giờ: bỏ slide 15 (nói một câu ở slide 16: "sáu cách màu xám không giúp"), rồi slide 22, rồi slide 24; trong demo bỏ màn 10, rồi màn 1. Slide 29–30 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
+Thiếu giờ: bỏ slide 15 (nói một câu ở slide 16: "sáu cách màu xám không giúp"), rồi slide 22, rồi slide 24; trong demo (khoảng 4 phút) thường không cần bỏ; rất gấp thì bỏ màn 10. Slide 29–30 là dự phòng: không chiếu, chỉ mở khi được hỏi (trong PowerPoint gõ số slide rồi Enter để nhảy tới).
 
 ## Slide 1
 
@@ -171,11 +171,9 @@ Em nói rõ: tốc độ Jetson là ước lượng, và chưa cấu hình nào 
 
 ## Slide 27
 
-[Chuyển sang màn trình chiếu `http://127.0.0.1:8600`, phím F toàn màn hình. Mạch: màn 0, 1, 9, 10, 6, 5, 8 (màn 7 Giới hạn mở bằng phím 7 nếu còn giờ, vì slide 26 đã nói giới hạn); phím → sang màn tiếp, phím cách là hành động chính. Thao tác chi tiết ở `docs/DEMO_BAO_VE.md`.]
+[Chuyển sang màn trình chiếu `http://127.0.0.1:8600`, phím F toàn màn hình. Mạch năm màn, khoảng 4 phút: màn 0, 9, 10, 6, 8; phím → sang màn tiếp, phím cách là hành động chính. Màn 1 (Tìm người), 5 (Chỉ huy) và 7 (Giới hạn) ở ngoài mạch, chỉ mở bằng phím số khi được hỏi. Thao tác chi tiết ở `docs/DEMO_BAO_VE.md`.]
 
 [Màn 0, khoảng 0:35. Im vài giây, rồi phím cách.] Đây là một người. Chỉ 7,9 nhân 14,1 pixel trên ảnh UAV. Người này có diện tích nhãn trung vị trong khung, em không chọn tay. [Phím cách: máy quay lùi ra.]
-
-[Màn 1, khoảng 1:00. Phím cách, mời một thầy cô bấm 20 giây.] Thầy cô thử bấm vào mọi người mà thầy cô tìm thấy. [Hết giờ, bấm Mô hình gốc, rồi Đã tinh chỉnh.] Khung này có 69 người có nhãn. Mô hình gốc thấy 11. Mô hình đã tinh chỉnh thấy 27, nhưng 42 box của nó không khớp nhãn nào. Nhãn do một người gán, và có người thấy rõ mà chưa có nhãn.
 
 [Màn 9, khoảng 1:00. Phím cách: video chạy, tự dừng ở khung 300.] Đây là video lũ thật, 21 giây, không cắt ghép, không có telemetry. Thầy cô thấy bao nhiêu người? [Phím cách: lớp mô hình hiện.] Có 21 người; máy thấy 5. [Phím cách: chạy tiếp, dừng ở khung 600.] Khung này có 67 người; máy thấy 19, bỏ sót 48. Trong 67 người này, 48 người dưới 16 pixel. [Phím cách: màn kết.] Trên các khung đã gán nhãn của video: thấy 48 trên 241 người, báo nhầm 19, ở ngưỡng vận hành. Đây không phải AP50.
 
@@ -183,13 +181,15 @@ Em nói rõ: tốc độ Jetson là ước lượng, và chưa cấu hình nào 
 
 [Màn 6, khoảng 1:15. Khi bản đồ có vài điểm, phím cách cắt sóng; chờ vài cảnh báo kẹt; phím cách nối lại.] Bây giờ em cắt sóng. Cảnh báo dồn lại trong hàng đợi trên UAV. [Nối lại.] Các điểm vàng là cảnh báo được gửi bù. Không cảnh báo nào mất. Lưu ý 37 cảnh báo không phải 37 người: 12 người, 13 cảnh báo nhầm, 12 cảnh báo lặp. Đường truyền ở đây là công tắc giả lập, nhưng hàng đợi là mã thật chạy trên UAV.
 
-[Màn 5, khoảng 0:50. Mời một thầy cô khác chọn ảnh cần cử thuyền, 20 giây.] Bây giờ thầy cô là chỉ huy cứu hộ. Thầy cô sẽ cử thuyền tới cảnh báo nào? Đây là 12 cảnh báo đầu tiên theo thời gian, không chọn: 7 người, 1 cảnh báo lặp, 4 cảnh báo nhầm. Đó là lý do mỗi cảnh báo kèm một ảnh cắt nhỏ. Luận văn chưa đo người điều phối phân loại đúng được bao nhiêu.
-
-[Màn 7, ngoài mạch, chỉ khi còn giờ: phím 7. Đọc từng dòng.] Trước khi thầy cô hỏi, đây là những giới hạn của đề tài. [Đọc các dòng trên màn.]
-
-[Màn 8, khoảng 0:30. Để chạy 12 giây, im lặng ở câu cuối.] Mô hình gốc bỏ sót người mà ta thấy lúc mở đầu; sau tinh chỉnh thì mô hình thấy. Nhưng 42 người trong ảnh này vẫn chưa được thấy. Đó là việc tiếp theo.
+[Màn 8, khoảng 0:30. Để chạy 12 giây, im lặng ở câu cuối.] Mô hình gốc bỏ sót người mà ta thấy lúc mở đầu; sau tinh chỉnh thì mô hình thấy. Nhưng trong 69 người có nhãn của khung này, 42 người vẫn chưa được thấy. Đó là việc tiếp theo.
 
 [Quay về PowerPoint, sang slide 28.]
+
+[Ngoài mạch, phím 1, chỉ khi được hỏi. Phím cách, mời một thầy cô bấm 20 giây.] Thầy cô thử bấm vào mọi người mà thầy cô tìm thấy. [Hết giờ, bấm Mô hình gốc, rồi Đã tinh chỉnh.] Khung này có 69 người có nhãn. Mô hình gốc thấy 11. Mô hình đã tinh chỉnh thấy 27, nhưng 42 box của nó không khớp nhãn nào. Nhãn do một người gán, và có người thấy rõ mà chưa có nhãn.
+
+[Ngoài mạch, phím 5, chỉ khi được hỏi. Mời một thầy cô khác chọn ảnh cần cử thuyền, 20 giây.] Bây giờ thầy cô là chỉ huy cứu hộ. Thầy cô sẽ cử thuyền tới cảnh báo nào? Đây là 12 cảnh báo đầu tiên theo thời gian, không chọn: 7 người, 1 cảnh báo lặp, 4 cảnh báo nhầm. Đó là lý do mỗi cảnh báo kèm một ảnh cắt nhỏ. Luận văn chưa đo người điều phối phân loại đúng được bao nhiêu.
+
+[Ngoài mạch, phím 7, chỉ khi được hỏi. Đọc từng dòng.] Trước khi thầy cô hỏi, đây là những giới hạn của đề tài. [Đọc các dòng trên màn.]
 
 ## Slide 28
 
