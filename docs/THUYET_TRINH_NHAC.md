@@ -30,7 +30,7 @@ In ra cầm khi tập và khi trình bày bộ slide tiếng Anh (`FloodEye_defe
 | 24 | 12:45 | Dải bay | The size window also gives flight rules. → *Let me sum up.* | 24–120 m; 76–120 m; 52.8 m |
 | 25 | 13:15 | Trả lời ba câu | Answers to the three questions. |  |
 | 26 | 13:45 | Đóng góp, giới hạn | The main contributions are three. → *Now, the demonstration.* |  |
-| 27 | 14:20 | Demo: màn 0, 1, 9, 10, 6, 5, 8 | Chuyển sang 127.0.0.1:8600, phím F | khoảng 5 phút |
+| 27 | 14:20 | Demo: màn 0, 1, 9, 10, 6, 5, 8; hỏi trước; mời bấm ở màn 1, 6, 5 | Phím F. *The slides were mostly numbers; for these five minutes, I would like you to try it yourselves.* | khoảng 5 phút |
 | 28 | 19:20 | Cảm ơn | Thank you. I welcome your questions. |  |
 
 Hết slide 26 ở phút 14:20; hết demo ở phút 19:20. Ba điều không nói: thiết bị biên "keeps up" hay "real time"; mô phỏng như đo thật; tốc độ Jetson như số đo.
