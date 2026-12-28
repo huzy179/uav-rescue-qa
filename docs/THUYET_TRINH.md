@@ -72,7 +72,7 @@ Vậy bài toán trở thành: giữ người nằm trong cửa sổ. Ba slide t
 
 [0:40] Cách thứ hai: dùng độ cao để thu nhỏ khung vừa đủ.
 [Chỉ hình trái.] Ở 30 mét, người khoảng 42 pixel; thu khung nhỏ 4,2 lần thì người còn khoảng 10 pixel, và chỉ cần 2 ô thay vì 32. [Chỉ thẻ công thức.] Cỡ dự kiến tính từ độ cao và tiêu cự, và không bao giờ phóng to.
-[Chỉ số bên phải.] Trên SeaDronesSee 4K, AP50 của mô hình chính tăng từ 0,235 lên 0,531. Ý tưởng này đã có người làm; phần của em là tính cho từng khung từ dữ liệu bay, và đo theo cỡ người và theo tốc độ.
+[Chỉ số bên phải.] Trên SeaDronesSee 4K, AP50 của mô hình chính tăng từ 0,235 lên 0,531. Đó là seed tốt nhất; em đã huấn luyện thêm hai seed, trung bình là 0,4631, nhưng ở IoU 0,3 cả ba seed đều tăng có ý nghĩa. Ý tưởng này đã có người làm; phần của em là tính cho từng khung từ dữ liệu bay, và đo theo cỡ người và theo tốc độ.
 
 ## Slide 12
 
@@ -221,6 +221,9 @@ Em đã thử: phóng to khung về 8 pixel khi người dự kiến nhỏ hơn,
 
 **Camera 4K có giúp không?**
 Chỉ khi mạng được thấy độ phân giải đó. Chạy toàn ảnh ở 1280 thì 4K, 1080p, 720p cho người cùng một cỡ khi vào mạng; muốn người từ 8 pixel thì đều chỉ bay tới 52,8 mét. Cắt ô giữ 1:1 thì 4K tới 158,4 mét, nhưng chậm hơn. [Slide 24]
+
+**Mô hình chính có ổn định giữa các seed không?**
+Em huấn luyện thêm hai seed. Trên VisDrone ba seed chênh nhau rất ít, AP50 val chỉ khác 0,0027. Trên SeaDronesSee thì dao động lớn: cấu hình cuối 0,5307, 0,4331 và 0,4255, seed em dùng là cao nhất. Ở IoU 0,3 ba seed như nhau (0,8151, 0,8362, 0,8217), nên khác biệt là độ khít của khung, không phải số người tìm thấy; thu nhỏ theo độ cao tốt hơn cắt ô gốc có ý nghĩa ở cả ba seed.
 
 **Thu nhỏ theo độ cao có phải ý tưởng mới không?**
 Không. Messmer và cộng sự năm 2022, Ahmed và Pizarro năm 2025 đã làm. Phần của luận văn là đưa nó vào pipeline thiết bị biên theo telemetry từng khung, đo độ chính xác theo cỡ người có khoảng tin cậy, đo cùng lúc khối lượng tính, và nối nó với nhịp xử lý và xác nhận.

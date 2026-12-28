@@ -79,7 +79,7 @@ The evaluation tool was written for this thesis, because the library's mAP is no
 | E4 | Main model with 640 px tiling, with or without altitude-based downscaling |
 | E6 | Images downscaled to many levels: recall versus pixels on the person, and size ranges per model |
 
-**Training.** 1280 px images, batch 8, 55 epochs (E2: 60), seed 0, default augmentation plus vertical flips. At 640 px, random downscaling removes the labels of many very small people (up to 26.9% at scale 0.5 on VisDrone val), so training stays at 1280 px. The techniques of Section 4.4 start from the main model and are compared with it or with a control branch.
+**Training.** 1280 px images, batch 8, 55 epochs (E2: 60), seed 0 (the main model also with seeds 1 and 2, Section 7.1.3), default augmentation plus vertical flips. At 640 px, random downscaling removes the labels of many very small people (up to 26.9% at scale 0.5 on VisDrone val), so training stays at 1280 px. The techniques of Section 4.4 start from the main model and are compared with it or with a control branch.
 
 **Research question 2.** No Jetson was available. Speed is measured on a Kaggle Tesla T4 with TensorRT FP16 and INT8, whose **ranking** of configurations transfers to the Jetson platform but whose absolute speed does not, and estimated for Jetson Orin devices by the device timing simulation [profiles from @ultralytics2026jetson, calibrated with the T4].
 

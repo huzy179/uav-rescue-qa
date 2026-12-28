@@ -28,7 +28,7 @@ WSL2, RTX 5060; cùng cấu hình chấm như seed 0, chỉ đổi trọng số 
 | SeaDronesSee, cắt ô gốc | tất cả | 0,2345 | 0,2295 | 0,2363 | 0,2334 | 0,0035 | 0,0068 |
 | SeaDronesSee, cấu hình cuối | tất cả | 0,5307 | 0,4331 | 0,4255 | 0,4631 | 0,0587 | 0,1052 |
 
-Recall @0,25 nhóm tất cả, trung bình ba seed (độ lệch chuẩn): VisDrone val 0,6686 (0,0034), test-dev 0,4586 (0,0008), AFO test 0,6413 (0,0262), SeaDronesSee toàn ảnh 0,4679 (0,0238), cắt ô gốc 0,3934 (0,0223), cấu hình cuối 0,5573 (0,0209).
+Recall @0,25 nhóm tất cả, trung bình ba seed (độ lệch chuẩn): VisDrone val 0,6686 (0,0034), test-dev 0,4586 (0,0008), AFO test 0,6413 (0,0262), SeaDronesSee toàn ảnh 0,4679 (0,0238), cắt ô gốc 0,3934 (0,0223), cấu hình cuối 0,5573 (0,0209). Precision @0,25 nhóm tất cả, trung bình (độ lệch chuẩn): SeaDronesSee toàn ảnh 0,5846 (0,0506), cắt ô gốc 0,04 (0,0263), cấu hình cuối 0,5978 (0,055).
 
 ### Seed mới so với seed 0 (bootstrap cặp, AP50 nhóm tất cả)
 

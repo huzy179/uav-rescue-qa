@@ -72,7 +72,7 @@ So the task becomes: keep people inside the window. The next three slides are th
 
 [0:40] The second way: use altitude to shrink the frame just enough.
 [Chỉ hình trái.] At 30 metres a person is about 42 pixels; shrinking the frame 4.2 times brings them to about 10 pixels, and needs 2 tiles instead of 32. [Chỉ thẻ công thức.] The expected size comes from altitude and focal length, and the frame is never enlarged.
-[Chỉ số bên phải.] On 4K SeaDronesSee, AP50 of the main model rises from 0.235 to 0.531. The idea exists in prior work; my part is computing it per frame from flight data, and measuring it by person size and by speed.
+[Chỉ số bên phải.] On 4K SeaDronesSee, AP50 of the main model rises from 0.235 to 0.531. That is the best seed; I trained two more, the mean is 0.4631, but at IoU 0.3 all three seeds gain significantly. The idea exists in prior work; my part is computing it per frame from flight data, and measuring it by person size and by speed.
 
 ## Slide 12
 
@@ -221,6 +221,9 @@ I tried it: enlarging the frame to 8 pixels when the expected person is smaller,
 
 **Does a 4K camera help?**
 Only if the network sees that resolution. With the full image at 1280, 4K, 1080p and 720p give the same person size at the network input; for at least 8 pixels, all can fly only up to 52.8 metres. With tiles at 1:1, 4K reaches 158.4 metres, but more slowly. [Slide 24]
+
+**Is the main model stable across seeds?**
+I trained two more seeds. On VisDrone the three seeds barely differ: AP50 on val varies by 0.0027. On SeaDronesSee they spread widely: the final configuration gives 0.5307, 0.4331 and 0.4255, and the seed I use is the best. At IoU 0.3 the three seeds are alike (0.8151, 0.8362, 0.8217), so the difference is how tightly the box fits, not how many people are found; downscaling beats tiling at original resolution significantly in all three seeds.
 
 **Is altitude-based downscaling a new idea?**
 No. Messmer and colleagues in 2022, and Ahmed and Pizarro in 2025, did it. The part of this thesis is putting it into an edge pipeline driven by per-frame telemetry, measuring accuracy by person size with confidence intervals, measuring computing cost at the same time, and connecting it with the processing rate and confirmation.

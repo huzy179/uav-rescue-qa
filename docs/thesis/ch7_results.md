@@ -61,7 +61,7 @@ The result **contradicts the prediction recorded before evaluation**: the base m
 | VisDrone test-dev | all | 0.269 | 0.513 | +0.244 (0.231 to 0.262) |
 | | < 8 px | 0.086 | 0.247 | +0.161 (0.145 to 0.181) |
 
-**Urban UAV images teach small people** (Table 7.3): on VisDrone val, AP50 below 8 px rises from 0.167 to 0.554, and the gain holds on test-dev, not used to select weights. **But urban images alone lose people in water**: on AFO test the VisDrone-only model reaches 0.103 AP50 against 0.147 for the base model, and on SeaDronesSee 0.186 against 0.535 (`afo_E1_E2.md`, `sds_det.md`). **Adding AFO** (the main model) recovers people in water (AFO test 0.568, +0.421 over the base model, significant) at a small cost on urban images (VisDrone val −0.011, test-dev −0.006). **Adding C2A is a negative result** (`E2e.md`): its large pasted people made small people worse on both VisDrone sets (test-dev below 8 px −0.040). Data of another size range shift the model away from small people. Limitation: one seed per configuration.
+**Urban UAV images teach small people** (Table 7.3): on VisDrone val, AP50 below 8 px rises from 0.167 to 0.554, and the gain holds on test-dev, not used to select weights. **But urban images alone lose people in water**: on AFO test the VisDrone-only model reaches 0.103 AP50 against 0.147 for the base model, and on SeaDronesSee 0.186 against 0.535 (`afo_E1_E2.md`, `sds_det.md`). **Adding AFO** (the main model) recovers people in water (AFO test 0.568, +0.421 over the base model, significant) at a small cost on urban images (VisDrone val −0.011, test-dev −0.006). **Adding C2A is a negative result** (`E2e.md`): its large pasted people made small people worse on both VisDrone sets (test-dev below 8 px −0.040). Data of another size range shift the model away from small people. Two more seeds of the main model vary little on VisDrone (AP50 range across three seeds 0.0027 on val and 0.0041 on test-dev, `seeds.md`), so the differences above are not seed noise; the other configurations have one seed.
 
 ### 7.1.3 Size Ranges and Altitude-Based Downscaling (RQ1c, RQ1d, RQ1g)
 
@@ -73,7 +73,7 @@ The result **contradicts the prediction recorded before evaluation**: the base m
 
 **Altitude-based downscaling.** Tiling a low-altitude 4K frame at native resolution feeds the main model exactly the large people it misses. Table 7.4 tests downscaling on 4K SeaDronesSee, the only set with both person labels and real altitude.
 
-**Table 7.4.** Altitude-based downscaling on 4K SeaDronesSee. IoU 0.5, bootstrap by video (`scale_by_altitude.md`, `scale_base_model.md`). **Preliminary.**
+**Table 7.4.** Altitude-based downscaling on 4K SeaDronesSee. IoU 0.5, bootstrap by video (`scale_by_altitude.md`, `scale_base_model.md`, `seeds.md`). Single rows are seed 0; the last two rows are means over seeds 0, 1 and 2, with the range of the three seeds in place of a confidence interval. **Preliminary.**
 
 | Setting | AP50 | 95% CI | Operating recall | Operating precision |
 |------------------------------------|-----------|--------------------|-----------------|-----------------|
@@ -83,8 +83,12 @@ The result **contradicts the prediction recorded before evaluation**: the base m
 | Main model, tiling at original resolution | 0.235 | 0.083–0.551 | 0.374 | 0.065 |
 | Main model, tiling, downscaled to 20 px | 0.523 | 0.337–0.660 | 0.510 | 0.690 |
 | Main model, tiling, downscaled to 10 px | 0.531 | 0.451–0.684 | 0.579 | 0.656 |
+| Main model, tiling at original resolution, 3 seeds | 0.2334 | 0.2295–0.2363 (seeds) | 0.3934 | 0.04 |
+| Main model, tiling, downscaled to 10 px, 3 seeds | 0.4631 | 0.4255–0.5307 (seeds) | 0.5573 | 0.5978 |
 
 **Tiling at original resolution is the worst option** for the main model (precision 0.065). **Downscaling to 10 px fixes most of this**: +0.296 AP50 and +0.205 recall over tiling at original resolution, both significant; against the full image, recall is significantly higher (+0.114). **The base model gains nothing significant** from the same downscaling: it repairs a weakness of the fine-tuned model rather than improving detection in general, as the size ranges predict. Limitations: one set of 11 videos, on which the target sizes were also chosen; the flood videos have no altitude, so the method cannot be evaluated on them.
+
+**Three seeds of the main model** (`seeds.md`). Seed 0, used everywhere else, is the best of three on SeaDronesSee: with downscaling to 10 px, AP50 is 0.5307, 0.4331 and 0.4255 (mean 0.4631), and seed 1 is significantly below seed 0. Tiling at original resolution hardly changes (0.2295–0.2363). Downscaling beats tiling at original resolution in all three seeds (+0.2962, +0.2036, +0.1892), but **at IoU 0.5 the gain is significant only for seed 0**. At IoU 0.3 the three seeds are alike (0.8151, 0.8362, 0.8217) and the gain over tiling at original resolution is significant in all three (+0.4973, +0.4902, +0.4834). The spread between seeds is therefore mostly how tightly the box fits a small swimmer, not whether the swimmer is found; for rescue, finding matters more, but the IoU 0.5 figure of 0.531 should be read as the upper end of the seed range.
 
 ### 7.1.4 Techniques Tried for Small People (RQ1c, RQ1e, RQ1h)
 
@@ -241,7 +245,7 @@ Dropping duplicate alerts on board loses people (v21: 10 instead of 12 alerted),
 
 ## 7.4 Cross-Cutting Argument: Flight Data Help All Three Stages
 
-- **Detection:** altitude tells how many pixels a person will cover, so the frame can be downscaled to the main model's range; on 4K SeaDronesSee this raises its AP50 with tiling from 0.235 to 0.531 (Table 7.4).
+- **Detection:** altitude tells how many pixels a person will cover, so the frame can be downscaled to the main model's range; on 4K SeaDronesSee this raises its AP50 with tiling from 0.235 to 0.531 (Table 7.4; mean of three seeds 0.4631, and the gain is significant in all three seeds at IoU 0.3).
 - **Speed:** the same downscaling cuts the tiles of a 4K frame at about 40 m from 32 to 6 and the median time in FP16 from 120.57 ms to 77.34 ms (Table 7.7), and altitude and speed set the rate needed (Table 7.9).
 - **Confirmation:** GPS and heading link sightings on the ground, confirming people at 2 frames per second where the image tracker breaks (Table 7.10).
 
@@ -288,6 +292,6 @@ Of the 23 requirements, 17 are met (one only in simulation), three are implement
 
 ## Chapter Summary
 
-- **Research question 1.** Training data and the size at the network input matter most: fine-tuning on urban UAV images raises small-person AP50 strongly, but on the flood set it raises recall, not AP50, and the base model keeps the highest AP50. The main model detects well at 6–45 px and fails on very large people; altitude-based downscaling keeps people in its range on 4K images. Of twelve further techniques, three help: combining the two models at 45 px (flood AP50 0.1482 to 0.1681), test-time augmentation with a 1600 px pass (0.148 to 0.177) and real search-and-rescue images in training (a candidate); P2, brightening, frame fusion and generated small people do not.
+- **Research question 1.** Training data and the size at the network input matter most: fine-tuning on urban UAV images raises small-person AP50 strongly, but on the flood set it raises recall, not AP50, and the base model keeps the highest AP50. The main model detects well at 6–45 px and fails on very large people; altitude-based downscaling keeps people in its range on 4K images, a gain that holds in direction across three training seeds (significant in all three at IoU 0.3, in one at IoU 0.5). Of twelve further techniques, three help: combining the two models at 45 px (flood AP50 0.1482 to 0.1681), test-time augmentation with a 1600 px pass (0.148 to 0.177) and real search-and-rescue images in training (a candidate); P2, brightening, frame fusion and generated small people do not.
 - **Research question 2.** On the T4, FP16 is 1.833–3.028 times faster than PyTorch with almost no loss; INT8 halves operating recall below 8 px at the same threshold. FP16 with altitude-based downscaling is selected; weak devices fall short when flying low, by estimate.
 - **Research question 3.** At 2 frames per second, grouping on ground coordinates alerts more people than image tracking, with more false alerts; an altitude-dependent rate reduces misses low and computation high; the 95% search area holds when GPS is as assumed; link probing loses no alert; merging at the station removes duplicates without dropping alerts.

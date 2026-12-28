@@ -14,7 +14,7 @@ In ra cầm khi tập và khi trình bày bộ slide tiếng Anh (`FloodEye_defe
 | 8 | 3:45 | Đánh đổi trên ảnh lũ | On flood video, there is a price. | recall 0.057 → 0.182; precision 0.615 → 0.287 |
 | 9 | 4:25 | Cửa sổ cỡ | Each model sees well only within a size window. | 6–45 px / 45 px up / below 4 px |
 | 10 | 5:00 | Chia ô | The first way is tiling. | +0.051; precision 0.065 |
-| 11 | 5:30 | Thu nhỏ theo độ cao | Use altitude to shrink the frame just enough. | 42 → 10 px; AP50 0.235 → 0.531 |
+| 11 | 5:30 | Thu nhỏ theo độ cao | Use altitude to shrink the frame just enough. | 42 → 10 px; AP50 0.235 → 0.531 (seed tốt nhất; 3 seed TB 0.4631) |
 | 12 | 6:10 | Ghép hai mô hình | But flood videos have no altitude. | 0.1482 → 0.1681 |
 | 13 | 6:40 | Tăng cường lúc suy luận | What helps most is looking several times. | 0.148 → 0.177; 89.47 vs 15.86 ms |
 | 14 | 7:10 | Thêm người nhỏ khi huấn luyện | I also tried adding small people to training. | 0.083 → 0.288; 0.1619 → 0.3618 |
