@@ -1,0 +1,8 @@
+# V18 thêm seed cho mô hình chính: seed 1 (E2c_s1.yaml, 55 epoch trên Kaggle) trên VisDrone val: như E2c_visdrone.yaml, chỉ đổi trọng số (docs/results/seeds.md).
+source: data/processed/visdrone/images/val
+model: runs/train/E2c_s1/weights/best.pt
+imgsz: [1280]
+conf: 0.001
+max_det: 1000
+no_images: true
+output: runs/visdrone/E2cs1
