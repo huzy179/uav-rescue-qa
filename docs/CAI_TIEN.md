@@ -52,7 +52,7 @@ Trạng thái: **Đã làm** (có mã và kết quả), **Đã làm, tuỳ chọ
 ### 1.5. Một seed
 
 - **Vấn đề.** E2c, E2e, E3 mỗi cái một seed; hiệu nhỏ như E3 (+0,012) có thể nằm trong dao động giữa các seed.
-- **Đề xuất (cần GPU, khoảng 20 giờ):** thêm 2 seed cho mô hình cuối ; không đủ giờ thì ghi vào giới hạn.
+- **Đã làm** (V18, `seeds.md`, `tools/seed_spread.py`): seed 1, 2 của E2c. VisDrone ổn định (khoảng giữa ba seed AP50 val 0,0027, test-dev 0,0041), nên các hiệu VisDrone đã báo lớn hơn dao động seed. SeaDronesSee dao động lớn ở IoU 0,5 (cấu hình cuối 0,4255–0,5307, trung bình 0,4631; seed 0 cao nhất); ở IoU 0,3 ba seed như nhau (0,8151 / 0,8362 / 0,8217) và thu nhỏ theo độ cao hơn cắt ô gốc có ý nghĩa ở cả ba. Ứng viên V16 và các mô hình khác vẫn một seed.
 
 ### 1.6. Hai mô hình bổ sung nhau theo cỡ người
 

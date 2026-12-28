@@ -44,7 +44,7 @@ WSL2, RTX 5060; cùng quy ước như `visdrone_E2.md` (conf 0,001, `max_det` 10
 
 ## Giới hạn
 
-- Một seed; E2 60 epoch, E2c 55 epoch (khác nhau do giới hạn 12 giờ của Kaggle).
+- Một seed khi viết file này (seed 0); đã thêm seed 1, 2, xem `seeds.md` (VisDrone dao động nhỏ). E2 60 epoch, E2c 55 epoch (khác nhau do giới hạn 12 giờ của Kaggle).
 - AFO là hồ và biển, không phải nước lũ.
 
 ## Tái lập

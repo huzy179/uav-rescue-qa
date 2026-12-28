@@ -1,6 +1,6 @@
 # Thu nhỏ khung theo độ cao bay (`--target-person-px`): sửa điểm yếu người to của E2c
 
-**Sơ bộ, trên SeaDronesSee (nước biển, không phải lũ).** Xuất phát từ E6 thử (`e6_sds_pilot.md`): E2c bắt tốt nhất người khoảng 10–30 px và tụt mạnh với người trên 45 px. Ảnh 4K bay thấp thì người to, nên cắt ô ở độ phân giải gốc đưa vào E2c đúng loại người nó yếu.
+**Sơ bộ, trên SeaDronesSee (nước biển, không phải lũ).** Ba seed của E2c: `seeds.md` (IoU 0,5 cấu hình cuối 0,5307 / 0,4331 / 0,4255; hơn cắt ô gốc có ý nghĩa ở cả ba seed khi IoU 0,3, chỉ ở seed 0 khi IoU 0,5). Xuất phát từ E6 thử (`e6_sds_pilot.md`): E2c bắt tốt nhất người khoảng 10–30 px và tụt mạnh với người trên 45 px. Ảnh 4K bay thấp thì người to, nên cắt ô ở độ phân giải gốc đưa vào E2c đúng loại người nó yếu.
 
 ## Cách làm
 

@@ -105,7 +105,7 @@ Khung 8/11: `docs/luan_van/chuong6.md` (trả lời ba câu hỏi theo chương 
 | Mục | Viết gì | Nguồn | Trạng thái |
 |---|---|---|---|
 | 6.1 Trả lời ba câu hỏi | Mỗi câu một đoạn, dẫn số chính | Chương 5 | Khung |
-| 6.2 Giới hạn | Tập lũ nhỏ (188 khung, 9 cụm), không bay thật, không có Jetson, video lũ không có độ cao, một seed cho phần lớn thí nghiệm, không có đối chứng đời mô hình (YOLO11s cắt 7/11) | TECHNICAL mục 17, TONG_QUAN mục 6 | Khung |
+| 6.2 Giới hạn | Tập lũ nhỏ (188 khung, 9 cụm), không bay thật, không có Jetson, video lũ không có độ cao, ba seed cho mô hình chính (`seeds.md`) nhưng một seed cho phần lớn thí nghiệm khác, không có đối chứng đời mô hình (YOLO11s cắt 7/11) | TECHNICAL mục 17, TONG_QUAN mục 6 | Khung |
 | 6.3 Hướng phát triển | Đo trên Jetson thật; nhiều drone phối hợp; phân biệt người cần cứu gấp; ảnh nhiệt; các mục "Đề xuất" của `CAI_TIEN.md` | DEMO_BAO_VE (câu hỏi dễ gặp), TONG_QUAN mục 6, `CAI_TIEN.md` | Khung |
 
 ## Việc còn thiếu để viết đủ
@@ -114,4 +114,4 @@ Khung 8/11: `docs/luan_van/chuong6.md` (trả lời ba câu hỏi theo chương 
 2. ~~E2e phiên 2, rồi chấm trên SeaDronesSee~~ (xong 7/11, `E2e.md`): RQ1b đủ.
 3. Chạy RQ2 trên T4 (đang chạy 7/11, lần đầu lỗi INT8 với TensorRT 11, đã ghim TensorRT 10): RQ2a, RQ2b; sau đó `scripts/after_rq2.py` hiệu chỉnh giả lập thiết bị và `rq3_device.yaml`: RQ2c.
 4. ~~Một lần chạy tổng hợp sai số GPS và mất sóng thành bảng: RQ3c, RQ3d~~ (xong 6/11, `rq3_geoerr.md`, `rq3_network.md`).
-5. Ba seed cho mô hình cuối (tuần 14–20/11) nếu còn giờ GPU; không đủ thì ghi một seed vào giới hạn.
+5. ~~Ba seed cho mô hình cuối~~ (xong, `seeds.md`): 6.2 ghi ba seed cho mô hình chính, một seed cho các thí nghiệm khác.
